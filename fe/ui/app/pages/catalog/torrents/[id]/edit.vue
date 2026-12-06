@@ -1,9 +1,9 @@
 <template>
-  <div class="min-h-[calc(100vh-4rem)] bg-neutral-50 py-6 dark:bg-neutral-950">
-    <div class="w-full px-3 sm:px-4 lg:px-5">
-      <div v-if="pending" class="h-96 animate-pulse rounded-lg border border-neutral-200 bg-white dark:border-neutral-800 dark:bg-neutral-900" />
+  <div class="min-h-[calc(100vh-4rem)] py-5">
+    <div class="w-full px-3 sm:px-4 lg:px-6">
+      <div v-if="pending" class="app-card h-96 animate-pulse" />
 
-      <div v-else-if="errorMessage" class="flex flex-col items-center justify-center rounded-lg border border-neutral-200 bg-white px-4 py-16 text-center dark:border-neutral-800 dark:bg-neutral-900">
+      <div v-else-if="errorMessage" class="app-card flex flex-col items-center justify-center px-4 py-16 text-center">
         <UIcon name="i-lucide-circle-alert" class="size-9 text-red-500" />
         <p class="mt-3 text-sm font-medium text-neutral-950 dark:text-white">{{ errorMessage }}</p>
       </div>

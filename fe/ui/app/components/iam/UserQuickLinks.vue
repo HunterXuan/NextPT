@@ -3,7 +3,7 @@
     <NuxtLink
       v-for="item in items"
       :key="item.to"
-      class="group min-h-32 rounded-lg border border-neutral-200 bg-white p-4 transition hover:border-primary-200 hover:bg-primary-50/50 dark:border-neutral-800 dark:bg-neutral-900 dark:hover:border-primary-900 dark:hover:bg-primary-950/30"
+      class="app-card app-card-interactive group min-h-32 p-4 hover:bg-primary-50/35 dark:hover:bg-primary-950/25"
       :to="localePath(item.to)"
     >
       <div class="flex h-full flex-col justify-between gap-4">

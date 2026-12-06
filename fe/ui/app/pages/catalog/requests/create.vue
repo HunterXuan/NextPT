@@ -1,9 +1,9 @@
 <template>
-  <div class="min-h-[calc(100vh-4rem)] bg-neutral-50 py-6 dark:bg-neutral-950">
-    <div class="w-full px-3 sm:px-4 lg:px-5">
+  <div class="min-h-[calc(100vh-4rem)] py-5">
+    <div class="w-full px-3 sm:px-4 lg:px-6">
       <form class="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1fr)_320px] xl:items-start xl:gap-5" @submit.prevent="handleSubmit">
         <main class="min-w-0">
-          <section class="overflow-hidden rounded-lg border border-neutral-200 bg-white dark:border-neutral-800 dark:bg-neutral-900">
+          <section class="app-card overflow-hidden">
             <div class="border-b border-neutral-200 px-4 py-3 dark:border-neutral-800">
               <h1 class="text-base font-semibold text-neutral-950 dark:text-white">{{ $t('catalog.requests.create.formTitle') }}</h1>
             </div>
@@ -111,7 +111,7 @@
         </main>
 
         <aside class="app-sticky-offset space-y-3 xl:sticky">
-          <section class="rounded-lg border border-neutral-200 bg-white p-4 dark:border-neutral-800 dark:bg-neutral-900">
+          <section class="app-card p-4">
             <h2 class="text-sm font-semibold text-neutral-950 dark:text-white">{{ $t('catalog.requests.create.publishTitle') }}</h2>
             <dl class="mt-3 divide-y divide-neutral-100 text-sm dark:divide-neutral-800">
               <div class="flex items-center justify-between gap-3 py-2">
@@ -130,7 +130,7 @@
             </div>
           </section>
 
-          <section class="rounded-lg border border-neutral-200 bg-white p-3 dark:border-neutral-800 dark:bg-neutral-900">
+          <section class="app-card p-3">
             <h2 class="text-sm font-semibold text-neutral-950 dark:text-white">{{ $t('catalog.requests.create.guide.title') }}</h2>
             <ul class="mt-3 space-y-2 text-sm leading-6 text-neutral-600 dark:text-neutral-300">
               <li class="flex gap-2"><UIcon name="i-lucide-search" class="mt-1 size-4 shrink-0" /><span>{{ $t('catalog.requests.create.guide.search') }}</span></li>

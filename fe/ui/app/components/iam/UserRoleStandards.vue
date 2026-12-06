@@ -1,5 +1,5 @@
 <template>
-  <section class="rounded-lg border border-neutral-200 bg-white p-4 dark:border-neutral-800 dark:bg-neutral-900">
+  <section class="app-card p-4">
     <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
       <div>
         <h2 class="text-base font-semibold text-neutral-950 dark:text-white">{{ $t('user.roleStandards.title') }}</h2>

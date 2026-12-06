@@ -1,7 +1,7 @@
 <template>
-  <div class="min-h-[calc(100vh-4rem)] bg-neutral-50 py-6 dark:bg-neutral-950">
-    <div class="w-full px-3 sm:px-4 lg:px-5">
-      <section class="overflow-hidden rounded-lg border border-neutral-200 bg-white dark:border-neutral-800 dark:bg-neutral-900">
+  <div class="min-h-[calc(100vh-4rem)] py-5">
+    <div class="w-full px-3 sm:px-4 lg:px-6">
+      <section class="app-card overflow-hidden">
         <div class="hidden grid-cols-[86px_minmax(0,1fr)_88px_48px_48px_56px_96px_110px_64px] items-center gap-2 border-b border-neutral-200 bg-neutral-50 px-2.5 py-2 text-xs font-semibold text-neutral-500 lg:grid dark:border-neutral-800 dark:bg-neutral-950/60 dark:text-neutral-400">
           <span>{{ $t('catalog.torrents.table.category') }}</span>
           <span>{{ $t('catalog.torrents.table.torrent') }}</span>

@@ -1,9 +1,9 @@
 <template>
-  <div class="min-h-[calc(100vh-4rem)] bg-neutral-50 py-6 dark:bg-neutral-950">
-    <div class="w-full px-3 sm:px-4 lg:px-5">
+  <div class="min-h-[calc(100vh-4rem)] py-5">
+    <div class="w-full px-3 sm:px-4 lg:px-6">
       <form class="grid min-w-0 grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start" @submit.prevent="handleSubmit">
         <main class="min-w-0 space-y-4">
-          <section id="upload-file" class="overflow-hidden rounded-lg border border-neutral-200 bg-white dark:border-neutral-800 dark:bg-neutral-900">
+          <section id="upload-file" class="app-card overflow-hidden">
             <div class="flex items-center justify-between gap-3 border-b border-neutral-200 px-4 py-3 dark:border-neutral-800">
               <h2 class="text-base font-semibold text-neutral-950 dark:text-white">{{ $t('catalog.torrents.upload.sections.file') }}</h2>
               <UBadge :color="selectedFile ? 'success' : 'neutral'" variant="soft">
@@ -68,7 +68,7 @@
             </div>
           </section>
 
-          <section class="overflow-hidden rounded-lg border border-neutral-200 bg-white dark:border-neutral-800 dark:bg-neutral-900">
+          <section class="app-card overflow-hidden">
             <div class="border-b border-neutral-200 px-4 py-3 dark:border-neutral-800">
               <h2 class="text-base font-semibold text-neutral-950 dark:text-white">{{ $t('catalog.torrents.upload.sections.info') }}</h2>
             </div>
@@ -132,7 +132,7 @@
         </main>
 
         <aside class="app-sticky-offset min-w-0 space-y-4 lg:sticky">
-          <section class="rounded-lg border border-neutral-200 bg-white p-4 dark:border-neutral-800 dark:bg-neutral-900">
+          <section class="app-card p-4">
             <h2 class="text-sm font-semibold text-neutral-950 dark:text-white">{{ $t('catalog.torrents.upload.sections.publish') }}</h2>
 
             <div class="mt-3 space-y-4">

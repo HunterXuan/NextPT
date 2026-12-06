@@ -1,13 +1,13 @@
 <template>
-  <div class="min-h-[calc(100vh-4rem)] bg-neutral-50 py-6 dark:bg-neutral-950">
-    <div class="w-full px-3 sm:px-4 lg:px-5">
+  <div class="min-h-[calc(100vh-4rem)] py-5">
+    <div class="w-full px-3 sm:px-4 lg:px-6">
       <div v-if="loading" class="space-y-4">
-        <div class="h-32 animate-pulse rounded-lg border border-neutral-200 bg-white dark:border-neutral-800 dark:bg-neutral-900" />
+        <div class="app-card h-32 animate-pulse" />
         <div class="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-4">
-          <div v-for="item in 4" :key="item" class="h-28 animate-pulse rounded-lg border border-neutral-200 bg-white dark:border-neutral-800 dark:bg-neutral-900" />
+          <div v-for="item in 4" :key="item" class="app-card h-28 animate-pulse" />
         </div>
         <div class="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
-          <div v-for="item in 6" :key="item" class="h-28 animate-pulse rounded-lg border border-neutral-200 bg-white dark:border-neutral-800 dark:bg-neutral-900" />
+          <div v-for="item in 6" :key="item" class="app-card h-28 animate-pulse" />
         </div>
       </div>
 

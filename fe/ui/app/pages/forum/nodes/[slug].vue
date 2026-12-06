@@ -1,6 +1,6 @@
 <template>
-  <div class="min-h-[calc(100vh-4rem)] bg-neutral-50 py-6 dark:bg-neutral-950">
-    <div class="w-full px-3 sm:px-4 lg:px-5">
+  <div class="min-h-[calc(100vh-4rem)] py-5">
+    <div class="w-full px-3 sm:px-4 lg:px-6">
       <div class="mb-6 flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
         <div class="min-w-0">
           <h1 class="break-words text-2xl font-semibold text-neutral-950 dark:text-white">
@@ -32,7 +32,7 @@
         </main>
 
         <aside class="space-y-4">
-          <section class="rounded-lg border border-neutral-200 bg-white p-4 dark:border-neutral-800 dark:bg-neutral-900">
+          <section class="app-card p-4">
             <h2 class="text-base font-semibold text-neutral-950 dark:text-white">{{ $t('forum.sidebar.title') }}</h2>
             <div class="mt-4 grid gap-2">
               <UButton color="primary" icon="i-lucide-square-pen" block :to="createTopicPath">
@@ -44,7 +44,7 @@
             </div>
           </section>
 
-          <section v-if="node" class="rounded-lg border border-neutral-200 bg-white p-4 dark:border-neutral-800 dark:bg-neutral-900">
+          <section v-if="node" class="app-card p-4">
             <h2 class="text-base font-semibold text-neutral-950 dark:text-white">{{ $t('forum.topicList.nodeStats') }}</h2>
             <dl class="mt-4 space-y-3 text-sm">
               <div class="flex items-center justify-between gap-3">

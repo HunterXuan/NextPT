@@ -25,12 +25,13 @@ test('all eight themes have light and dark styles and restore before hydration',
     assert.equal(bootstrap('sky', id), id)
     assert.ok(siteThemeStyles.includes(`html[data-site-theme="${id}"]`))
     assert.ok(siteThemeStyles.includes(`html.dark[data-site-theme="${id}"]`))
+    assert.ok(siteThemeStyles.includes('--app-accent:'))
   }
 })
 
 test('invalid defaults and saved values fall back without injecting markup', () => {
   for (const value of [null, undefined, '', 'unknown', '</script>']) {
-    assert.equal(resolveSiteTheme(value), 'sky')
+    assert.equal(resolveSiteTheme(value), 'teal')
     assert.equal(bootstrap('teal', value), 'teal')
   }
 })

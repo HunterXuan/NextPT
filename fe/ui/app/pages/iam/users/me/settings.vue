@@ -1,9 +1,9 @@
 <template>
-  <div class="min-h-[calc(100vh-4rem)] bg-neutral-50 py-6 dark:bg-neutral-950">
-    <div class="w-full px-3 sm:px-4 lg:px-5">
+  <div class="min-h-[calc(100vh-4rem)] py-5">
+    <div class="w-full px-3 sm:px-4 lg:px-6">
       <div class="grid gap-4 xl:grid-cols-[260px_minmax(0,1fr)] xl:items-start">
         <aside class="app-sticky-offset xl:sticky">
-          <nav class="flex gap-2 overflow-x-auto rounded-lg border border-neutral-200 bg-white p-1 dark:border-neutral-800 dark:bg-neutral-900 xl:block xl:space-y-1 xl:overflow-visible">
+          <nav class="app-card flex gap-2 overflow-x-auto p-1.5 xl:block xl:space-y-1 xl:overflow-visible">
             <button
               v-for="section in settingSections"
               :key="section.value"

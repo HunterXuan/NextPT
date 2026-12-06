@@ -12,7 +12,7 @@ export default defineNuxtConfig({
   runtimeConfig: {
     public: {
       siteName: 'NextPT',
-      siteTheme: 'sky',
+      siteTheme: 'teal',
       siteLogo: '',
       siteLogoDark: '',
       siteFavicon: '/favicon.ico'

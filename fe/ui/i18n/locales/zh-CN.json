@@ -113,8 +113,8 @@
   },
   "nav": {
     "home": "首页",
-    "resources": "资源库",
-    "catalog": "资源库",
+    "resources": "资源",
+    "catalog": "资源",
     "community": "论坛",
     "forum": "论坛",
     "site": "站点",
@@ -171,7 +171,8 @@
       "invalidImageUrl": "请输入有效的 HTTP 或 HTTPS 图片链接",
       "messageTooLong": "插入后消息超过 1000 字，请缩短内容",
       "notificationSettings": "提醒设置",
-      "notifyNewMessages": "新消息提醒"
+      "notifyNewMessages": "新消息提醒",
+      "liveHint": "实时互动"
     },
     "tasks": {
       "title": "站点任务", "empty": "暂无可参与的任务", "claim": "认领", "claimed": "任务已认领", "claimReward": "领取奖励", "rewarded": "奖励已领取", "endsAt": "截止 {time}", "hours": "{value} 小时",
@@ -300,6 +301,10 @@
       }
     },
     "member": {
+      "welcome": "欢迎回来，{name}",
+      "welcomeSubtitle": "在 {siteName} 发现新资源、保持做种，并与大家轻松交流。",
+      "unreadAnnouncements": "{count} 条未读",
+      "claimableTasksHint": "有 {count} 个任务奖励待领取",
       "viewAll": "查看全部",
       "empty": "暂时没有内容",
       "mySite": "个人概览",

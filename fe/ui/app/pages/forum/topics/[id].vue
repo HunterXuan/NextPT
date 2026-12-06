@@ -1,15 +1,15 @@
 <template>
-  <div class="min-h-[calc(100vh-4rem)] bg-neutral-50 py-6 dark:bg-neutral-950">
-    <div class="w-full px-3 sm:px-4 lg:px-5">
+  <div class="min-h-[calc(100vh-4rem)] py-5">
+    <div class="w-full px-3 sm:px-4 lg:px-6">
       <div v-if="pending" class="grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
         <div class="space-y-4">
-          <div class="h-64 animate-pulse rounded-lg border border-neutral-200 bg-white dark:border-neutral-800 dark:bg-neutral-900" />
-          <div class="h-80 animate-pulse rounded-lg border border-neutral-200 bg-white dark:border-neutral-800 dark:bg-neutral-900" />
+          <div class="app-card h-64 animate-pulse" />
+          <div class="app-card h-80 animate-pulse" />
         </div>
-        <div class="h-64 animate-pulse rounded-lg border border-neutral-200 bg-white dark:border-neutral-800 dark:bg-neutral-900" />
+        <div class="app-card h-64 animate-pulse" />
       </div>
 
-      <div v-else-if="errorMessage" class="flex flex-col items-center justify-center rounded-lg border border-neutral-200 bg-white px-4 py-16 text-center dark:border-neutral-800 dark:bg-neutral-900">
+      <div v-else-if="errorMessage" class="app-card flex flex-col items-center justify-center px-4 py-16 text-center">
         <UIcon name="i-lucide-circle-alert" class="size-9 text-red-500" />
         <p class="mt-3 text-sm font-medium text-neutral-950 dark:text-white">{{ errorMessage }}</p>
       </div>
@@ -35,7 +35,7 @@
         </main>
 
         <aside class="app-sticky-offset space-y-3 xl:sticky">
-          <section class="rounded-lg border border-neutral-200 bg-white p-3 dark:border-neutral-800 dark:bg-neutral-900">
+          <section class="app-card p-3">
             <h2 class="text-sm font-semibold text-neutral-950 dark:text-white">{{ $t('forum.detail.edit.guide.title') }}</h2>
             <ul class="mt-3 space-y-2 text-sm leading-6 text-neutral-600 dark:text-neutral-300">
               <li class="flex gap-2">
@@ -57,7 +57,7 @@
             </ul>
           </section>
 
-          <section class="rounded-lg border border-neutral-200 bg-white p-3 dark:border-neutral-800 dark:bg-neutral-900">
+          <section class="app-card p-3">
             <dl class="space-y-2 text-sm">
               <div class="flex items-center justify-between gap-3">
                 <dt class="text-neutral-500 dark:text-neutral-400">{{ $t('forum.detail.edit.windowStatus') }}</dt>
@@ -102,7 +102,7 @@
             @report="handleReportTopic"
           />
 
-          <section class="overflow-hidden rounded-lg border border-neutral-200 bg-white dark:border-neutral-800 dark:bg-neutral-900">
+          <section class="app-card overflow-hidden">
             <div class="flex items-center justify-between gap-3 border-b border-neutral-200 px-4 py-3 dark:border-neutral-800">
               <div class="flex min-w-0 items-center gap-2">
                 <h2 class="text-base font-semibold text-neutral-950 dark:text-white">{{ $t('forum.detail.replies.title') }}</h2>

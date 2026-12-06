@@ -42,8 +42,8 @@
           />
           <div class="min-w-0 flex-1">
             <div class="flex min-w-0 items-center gap-1.5">
-              <p class="truncate text-base font-semibold text-neutral-950 dark:text-white">{{ publicUser.user.username }}</p>
-              <UBadge :color="publicUser.role.isStaff ? 'warning' : 'primary'" variant="soft" size="xs" class="shrink-0">{{ roleName }}</UBadge>
+              <p class="truncate text-base font-semibold" :class="roleNameTextClass(publicUser.role)">{{ publicUser.user.username }}</p>
+              <UBadge :color="roleBadgeColor(publicUser.role)" variant="soft" size="xs" class="shrink-0">{{ roleName }}</UBadge>
             </div>
             <div class="mt-1 flex items-center gap-1.5 text-xs text-neutral-500 dark:text-neutral-400">
               <span class="tabular-nums">#{{ publicUser.user.id }}</span>
@@ -87,6 +87,7 @@
 import { ApiError } from '~/composables/useApi'
 import type { PublicUser } from '~/composables/useIamUsers'
 import { formatBytes, formatDateOnly } from '~/utils/format'
+import { roleBadgeColor, roleNameTextClass } from '~/utils/ptVisual'
 import { renderUserMarkdown } from '~/utils/richText'
 
 defineOptions({ inheritAttrs: false })

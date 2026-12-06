@@ -1,5 +1,5 @@
 <template>
-  <section class="overflow-hidden rounded-lg border border-neutral-200 bg-white dark:border-neutral-800 dark:bg-neutral-900">
+  <section class="app-card overflow-hidden">
     <div class="border-b border-neutral-200 px-5 py-4 dark:border-neutral-800">
       <div class="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
         <div class="min-w-0">

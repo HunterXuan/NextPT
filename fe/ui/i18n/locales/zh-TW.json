@@ -113,8 +113,8 @@
   },
   "nav": {
     "home": "首頁",
-    "resources": "資源庫",
-    "catalog": "資源庫",
+    "resources": "資源",
+    "catalog": "資源",
     "community": "論壇",
     "forum": "論壇",
     "site": "站點",
@@ -171,7 +171,8 @@
       "invalidImageUrl": "請輸入有效的 HTTP 或 HTTPS 圖片連結",
       "messageTooLong": "插入後訊息超過 1000 字，請縮短內容",
       "notificationSettings": "提醒設定",
-      "notifyNewMessages": "新訊息提醒"
+      "notifyNewMessages": "新訊息提醒",
+      "liveHint": "即時互動"
     },
     "tasks": {
       "title": "站點任務", "empty": "暫無可參與的任務", "claim": "認領", "claimed": "任務已認領", "claimReward": "領取獎勵", "rewarded": "獎勵已領取", "endsAt": "截止 {time}", "hours": "{value} 小時",
@@ -300,6 +301,10 @@
       }
     },
     "member": {
+      "welcome": "歡迎回來，{name}",
+      "welcomeSubtitle": "在 {siteName} 發現新資源、保持做種，並與大家輕鬆交流。",
+      "unreadAnnouncements": "{count} 則未讀",
+      "claimableTasksHint": "有 {count} 個任務獎勵待領取",
       "viewAll": "查看全部",
       "empty": "暫時沒有內容",
       "mySite": "個人概覽",

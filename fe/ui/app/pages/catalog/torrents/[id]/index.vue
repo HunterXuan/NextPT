@@ -1,15 +1,15 @@
 <template>
-  <div class="min-h-[calc(100vh-4rem)] overflow-x-hidden bg-neutral-50 py-6 lg:overflow-x-visible dark:bg-neutral-950">
-    <div class="w-full px-3 sm:px-4 lg:px-5">
+  <div class="min-h-[calc(100vh-4rem)] overflow-x-hidden py-5 lg:overflow-x-visible">
+    <div class="w-full px-3 sm:px-4 lg:px-6">
       <div v-if="pending" class="grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
         <div class="space-y-4">
-          <div class="h-44 animate-pulse rounded-lg border border-neutral-200 bg-white dark:border-neutral-800 dark:bg-neutral-900" />
-          <div class="h-64 animate-pulse rounded-lg border border-neutral-200 bg-white dark:border-neutral-800 dark:bg-neutral-900" />
+          <div class="app-card h-44 animate-pulse" />
+          <div class="app-card h-64 animate-pulse" />
         </div>
-        <div class="h-80 animate-pulse rounded-lg border border-neutral-200 bg-white dark:border-neutral-800 dark:bg-neutral-900" />
+        <div class="app-card h-80 animate-pulse" />
       </div>
 
-      <div v-else-if="errorMessage" class="flex flex-col items-center justify-center rounded-lg border border-neutral-200 bg-white px-4 py-16 text-center dark:border-neutral-800 dark:bg-neutral-900">
+      <div v-else-if="errorMessage" class="app-card flex flex-col items-center justify-center px-4 py-16 text-center">
         <UIcon name="i-lucide-circle-alert" class="size-9 text-red-500" />
         <p class="mt-3 text-sm font-medium text-neutral-950 dark:text-white">{{ errorMessage }}</p>
       </div>
@@ -33,18 +33,19 @@
               <UButton v-if="canResubmitTorrent" color="primary" size="sm" icon="i-lucide-send" :loading="resubmitPending" :disabled="resubmitPending" @click="handleResubmit">{{ $t('catalog.torrents.detail.review.resubmit') }}</UButton>
             </div>
           </section>
-          <section id="torrent-top" class="scroll-mt-24 overflow-hidden rounded-lg border border-neutral-200 bg-white dark:border-neutral-800 dark:bg-neutral-900">
+          <section id="torrent-top" class="app-card scroll-mt-24 overflow-hidden">
             <div class="p-4 sm:p-5">
               <div class="space-y-4">
                 <div class="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
                   <div class="flex min-w-0 flex-wrap items-center gap-2">
-                    <span class="inline-flex h-6 max-w-full items-center rounded border border-neutral-200 bg-neutral-50 px-2 text-xs font-medium text-neutral-600 dark:border-neutral-700 dark:bg-neutral-950 dark:text-neutral-300">
+                    <span class="inline-flex h-6 max-w-full items-center gap-1.5 rounded-full border border-neutral-200/90 bg-neutral-50/90 px-2.5 text-xs font-medium text-neutral-600 dark:border-neutral-700/80 dark:bg-neutral-950/70 dark:text-neutral-300">
+                      <span class="size-1.5 shrink-0 rounded-full" :class="categoryDotClass(torrent.categoryId)" />
                       <span class="truncate">{{ categoryName }}</span>
                     </span>
                     <span
                       v-for="badge in torrentStatusBadges(torrent)"
                       :key="badge.key"
-                      class="inline-flex h-6 shrink-0 items-center rounded px-2 text-xs font-semibold leading-none"
+                      class="inline-flex h-6 shrink-0 items-center rounded-full px-2.5 text-xs font-semibold leading-none"
                       :class="badge.class"
                       :title="badge.title"
                     >
@@ -53,7 +54,8 @@
                     <span
                       v-for="tag in torrent.tags || []"
                       :key="`tag-${tag.id}`"
-                      class="inline-flex h-6 max-w-36 items-center truncate rounded border border-primary-200 bg-primary-50 px-2 text-xs font-medium text-primary-700 dark:border-primary-800 dark:bg-primary-950 dark:text-primary-300"
+                      class="inline-flex h-6 max-w-36 items-center truncate rounded border px-2 text-xs font-medium"
+                      :class="tagGroupPillClass(tag.groupId)"
                     >
                       {{ tagName(tag) }}
                     </span>
@@ -338,7 +340,7 @@
             </div>
           </section>
 
-          <section id="torrent-subtitles" class="scroll-mt-24 overflow-hidden rounded-lg border border-neutral-200 bg-white dark:border-neutral-800 dark:bg-neutral-900">
+          <section id="torrent-subtitles" class="app-card scroll-mt-24 overflow-hidden">
             <button
               type="button"
               class="flex w-full items-center justify-between gap-4 px-4 py-3 text-left transition hover:bg-neutral-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary-200 dark:hover:bg-neutral-950 dark:focus-visible:ring-primary-900"
@@ -470,7 +472,7 @@
 
           <CatalogTorrentMetadataDetail v-if="hasTorrentMetadata && torrent.metadata" :metadata="torrent.metadata" />
 
-          <section id="torrent-description" class="scroll-mt-24 rounded-lg border border-neutral-200 bg-white p-4 dark:border-neutral-800 dark:bg-neutral-900">
+          <section id="torrent-description" class="app-card scroll-mt-24 p-4">
             <div class="border-b border-neutral-200 pb-4 dark:border-neutral-800">
               <h2 class="text-base font-semibold text-neutral-950 dark:text-white">{{ $t('catalog.torrents.detail.description.title') }}</h2>
             </div>
@@ -548,7 +550,7 @@
             @reviewed="handleTorrentReviewed"
           />
 
-          <section class="rounded-lg border border-neutral-200 bg-white p-4 dark:border-neutral-800 dark:bg-neutral-900">
+          <section class="app-card p-4">
             <div class="flex items-center justify-between gap-3">
               <h2 class="text-sm font-semibold text-neutral-950 dark:text-white">{{ $t('catalog.torrents.detail.info.title') }}</h2>
               <div class="flex shrink-0 items-center gap-1">
@@ -643,7 +645,7 @@
             :submit-reward="submitTorrentReward"
           />
 
-          <details v-if="canManageCatalogTorrent" class="group overflow-hidden rounded-lg border border-neutral-200 bg-white dark:border-neutral-800 dark:bg-neutral-900">
+          <details v-if="canManageCatalogTorrent" class="app-card group overflow-hidden">
             <summary class="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3.5 transition hover:bg-neutral-50 [&::-webkit-details-marker]:hidden dark:hover:bg-neutral-800/60">
               <span class="flex min-w-0 items-center gap-2 text-sm font-semibold text-neutral-950 dark:text-white">
                 <UIcon name="i-lucide-settings-2" class="size-4 shrink-0 text-neutral-500 dark:text-neutral-400" />
@@ -850,6 +852,13 @@
 import CatalogTorrentReviewPanel from '~/components/catalog/TorrentReviewPanel.vue'
 import { ApiError } from '~/composables/useApi'
 import { TorrentStatus, type CatalogCategory, type CatalogTagItem, type CommentItem, type SubtitleItem, type TorrentDetail, type TorrentFileItem, type TorrentPeerItem, type TorrentCompletionItem } from '~/composables/useCatalogTorrents'
+import {
+  categoryDotClass,
+  tagGroupPillClass,
+  torrentFeaturedBadgeClass,
+  torrentPinnedBadgeClass,
+  torrentPromotionBadgeClass
+} from '~/utils/ptVisual'
 import { renderUserMarkdown } from '~/utils/richText'
 
 interface FileTreeNode {
@@ -1142,7 +1151,7 @@ function torrentStatusBadges(torrent: TorrentDetail) {
     badges.push({
       key: 'pinned',
       label: t('catalog.torrents.status.pinned'),
-      class: 'bg-neutral-900 text-white dark:bg-white dark:text-neutral-950',
+      class: torrentPinnedBadgeClass(),
       title: t('catalog.torrents.status.pinned')
     })
   }
@@ -1150,7 +1159,7 @@ function torrentStatusBadges(torrent: TorrentDetail) {
     badges.push({
       key: 'featured',
       label: t('catalog.torrents.status.featured'),
-      class: 'bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-200',
+      class: torrentFeaturedBadgeClass(),
       title: t('catalog.torrents.status.featured')
     })
   }
@@ -1160,7 +1169,7 @@ function torrentStatusBadges(torrent: TorrentDetail) {
     badges.push({
       key: `sp-${torrent.spState}`,
       label: promotionLabel,
-      class: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-200',
+      class: torrentPromotionBadgeClass(torrent.spState),
       title: torrent.spExpireAt
         ? t('catalog.torrents.status.expiresAt', { time: formatDateTime(torrent.spExpireAt, locale.value) })
         : promotionLabel

@@ -1,5 +1,5 @@
 <template>
-  <section class="overflow-hidden rounded-lg border border-neutral-200 bg-white dark:border-neutral-800 dark:bg-neutral-900">
+  <section class="app-card overflow-hidden">
     <div class="flex flex-col gap-3 border-b border-neutral-200 px-4 py-3 sm:flex-row sm:items-center sm:justify-between dark:border-neutral-800">
       <div class="min-w-0">
         <h2 class="truncate text-sm font-semibold text-neutral-950 dark:text-white">{{ titleText }}</h2>

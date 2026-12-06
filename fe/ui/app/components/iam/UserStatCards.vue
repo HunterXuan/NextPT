@@ -1,5 +1,5 @@
 <template>
-  <section class="overflow-hidden rounded-lg border border-neutral-200 bg-white dark:border-neutral-800 dark:bg-neutral-900">
+  <section class="app-card overflow-hidden">
     <div class="grid grid-cols-1 divide-y divide-neutral-100 sm:grid-cols-2 sm:divide-x sm:divide-y-0 xl:grid-cols-4 dark:divide-neutral-800">
       <div v-for="item in statCards" :key="item.label" class="flex items-center justify-between gap-3 p-4">
         <div class="min-w-0 space-y-1">

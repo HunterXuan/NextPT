@@ -1,5 +1,5 @@
 <template>
-  <section class="overflow-hidden rounded-lg border border-neutral-200 bg-white dark:border-neutral-800 dark:bg-neutral-900">
+  <section class="app-card overflow-hidden">
     <div class="border-b border-neutral-200 px-4 py-3 dark:border-neutral-800">
       <h2 class="text-sm font-semibold text-neutral-950 dark:text-white">{{ t('user.sessions.title') }}</h2>
       <p class="mt-0.5 text-xs text-neutral-500 dark:text-neutral-400">{{ t('user.sessions.subtitle') }}</p>

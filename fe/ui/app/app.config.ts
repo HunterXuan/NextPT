@@ -1,7 +1,7 @@
 export default defineAppConfig({
   ui: {
     colors: {
-      primary: 'sky',
+      primary: 'teal',
       neutral: 'slate'
     },
     button: {
@@ -11,7 +11,7 @@ export default defineAppConfig({
     },
     card: {
       slots: {
-        root: 'rounded-lg'
+        root: 'rounded-xl shadow-xs'
       }
     },
     input: {

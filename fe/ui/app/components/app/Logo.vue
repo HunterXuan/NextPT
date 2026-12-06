@@ -11,8 +11,8 @@
       >
       <span
         v-else
-        class="h-full w-full items-center justify-center rounded-md"
-        :class="[variant.class, variant.key === 'dark' ? 'bg-white text-neutral-950' : 'bg-neutral-950 text-white']"
+        class="h-full w-full items-center justify-center rounded-lg shadow-xs"
+        :class="[variant.class, variant.key === 'dark' ? 'app-logo-mark-dark' : 'app-logo-mark']"
       >
         <UIcon name="i-lucide-radio-tower" :class="small ? 'size-4' : 'size-5'" />
       </span>

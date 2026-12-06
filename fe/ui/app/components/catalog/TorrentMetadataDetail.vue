@@ -1,5 +1,5 @@
 <template>
-  <section id="torrent-metadata" class="scroll-mt-24 overflow-hidden rounded-lg border border-neutral-200 bg-white dark:border-neutral-800 dark:bg-neutral-900">
+  <section id="torrent-metadata" class="app-card scroll-mt-24 overflow-hidden">
     <div class="flex items-center justify-between gap-3 border-b border-neutral-200 px-4 py-3 dark:border-neutral-800">
       <h2 class="shrink-0 text-base font-semibold text-neutral-950 dark:text-white">{{ $t('catalog.torrents.metadata.title') }}</h2>
       <div v-if="sources.length" class="min-w-0 flex-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">

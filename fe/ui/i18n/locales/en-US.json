@@ -113,8 +113,8 @@
   },
   "nav": {
     "home": "Home",
-    "resources": "Catalog",
-    "catalog": "Catalog",
+    "resources": "Resources",
+    "catalog": "Resources",
     "community": "Forum",
     "forum": "Forum",
     "site": "Site",
@@ -171,7 +171,8 @@
       "invalidImageUrl": "Enter a valid HTTP or HTTPS image URL",
       "messageTooLong": "The message would exceed 1000 characters. Shorten its content.",
       "notificationSettings": "Notification settings",
-      "notifyNewMessages": "New message reminders"
+      "notifyNewMessages": "New message reminders",
+      "liveHint": "Live"
     },
     "tasks": {
       "title": "Tasks", "empty": "No tasks are available right now", "claim": "Claim", "claimed": "Task claimed", "claimReward": "Claim reward", "rewarded": "Reward claimed", "endsAt": "Ends {time}", "hours": "{value} hours",
@@ -300,6 +301,10 @@
       }
     },
     "member": {
+      "welcome": "Welcome back, {name}",
+      "welcomeSubtitle": "Discover fresh releases, keep seeding, and chat with the {siteName} community.",
+      "unreadAnnouncements": "{count} unread",
+      "claimableTasksHint": "{count} task reward ready to claim",
       "viewAll": "View all",
       "empty": "Nothing here yet",
       "mySite": "Profile overview",

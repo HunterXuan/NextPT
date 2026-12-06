@@ -1,6 +1,6 @@
 <template>
-  <div class="min-h-[calc(100vh-4rem)] bg-neutral-50 py-6 dark:bg-neutral-950">
-    <div class="w-full px-3 sm:px-4 lg:px-5">
+  <div class="min-h-[calc(100vh-4rem)] py-5">
+    <div class="w-full px-3 sm:px-4 lg:px-6">
       <div class="space-y-3">
         <div class="grid grid-cols-2 gap-2 sm:flex sm:justify-end">
           <UButton class="w-full justify-center sm:w-auto" color="neutral" variant="outline" size="sm" icon="i-lucide-message-square" :to="localePath('/forum')">

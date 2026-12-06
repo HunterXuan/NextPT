@@ -1,9 +1,9 @@
 <template>
-  <div class="min-h-[calc(100vh-4rem)] bg-neutral-50 py-6 dark:bg-neutral-950">
-    <div class="w-full px-3 sm:px-4 lg:px-5">
+  <div class="min-h-[calc(100vh-4rem)] py-5">
+    <div class="w-full px-3 sm:px-4 lg:px-6">
       <form class="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1fr)_300px] xl:items-start" @submit.prevent="handleSubmit">
         <main class="min-w-0 space-y-3">
-          <section class="rounded-lg border border-neutral-200 bg-white p-4 dark:border-neutral-800 dark:bg-neutral-900">
+          <section class="app-card p-4">
             <div v-if="nodesPending" class="grid gap-3 md:grid-cols-[minmax(0,240px)_minmax(0,1fr)]">
               <div class="h-10 animate-pulse rounded-md bg-neutral-100 dark:bg-neutral-800" />
               <div class="h-10 animate-pulse rounded-md bg-neutral-100 dark:bg-neutral-800" />
@@ -43,7 +43,7 @@
             </template>
           </section>
 
-          <section class="rounded-lg border border-neutral-200 bg-white p-4 dark:border-neutral-800 dark:bg-neutral-900">
+          <section class="app-card p-4">
             <div class="grid grid-cols-1 gap-4">
               <UFormField :label="$t('forum.create.fields.subject')" required>
                 <UInput v-model="form.subject" class="w-full" :disabled="pending" :placeholder="$t('forum.create.placeholders.subject')" />
@@ -82,7 +82,7 @@
         </main>
 
         <aside class="app-sticky-offset space-y-3 xl:sticky">
-          <section class="rounded-lg border border-neutral-200 bg-white p-3 dark:border-neutral-800 dark:bg-neutral-900">
+          <section class="app-card p-3">
             <AppPermissionButton
               :permission="Permission.ForumTopicCreate"
               type="submit"
@@ -97,7 +97,7 @@
             </AppPermissionButton>
           </section>
 
-          <section class="rounded-lg border border-neutral-200 bg-white p-3 dark:border-neutral-800 dark:bg-neutral-900">
+          <section class="app-card p-3">
             <h2 class="text-sm font-semibold text-neutral-950 dark:text-white">{{ $t('forum.create.guide.title') }}</h2>
             <ul class="mt-3 space-y-2 text-sm leading-6 text-neutral-600 dark:text-neutral-300">
               <li class="flex gap-2">
@@ -119,7 +119,7 @@
             </ul>
           </section>
 
-          <section class="rounded-lg border border-neutral-200 bg-white p-3 dark:border-neutral-800 dark:bg-neutral-900">
+          <section class="app-card p-3">
             <dl class="space-y-2 text-sm">
               <div class="flex items-center justify-between gap-3">
                 <dt class="text-neutral-500 dark:text-neutral-400">{{ $t('forum.create.summary.subjectLength') }}</dt>

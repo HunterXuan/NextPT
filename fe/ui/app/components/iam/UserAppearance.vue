@@ -12,7 +12,7 @@ const modes = [
 </script>
 
 <template>
-  <section class="bg-default p-5 sm:p-6">
+  <section class="app-card p-5 sm:p-6">
     <h2 class="text-base font-semibold text-highlighted">{{ t('appearance.title') }}</h2>
     <div class="mt-6 flex flex-wrap items-center justify-between gap-3">
       <h3 class="text-sm font-medium text-default">{{ t('appearance.palette') }}</h3>

@@ -1,5 +1,5 @@
 <template>
-  <section class="overflow-hidden rounded-lg border border-neutral-200 bg-white dark:border-neutral-800 dark:bg-neutral-900">
+  <section class="app-card overflow-hidden">
     <form class="space-y-4 p-4" @submit.prevent="$emit('submit')">
       <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
         <div>

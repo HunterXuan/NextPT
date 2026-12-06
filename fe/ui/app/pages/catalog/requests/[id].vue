@@ -1,6 +1,6 @@
 <template>
-  <div class="min-h-[calc(100vh-4rem)] bg-neutral-50 py-6 dark:bg-neutral-950">
-    <div class="w-full px-3 sm:px-4 lg:px-5">
+  <div class="min-h-[calc(100vh-4rem)] py-5">
+    <div class="w-full px-3 sm:px-4 lg:px-6">
       <div v-if="pending && !request" class="grid gap-4 lg:grid-cols-[minmax(0,1fr)_300px]">
         <div class="h-80 animate-pulse rounded-lg bg-white dark:bg-neutral-900" />
         <div class="h-64 animate-pulse rounded-lg bg-white dark:bg-neutral-900" />
@@ -13,7 +13,7 @@
 
       <div v-else-if="request" class="grid gap-4 lg:grid-cols-[minmax(0,1fr)_300px] lg:items-start">
         <main class="min-w-0 space-y-3">
-          <section class="overflow-hidden rounded-lg border border-neutral-200 bg-white dark:border-neutral-800 dark:bg-neutral-900">
+          <section class="app-card overflow-hidden">
             <div class="p-4">
               <div class="flex flex-wrap items-center gap-2">
                 <UBadge :color="request.requestType === CatalogRequestType.Reseed ? 'warning' : 'primary'" variant="soft">{{ requestTypeLabel }}</UBadge>
@@ -33,7 +33,7 @@
             </div>
           </section>
 
-          <section v-if="hasRelatedTorrent" class="overflow-hidden rounded-lg border border-neutral-200 bg-white dark:border-neutral-800 dark:bg-neutral-900">
+          <section v-if="hasRelatedTorrent" class="app-card overflow-hidden">
             <div class="border-b border-neutral-200 px-4 py-3 dark:border-neutral-800">
               <h2 class="text-base font-semibold text-neutral-950 dark:text-white">{{ $t('catalog.requests.detail.relatedTorrent') }}</h2>
             </div>
@@ -63,7 +63,7 @@
         </main>
 
         <aside class="app-sticky-offset space-y-3 lg:sticky lg:col-start-2 lg:row-span-2 lg:row-start-1">
-          <section class="overflow-hidden rounded-lg border border-neutral-200 bg-white dark:border-neutral-800 dark:bg-neutral-900">
+          <section class="app-card overflow-hidden">
             <div class="border-b border-neutral-200 px-4 py-3 dark:border-neutral-800">
               <h2 class="text-base font-semibold text-neutral-950 dark:text-white">{{ $t('catalog.requests.detail.progress') }}</h2>
             </div>
@@ -91,7 +91,7 @@
             </div>
           </section>
 
-          <section v-if="hasActions" class="rounded-lg border border-neutral-200 bg-white p-3 dark:border-neutral-800 dark:bg-neutral-900">
+          <section v-if="hasActions" class="app-card p-3">
             <div class="grid gap-2">
               <UButton v-if="request.actions.canClaim" color="primary" icon="i-lucide-hand" block :loading="actionPending === 'claim'" @click="handleClaim">{{ $t('catalog.requests.actions.claim') }}</UButton>
               <UButton v-if="request.actions.canAbandon" color="neutral" variant="outline" icon="i-lucide-log-out" block :loading="actionPending === 'abandon'" @click="handleAbandon">{{ $t('catalog.requests.actions.abandon') }}</UButton>

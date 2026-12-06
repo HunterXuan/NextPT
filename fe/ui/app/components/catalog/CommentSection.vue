@@ -1,5 +1,5 @@
 <template>
-  <section :id="sectionId" class="scroll-mt-24 overflow-hidden rounded-lg border border-neutral-200 bg-white dark:border-neutral-800 dark:bg-neutral-900">
+  <section :id="sectionId" class="app-card scroll-mt-24 overflow-hidden">
     <div class="flex items-center justify-between gap-3 border-b border-neutral-200 px-4 py-3 dark:border-neutral-800">
       <div class="flex min-w-0 items-center gap-2">
         <h2 class="text-base font-semibold text-neutral-950 dark:text-white">{{ t('catalog.torrents.detail.comments.title') }}</h2>

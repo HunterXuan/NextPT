@@ -1,7 +1,7 @@
 <template>
-  <div class="min-h-[calc(100vh-4rem)] bg-neutral-50 py-6 dark:bg-neutral-950">
-    <div class="w-full px-3 sm:px-4 lg:px-5">
-      <section class="rounded-lg border border-neutral-200 bg-white dark:border-neutral-800 dark:bg-neutral-900">
+  <div class="min-h-[calc(100vh-4rem)] py-5">
+    <div class="w-full px-3 sm:px-4 lg:px-6">
+      <section class="app-card overflow-hidden">
         <div class="flex flex-col gap-3 border-b border-neutral-200 p-3 xl:flex-row xl:items-center dark:border-neutral-800">
           <div class="flex min-w-0 gap-2 overflow-x-auto pb-1 xl:pb-0">
             <button v-for="item in viewOptions" :key="item.value" type="button" :class="filterButtonClass(view === item.value)" :disabled="pending" @click="setView(item.value)">

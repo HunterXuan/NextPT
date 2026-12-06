@@ -1,93 +1,86 @@
 <template>
-  <div class="min-h-[calc(100vh-4rem)] bg-neutral-50 py-6 dark:bg-neutral-950">
-    <div class="w-full px-3 sm:px-4 lg:px-5">
-      <div class="grid gap-4 xl:grid-cols-[260px_minmax(0,1fr)] xl:items-start">
-        <aside class="app-sticky-offset xl:sticky">
-          <section class="overflow-hidden rounded-lg border border-neutral-200 bg-white dark:border-neutral-800 dark:bg-neutral-900">
-            <div class="flex items-center justify-between gap-3 border-b border-neutral-200 px-3 py-3 dark:border-neutral-800">
-              <div class="flex min-w-0 items-center gap-2.5">
-                <span class="flex size-8 shrink-0 items-center justify-center rounded-md bg-amber-50 text-amber-600 dark:bg-amber-950 dark:text-amber-300">
-                  <UIcon name="i-lucide-coins" class="size-4" />
-                </span>
-                <span class="truncate text-sm text-neutral-600 dark:text-neutral-300">{{ $t('user.shop.balance') }}</span>
-              </div>
-              <span class="shrink-0 text-base font-semibold tabular-nums text-neutral-950 dark:text-white">{{ formatBonus(user?.stat.bonus) }}</span>
-            </div>
-            <nav class="flex gap-2 overflow-x-auto p-2 xl:block xl:space-y-1 xl:overflow-visible">
-              <button
-                v-for="section in shopSections"
-                :key="section.value"
-                type="button"
-                class="flex min-w-max items-center gap-2 rounded-md px-3 py-2 text-left text-sm transition xl:w-full xl:min-w-0"
-                :class="activeSection === section.value
-                  ? 'app-selected'
-                  : 'text-neutral-600 hover:bg-neutral-50 hover:text-neutral-950 dark:text-neutral-300 dark:hover:bg-neutral-950 dark:hover:text-white'"
-                :aria-current="activeSection === section.value ? 'page' : undefined"
-                @click="setActiveSection(section.value)"
-              >
-                <span
-                  class="flex size-8 shrink-0 items-center justify-center rounded-md"
-                  :class="activeSection === section.value
-                    ? 'bg-default text-primary'
-                    : 'bg-neutral-100 text-neutral-500 dark:bg-neutral-800 dark:text-neutral-400'"
-                >
-                  <UIcon :name="section.icon" class="size-4" />
-                </span>
-                <span class="truncate font-medium">{{ section.label }}</span>
-              </button>
-            </nav>
-          </section>
-        </aside>
-
-        <main class="min-w-0">
-          <section v-show="activeSection === 'products'" class="min-w-0 overflow-hidden rounded-lg border border-neutral-200 bg-white dark:border-neutral-800 dark:bg-neutral-900">
-          <div class="border-b border-neutral-200 px-4 py-3 dark:border-neutral-800">
-            <h2 class="text-sm font-semibold text-neutral-950 dark:text-white">{{ $t('user.shop.productsTitle') }}</h2>
+  <div class="min-h-[calc(100vh-4rem)] py-5">
+    <div class="w-full space-y-4 px-3 sm:px-4 lg:px-6">
+      <!-- Top Fresh Balance Banner + Section Switcher -->
+      <section class="app-banner flex flex-col gap-3 px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between sm:px-5">
+        <div class="flex items-center gap-3">
+          <span class="flex size-10 shrink-0 items-center justify-center rounded-lg border border-amber-200/80 bg-amber-50 text-amber-600 dark:border-amber-500/25 dark:bg-amber-500/15 dark:text-amber-300">
+            <UIcon name="i-lucide-coins" class="size-5" />
+          </span>
+          <div>
+            <p class="text-xs text-neutral-500 dark:text-neutral-400">{{ $t('user.shop.balance') }}</p>
+            <p class="text-xl font-semibold tabular-nums text-neutral-950 dark:text-white">{{ formatBonus(user?.stat.bonus) }}</p>
           </div>
+        </div>
 
-          <div v-if="productsPending" class="space-y-2 p-4">
-            <div v-for="item in 3" :key="item" class="h-20 animate-pulse rounded-md bg-neutral-100 dark:bg-neutral-800" />
+        <nav v-if="shopSections.length > 1" class="inline-flex w-fit items-center gap-1 rounded-lg border border-neutral-200/80 bg-white/80 p-1 dark:border-neutral-800 dark:bg-neutral-950/60">
+          <button
+            v-for="section in shopSections"
+            :key="section.value"
+            type="button"
+            class="inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition-colors"
+            :class="activeSection === section.value
+              ? 'app-selected'
+              : 'text-neutral-600 hover:bg-neutral-100/80 hover:text-neutral-950 dark:text-neutral-300 dark:hover:bg-neutral-800/70 dark:hover:text-white'"
+            :aria-current="activeSection === section.value ? 'page' : undefined"
+            @click="setActiveSection(section.value)"
+          >
+            <UIcon :name="section.icon" class="size-3.5 shrink-0" />
+            <span>{{ section.label }}</span>
+          </button>
+        </nav>
+      </section>
+
+      <main class="min-w-0">
+        <section v-show="activeSection === 'products'" class="min-w-0">
+          <div v-if="productsPending" class="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            <div v-for="item in 4" :key="item" class="app-card h-44 animate-pulse" />
           </div>
-          <div v-else-if="productsError" class="flex flex-col items-center justify-center px-4 py-10 text-center">
+          <div v-else-if="productsError" class="app-card flex flex-col items-center justify-center px-4 py-12 text-center">
             <UIcon name="i-lucide-circle-alert" class="size-9 text-red-500" />
             <p class="mt-3 text-sm font-medium text-red-700 dark:text-red-200">{{ productsError }}</p>
           </div>
-          <div v-else-if="products.length === 0" class="flex flex-col items-center justify-center px-4 py-10 text-center">
+          <div v-else-if="products.length === 0" class="app-card flex flex-col items-center justify-center px-4 py-12 text-center">
             <UIcon name="i-lucide-package-open" class="size-9 text-neutral-400" />
             <p class="mt-3 text-sm text-neutral-500 dark:text-neutral-400">{{ $t('user.shop.emptyProducts') }}</p>
           </div>
-          <div v-else class="divide-y divide-neutral-100 dark:divide-neutral-800">
-            <div v-for="product in products" :key="product.key" class="grid gap-4 px-4 py-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center sm:px-5 sm:py-5">
-              <div class="flex min-w-0 items-center gap-3.5">
-                <span class="flex size-11 shrink-0 items-center justify-center rounded-md bg-amber-50 text-amber-700 dark:bg-amber-950 dark:text-amber-300">
-                  <UIcon :name="productIcon(product.type)" class="size-5.5" />
-                </span>
+          <div v-else class="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            <article v-for="product in products" :key="product.key" class="app-card app-card-interactive flex flex-col justify-between gap-4 p-4 sm:p-5">
+              <div class="space-y-3">
+                <div class="flex items-start justify-between gap-3">
+                  <span class="flex size-10 shrink-0 items-center justify-center rounded-lg border" :class="productIconTone(product.type)">
+                    <UIcon :name="productIcon(product.type)" class="size-5" />
+                  </span>
+                  <span class="inline-flex items-center rounded-full border border-neutral-200/80 bg-neutral-50/80 px-2.5 py-0.5 text-xs font-medium text-neutral-600 dark:border-neutral-800 dark:bg-neutral-950/60 dark:text-neutral-300">
+                    {{ productOptionLabel(product) }}
+                  </span>
+                </div>
                 <div class="min-w-0">
                   <h3 class="truncate text-sm font-semibold text-neutral-950 dark:text-white">{{ productTitle(product) }}</h3>
-                  <p class="mt-1 max-w-2xl text-xs leading-5 text-neutral-500 dark:text-neutral-400">{{ productDescription(product) }}</p>
+                  <p class="mt-1 text-xs leading-5 text-neutral-500 dark:text-neutral-400">{{ productDescription(product) }}</p>
                 </div>
               </div>
-              <div class="flex items-center justify-between gap-3 sm:justify-end">
-                <div class="min-w-24 text-left sm:text-right">
-                  <p class="flex items-center gap-1 text-lg font-semibold tabular-nums text-amber-600 sm:justify-end dark:text-amber-300">
-                    <UIcon name="i-lucide-coins" class="size-3.5" />
-                    {{ formatBonus(product.price) }}
-                  </p>
-                  <p class="mt-0.5 text-xs text-neutral-500 dark:text-neutral-400">{{ productOptionLabel(product) }}</p>
-                </div>
-                <span class="hidden h-9 w-px bg-neutral-200 sm:block dark:bg-neutral-800" />
-                <UPopover :content="{ side: 'left', align: 'center', sideOffset: 10 }" :ui="{ content: 'w-72 p-3' }">
+
+              <div class="flex items-center justify-between gap-3 border-t border-neutral-100 pt-3.5 dark:border-neutral-800/80">
+                <p class="flex items-center gap-1.5 text-base font-semibold tabular-nums text-amber-600 dark:text-amber-300">
+                  <UIcon name="i-lucide-coins" class="size-4" />
+                  <span>{{ formatBonus(product.price) }}</span>
+                </p>
+
+                <UPopover :content="{ side: 'top', align: 'end', sideOffset: 8 }" :ui="{ content: 'w-72 p-3' }">
                   <AppPermissionButton
                     :permission="Permission.EconomyShopOrderCreate"
                     color="primary"
                     variant="soft"
-                    size="md"
+                    size="sm"
                     icon="i-lucide-shopping-bag"
                     :loading="purchasingKey === product.key"
                     :disabled="purchasingKey !== '' || !canAfford(product) || !canRedeemProduct(product)"
                     :tooltip="redeemTooltip(product)"
                     :aria-label="$t('user.shop.redeem')"
-                  />
+                  >
+                    {{ $t('user.shop.redeem') }}
+                  </AppPermissionButton>
 
                   <template #content="{ close }">
                     <div class="space-y-3">
@@ -107,11 +100,11 @@
                   </template>
                 </UPopover>
               </div>
-            </div>
+            </article>
           </div>
-          </section>
+        </section>
 
-          <section v-if="canReadOrders" v-show="activeSection === 'orders'" class="min-w-0 overflow-hidden rounded-lg border border-neutral-200 bg-white dark:border-neutral-800 dark:bg-neutral-900">
+        <section v-if="canReadOrders" v-show="activeSection === 'orders'" class="app-card min-w-0 overflow-hidden">
             <div class="border-b border-neutral-200 px-4 py-3 dark:border-neutral-800">
               <h2 class="text-sm font-semibold text-neutral-950 dark:text-white">{{ $t('user.shop.ordersTitle') }}</h2>
             </div>
@@ -164,7 +157,6 @@
             />
           </section>
         </main>
-      </div>
     </div>
   </div>
 </template>
@@ -337,6 +329,14 @@ function productIcon(type: string) {
   if (type === 'upload') return 'i-lucide-arrow-up-to-line'
   if (type === 'download') return 'i-lucide-arrow-down-to-line'
   return 'i-lucide-ticket-percent'
+}
+
+function productIconTone(type: string) {
+  if (type === 'vip') return 'border-amber-200/80 bg-amber-50 text-amber-600 dark:border-amber-500/25 dark:bg-amber-500/14 dark:text-amber-300'
+  if (type === 'invite') return 'border-rose-200/80 bg-rose-50 text-rose-600 dark:border-rose-500/25 dark:bg-rose-500/14 dark:text-rose-300'
+  if (type === 'upload') return 'border-emerald-200/80 bg-emerald-50 text-emerald-600 dark:border-emerald-500/25 dark:bg-emerald-500/14 dark:text-emerald-300'
+  if (type === 'download') return 'border-sky-200/80 bg-sky-50 text-sky-600 dark:border-sky-500/25 dark:bg-sky-500/14 dark:text-sky-300'
+  return 'border-primary/20 bg-primary/10 text-primary'
 }
 
 function normalizeSection(section: unknown): ShopSection {

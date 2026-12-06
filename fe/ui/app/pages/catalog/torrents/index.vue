@@ -1,7 +1,7 @@
 <template>
-  <div class="min-h-[calc(100vh-4rem)] bg-neutral-50 py-6 dark:bg-neutral-950">
-    <div class="w-full px-3 sm:px-4 lg:px-5">
-      <section class="mb-3 rounded-lg border border-neutral-200 bg-white p-3 dark:border-neutral-800 dark:bg-neutral-900">
+  <div class="min-h-[calc(100vh-4rem)] py-5">
+    <div class="w-full px-3 sm:px-4 lg:px-6">
+      <section class="app-card mb-3.5 p-3">
         <div class="flex items-center gap-2">
           <form class="flex min-w-0 flex-1 items-center gap-2" @submit.prevent="handleSearchSubmit">
             <UInput
@@ -78,10 +78,10 @@
           <div class="flex min-w-max items-center gap-1.5">
             <button
               type="button"
-              class="inline-flex h-7 shrink-0 items-center rounded-md border px-2.5 text-xs font-medium transition-colors"
+              class="inline-flex h-7 shrink-0 items-center rounded-full border px-3 text-xs font-medium transition-colors"
               :class="selectedCategoryIds.length === 0
                 ? 'app-selected border-primary/30'
-                : 'border-neutral-200 text-neutral-600 hover:border-neutral-300 hover:bg-neutral-50 dark:border-neutral-700 dark:text-neutral-300 dark:hover:border-neutral-600 dark:hover:bg-neutral-950'"
+                : 'border-neutral-200/90 text-neutral-600 hover:border-neutral-300 hover:bg-neutral-50 dark:border-neutral-700 dark:text-neutral-300 dark:hover:border-neutral-600 dark:hover:bg-neutral-950'"
               :disabled="pending"
               @click="clearCategories"
             >
@@ -91,13 +91,14 @@
               v-for="category in categories"
               :key="category.id"
               type="button"
-              class="inline-flex h-7 max-w-36 shrink-0 items-center rounded-md border px-2.5 text-xs font-medium transition-colors"
+              class="inline-flex h-7 max-w-36 shrink-0 items-center gap-1.5 rounded-full border px-2.5 text-xs font-medium transition-colors"
               :class="selectedCategoryIds.includes(category.id)
                 ? 'app-selected border-primary/30'
-                : 'border-neutral-200 text-neutral-600 hover:border-neutral-300 hover:bg-neutral-50 dark:border-neutral-700 dark:text-neutral-300 dark:hover:border-neutral-600 dark:hover:bg-neutral-950'"
+                : 'border-neutral-200/90 text-neutral-600 hover:border-neutral-300 hover:bg-neutral-50 dark:border-neutral-700 dark:text-neutral-300 dark:hover:border-neutral-600 dark:hover:bg-neutral-950'"
               :disabled="pending"
               @click="toggleCategory(category.id)"
             >
+              <span class="size-1.5 shrink-0 rounded-full" :class="categoryDotClass(category.id)" />
               <span class="truncate">{{ categoryDisplayName(category) }}</span>
             </button>
             <UButton
@@ -131,8 +132,8 @@
 
       <SiteAdvertisement placement="catalog_list" class="mb-3" />
 
-      <section class="overflow-hidden rounded-lg border border-neutral-200 bg-white dark:border-neutral-800 dark:bg-neutral-900">
-        <div class="hidden grid-cols-[86px_minmax(0,1fr)_88px_48px_48px_56px_96px_110px_34px] items-center gap-2 border-b border-neutral-200 bg-neutral-50 px-2.5 py-2 text-xs font-semibold text-neutral-500 lg:grid dark:border-neutral-800 dark:bg-neutral-950/60 dark:text-neutral-400">
+      <section class="app-card overflow-hidden">
+        <div class="hidden grid-cols-[94px_minmax(0,1fr)_88px_48px_48px_56px_96px_110px_34px] items-center gap-2 border-b border-neutral-200/80 bg-neutral-50/80 px-3 py-2 text-xs font-semibold text-neutral-500 lg:grid dark:border-neutral-800 dark:bg-neutral-950/50 dark:text-neutral-400">
           <span>{{ $t('catalog.torrents.table.category') }}</span>
           <span>{{ $t('catalog.torrents.table.torrent') }}</span>
           <span class="text-right">{{ $t('catalog.torrents.table.size') }}</span>
@@ -172,14 +173,16 @@
           <p class="mt-1 max-w-md text-sm text-neutral-500 dark:text-neutral-400">{{ $t('catalog.torrents.empty.description') }}</p>
         </div>
 
-        <div v-else class="divide-y divide-neutral-200 dark:divide-neutral-800">
+        <div v-else class="divide-y divide-neutral-200/80 dark:divide-neutral-800/80">
           <article
             v-for="torrent in torrents"
             :key="torrent.id"
-            class="grid gap-3 px-3 py-3 transition-colors hover:bg-neutral-50 lg:grid-cols-[86px_minmax(0,1fr)_88px_48px_48px_56px_96px_110px_34px] lg:items-center lg:gap-2 lg:px-2.5 lg:py-2 dark:hover:bg-neutral-950/70"
+            class="grid gap-3 px-3 py-3 transition-colors hover:bg-neutral-50/90 lg:grid-cols-[94px_minmax(0,1fr)_88px_48px_48px_56px_96px_110px_34px] lg:items-center lg:gap-2 lg:px-3 lg:py-2.5 dark:hover:bg-neutral-950/60"
+            :class="torrent.isPinned ? 'app-pinned-row' : ''"
           >
             <div class="flex flex-wrap items-center gap-2 lg:block">
-              <span class="inline-flex h-6 max-w-full items-center rounded border border-neutral-200 bg-neutral-50 px-2 text-[11px] font-medium text-neutral-600 dark:border-neutral-700 dark:bg-neutral-950 dark:text-neutral-300">
+              <span class="inline-flex h-6 max-w-full items-center gap-1.5 rounded-full border border-neutral-200/90 bg-neutral-50/90 px-2.5 text-[11px] font-medium text-neutral-600 dark:border-neutral-700/80 dark:bg-neutral-950/70 dark:text-neutral-300">
+                <span class="size-1.5 shrink-0 rounded-full" :class="categoryDotClass(torrent.categoryId)" />
                 <span class="truncate">{{ categoryName(torrent.categoryId) }}</span>
               </span>
             </div>
@@ -187,7 +190,7 @@
             <div class="min-w-0">
               <div class="flex min-w-0 items-start justify-between gap-3">
                 <div class="min-w-0">
-                  <h2 class="flex min-w-0 items-center gap-1.5 text-sm font-medium leading-5">
+                  <h2 class="flex min-w-0 flex-wrap items-center gap-1.5 text-sm font-medium leading-5">
                     <NuxtLink
                       :to="localePath(`/catalog/torrents/${torrent.id}`)"
                       class="min-w-0 truncate text-neutral-950 hover:text-primary-700 dark:text-white dark:hover:text-primary-300"
@@ -197,7 +200,7 @@
                     <span
                       v-for="badge in torrentStatusBadges(torrent)"
                       :key="badge.key"
-                      class="inline-flex h-5 shrink-0 items-center rounded px-1.5 text-[10px] font-semibold leading-none"
+                      class="inline-flex h-5 shrink-0 items-center rounded-full px-2 text-[10px] font-semibold leading-none"
                       :class="badge.class"
                       :title="badge.title"
                     >
@@ -209,13 +212,14 @@
                   </p>
                   <div v-if="torrent.tags?.length" class="mt-1 flex min-w-0 flex-wrap gap-1">
                     <span
-                      v-for="tag in torrent.tags.slice(0, 3)"
+                      v-for="tag in torrent.tags.slice(0, 4)"
                       :key="tag.id"
-                      class="inline-flex h-5 max-w-28 items-center truncate rounded border border-neutral-200 bg-neutral-50 px-1.5 text-[10px] font-medium text-neutral-500 dark:border-neutral-700 dark:bg-neutral-950 dark:text-neutral-400"
+                      class="inline-flex h-5 max-w-28 items-center truncate rounded border px-1.5 text-[10px] font-medium"
+                      :class="tagGroupPillClass(tag.groupId)"
                     >
                       {{ tagName(tag) }}
                     </span>
-                    <span v-if="torrent.tags.length > 3" class="inline-flex h-5 items-center text-[10px] text-neutral-400">+{{ torrent.tags.length - 3 }}</span>
+                    <span v-if="torrent.tags.length > 4" class="inline-flex h-5 items-center text-[10px] text-neutral-400">+{{ torrent.tags.length - 4 }}</span>
                   </div>
                 </div>
                 <AppPermissionButton
@@ -327,6 +331,13 @@
 <script setup lang="ts">
 import { ApiError } from '~/composables/useApi'
 import type { CatalogCategory, CatalogTagGroup, CatalogTagItem, TorrentAdvancedFilters, TorrentListItem } from '~/composables/useCatalogTorrents'
+import {
+  categoryDotClass,
+  tagGroupPillClass,
+  torrentFeaturedBadgeClass,
+  torrentPinnedBadgeClass,
+  torrentPromotionBadgeClass
+} from '~/utils/ptVisual'
 
 definePageMeta({
   middleware: 'auth'
@@ -645,7 +656,7 @@ function torrentStatusBadges(torrent: TorrentListItem) {
     badges.push({
       key: 'pinned',
       label: t('catalog.torrents.status.pinned'),
-      class: 'bg-neutral-900 text-white dark:bg-white dark:text-neutral-950',
+      class: torrentPinnedBadgeClass(),
       title: t('catalog.torrents.status.pinned')
     })
   }
@@ -653,7 +664,7 @@ function torrentStatusBadges(torrent: TorrentListItem) {
     badges.push({
       key: 'featured',
       label: t('catalog.torrents.status.featured'),
-      class: 'bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-200',
+      class: torrentFeaturedBadgeClass(),
       title: t('catalog.torrents.status.featured')
     })
   }
@@ -663,7 +674,7 @@ function torrentStatusBadges(torrent: TorrentListItem) {
     badges.push({
       key: `sp-${torrent.spState}`,
       label: promotionLabel,
-      class: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-200',
+      class: torrentPromotionBadgeClass(torrent.spState),
       title: torrent.spExpireAt
         ? t('catalog.torrents.status.expiresAt', { time: formatDateTime(torrent.spExpireAt, locale.value) })
         : promotionLabel

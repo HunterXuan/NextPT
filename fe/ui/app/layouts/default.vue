@@ -1,7 +1,7 @@
 <template>
-  <AppShell v-if="isLoggedIn">
+  <AppCommunityShell v-if="isLoggedIn">
     <slot />
-  </AppShell>
+  </AppCommunityShell>
 
   <div v-else class="min-h-screen bg-white text-neutral-950 antialiased dark:bg-neutral-950 dark:text-white">
     <AppHeader />
