@@ -151,11 +151,6 @@
               </button>
             </div>
           </section>
-
-          <SiteChatBox
-            v-if="hasPermission(Permission.SiteChatMessageRead)"
-            :can-send="hasPermission(Permission.SiteChatMessageCreate)"
-          />
         </aside>
       </div>
     </div>
