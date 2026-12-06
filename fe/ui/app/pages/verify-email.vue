@@ -1,98 +1,107 @@
 <template>
-  <div class="flex min-h-screen items-center bg-neutral-50 px-4 py-6 pt-16 sm:py-8 sm:pt-20 lg:py-10 dark:bg-neutral-950">
-    <div class="mx-auto grid min-h-[620px] w-full max-w-5xl overflow-hidden rounded-lg border border-neutral-200 bg-white shadow-sm lg:grid-cols-[minmax(0,1fr)_420px] dark:border-neutral-800 dark:bg-neutral-900">
-      <section class="relative hidden min-h-full overflow-hidden lg:block">
-        <img src="/images/home-hero.png" alt="" class="absolute inset-0 h-full w-full object-cover">
-        <div class="absolute inset-0 bg-neutral-950/72" />
-        <div class="relative flex h-full flex-col justify-between p-10 text-white">
-          <NuxtLink :to="localePath('/')" class="flex w-fit items-center gap-3">
-            <AppLogo dark />
-            <span class="text-base font-semibold">{{ siteName }}</span>
-          </NuxtLink>
-
-          <div>
-            <span class="flex size-10 items-center justify-center rounded-lg bg-white/10 text-primary-200">
-              <UIcon name="i-lucide-mail-check" class="size-5" />
-            </span>
-            <h1 class="mt-5 max-w-lg text-3xl font-semibold leading-tight">{{ $t('auth.verifyEmail.heroTitle', { siteName }) }}</h1>
-            <p class="mt-4 max-w-xl text-sm leading-7 text-neutral-200">{{ $t('auth.verifyEmail.heroDescription') }}</p>
-          </div>
+  <div class="app-card mx-auto w-full max-w-md overflow-hidden">
+    <div class="border-b border-neutral-200/75 bg-gradient-to-br from-primary-50/80 via-white/80 to-neutral-50/70 px-6 py-5 sm:px-7 dark:border-neutral-800/80 dark:from-primary-950/35 dark:via-neutral-900/85 dark:to-neutral-900/95">
+      <div class="flex items-start gap-3.5">
+        <span
+          class="flex size-10 shrink-0 items-center justify-center rounded-xl border"
+          :class="state === 'verified'
+            ? 'border-emerald-200/80 bg-emerald-50 text-emerald-600 dark:border-emerald-500/25 dark:bg-emerald-500/15 dark:text-emerald-300'
+            : (state === 'invalid'
+              ? 'border-red-200/80 bg-red-50 text-red-600 dark:border-red-500/25 dark:bg-red-500/15 dark:text-red-300'
+              : 'app-selected border-primary/20')"
+        >
+          <UIcon
+            :name="state === 'verifying'
+              ? 'i-lucide-loader-circle'
+              : (state === 'verified' ? 'i-lucide-badge-check' : (state === 'invalid' ? 'i-lucide-mail-x' : 'i-lucide-mail-check'))"
+            class="size-5"
+            :class="state === 'verifying' ? 'animate-spin' : ''"
+          />
+        </span>
+        <div class="min-w-0">
+          <p
+            class="text-xs font-semibold tracking-wide"
+            :class="state === 'invalid' ? 'text-red-600 dark:text-red-400' : 'text-primary'"
+          >
+            {{ $t(state === 'invalid' ? 'auth.verifyEmail.invalidEyebrow' : 'auth.verifyEmail.eyebrow') }}
+          </p>
+          <h1 class="mt-0.5 text-xl font-semibold text-neutral-950 dark:text-white">
+            {{ state === 'verifying'
+              ? $t('auth.verifyEmail.verifyingTitle')
+              : (state === 'verified'
+                ? $t('auth.verifyEmail.successTitle')
+                : $t(state === 'invalid' ? 'auth.verifyEmail.invalidTitle' : 'auth.verifyEmail.title')) }}
+          </h1>
         </div>
-      </section>
+      </div>
+    </div>
 
-      <section class="flex flex-col justify-center p-6 sm:p-8 lg:p-10">
-        <NuxtLink :to="localePath('/login')" class="mb-8 flex w-fit items-center gap-2 text-sm font-medium text-neutral-500 hover:text-neutral-950 dark:text-neutral-400 dark:hover:text-white">
-          <UIcon name="i-lucide-arrow-left" class="size-4" />
-          {{ $t('auth.verifyEmail.backToLogin') }}
-        </NuxtLink>
+    <div class="bg-white/95 px-6 py-6 sm:px-7 dark:bg-neutral-900/90">
+      <div v-if="state === 'verifying'">
+        <p class="text-sm leading-6 text-neutral-500 dark:text-neutral-400">
+          {{ $t('auth.verifyEmail.verifyingDescription') }}
+        </p>
+      </div>
 
-        <div v-if="state === 'verifying'" class="flex flex-col items-start">
-          <span class="flex size-11 items-center justify-center rounded-lg bg-primary-50 text-primary-600 dark:bg-primary-950/40 dark:text-primary-300">
-            <UIcon name="i-lucide-loader-circle" class="size-5 animate-spin" />
-          </span>
-          <h2 class="mt-5 text-2xl font-semibold text-neutral-950 dark:text-white">{{ $t('auth.verifyEmail.verifyingTitle') }}</h2>
-          <p class="mt-3 text-sm leading-6 text-neutral-500 dark:text-neutral-400">{{ $t('auth.verifyEmail.verifyingDescription') }}</p>
-        </div>
+      <div v-else-if="state === 'verified'" class="space-y-5">
+        <p class="text-sm leading-6 text-neutral-600 dark:text-neutral-300">
+          {{ $t('auth.verifyEmail.successDescription') }}
+        </p>
+        <UButton color="primary" size="lg" block :to="localePath('/login')">
+          {{ $t('auth.verifyEmail.login') }}
+        </UButton>
+      </div>
 
-        <div v-else-if="state === 'verified'" class="flex flex-col items-start">
-          <span class="flex size-11 items-center justify-center rounded-lg bg-emerald-50 text-emerald-600 dark:bg-emerald-950/40 dark:text-emerald-300">
-            <UIcon name="i-lucide-badge-check" class="size-5" />
-          </span>
-          <h2 class="mt-5 text-2xl font-semibold text-neutral-950 dark:text-white">{{ $t('auth.verifyEmail.successTitle') }}</h2>
-          <p class="mt-3 text-sm leading-6 text-neutral-500 dark:text-neutral-400">{{ $t('auth.verifyEmail.successDescription') }}</p>
-          <UButton class="mt-7" color="primary" :to="localePath('/login')">
-            {{ $t('auth.verifyEmail.login') }}
+      <template v-else>
+        <p class="text-sm leading-6 text-neutral-500 dark:text-neutral-400">
+          {{ $t(state === 'invalid' ? 'auth.verifyEmail.invalidDescription' : 'auth.verifyEmail.subtitle') }}
+        </p>
+
+        <form class="mt-5 space-y-4" @submit.prevent="handleResend">
+          <UFormField :label="$t('auth.fields.email')" required>
+            <UInput
+              v-model.trim="email"
+              class="w-full"
+              size="lg"
+              type="email"
+              icon="i-lucide-mail"
+              autocomplete="email"
+              :disabled="pending"
+            />
+          </UFormField>
+
+          <UAlert
+            v-if="requestSent"
+            color="success"
+            variant="soft"
+            icon="i-lucide-mail-check"
+            :title="$t('auth.verifyEmail.sentTitle')"
+            :description="$t('auth.verifyEmail.sentDescription')"
+          />
+
+          <UAlert
+            v-else-if="errorMessage"
+            color="error"
+            variant="soft"
+            icon="i-lucide-circle-alert"
+            :title="errorMessage"
+          />
+
+          <UButton type="submit" color="primary" size="lg" block :loading="pending" :disabled="!canResend">
+            {{ $t('auth.verifyEmail.resend') }}
           </UButton>
-        </div>
+        </form>
+      </template>
 
-        <template v-else>
-          <div>
-            <p class="text-sm font-medium" :class="state === 'invalid' ? 'text-red-600 dark:text-red-400' : 'text-primary-600 dark:text-primary-400'">
-              {{ $t(state === 'invalid' ? 'auth.verifyEmail.invalidEyebrow' : 'auth.verifyEmail.eyebrow') }}
-            </p>
-            <h2 class="mt-2 text-2xl font-semibold text-neutral-950 dark:text-white">
-              {{ $t(state === 'invalid' ? 'auth.verifyEmail.invalidTitle' : 'auth.verifyEmail.title') }}
-            </h2>
-            <p class="mt-2 text-sm leading-6 text-neutral-500 dark:text-neutral-400">
-              {{ $t(state === 'invalid' ? 'auth.verifyEmail.invalidDescription' : 'auth.verifyEmail.subtitle') }}
-            </p>
-          </div>
-
-          <form class="mt-8 space-y-4" @submit.prevent="handleResend">
-            <UFormField :label="$t('auth.fields.email')" required>
-              <UInput
-                v-model.trim="email"
-                class="w-full"
-                type="email"
-                icon="i-lucide-mail"
-                autocomplete="email"
-                :disabled="pending"
-              />
-            </UFormField>
-
-            <UAlert
-              v-if="requestSent"
-              color="success"
-              variant="soft"
-              icon="i-lucide-mail-check"
-              :title="$t('auth.verifyEmail.sentTitle')"
-              :description="$t('auth.verifyEmail.sentDescription')"
-            />
-
-            <UAlert
-              v-else-if="errorMessage"
-              color="error"
-              variant="soft"
-              icon="i-lucide-circle-alert"
-              :title="errorMessage"
-            />
-
-            <UButton type="submit" color="primary" block :loading="pending" :disabled="!canResend">
-              {{ $t('auth.verifyEmail.resend') }}
-            </UButton>
-          </form>
-        </template>
-      </section>
+      <div v-if="state !== 'verified'" class="mt-6 border-t border-neutral-200/80 pt-4 text-center dark:border-neutral-800">
+        <NuxtLink
+          :to="localePath('/login')"
+          class="inline-flex items-center gap-1.5 text-sm font-medium text-neutral-500 transition-colors hover:text-primary dark:text-neutral-400 dark:hover:text-primary"
+        >
+          <UIcon name="i-lucide-arrow-left" class="size-4" />
+          <span>{{ $t('auth.verifyEmail.backToLogin') }}</span>
+        </NuxtLink>
+      </div>
     </div>
   </div>
 </template>

@@ -112,3 +112,16 @@ export function shareRatioToneClass(ratio?: number | null, downloaded?: number |
   if (value >= 0.5) return 'text-amber-600 dark:text-amber-400'
   return 'text-rose-600 dark:text-rose-400'
 }
+
+export function calculateAnnouncementReadSeconds(content?: string | null) {
+  const plain = String(content || '')
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/!\[[^\]]*\]\([^)]*\)/g, ' ')
+    .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
+    .replace(/[#>*`~_-]+/g, ' ')
+    .replace(/\s+/g, '')
+    .trim()
+  const length = Array.from(plain).length
+  if (length === 0) return 3
+  return Math.min(20, Math.max(3, Math.ceil(length / 60)))
+}

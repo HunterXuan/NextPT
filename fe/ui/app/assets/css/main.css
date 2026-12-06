@@ -63,6 +63,7 @@ h6 {
 .app-community-main > div,
 .app-community-main > section {
   background-color: transparent !important;
+  min-height: 0 !important;
 }
 
 .app-card {

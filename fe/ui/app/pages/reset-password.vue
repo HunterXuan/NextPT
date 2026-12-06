@@ -1,108 +1,115 @@
 <template>
-  <div class="flex min-h-screen items-center bg-neutral-50 px-4 py-6 pt-16 sm:py-8 sm:pt-20 lg:py-10 dark:bg-neutral-950">
-    <div class="mx-auto grid min-h-[620px] w-full max-w-5xl overflow-hidden rounded-lg border border-neutral-200 bg-white shadow-sm lg:grid-cols-[minmax(0,1fr)_420px] dark:border-neutral-800 dark:bg-neutral-900">
-      <section class="relative hidden min-h-full overflow-hidden lg:block">
-        <img src="/images/home-hero.png" alt="" class="absolute inset-0 h-full w-full object-cover">
-        <div class="absolute inset-0 bg-neutral-950/72" />
-        <div class="relative flex h-full flex-col justify-between p-10 text-white">
-          <NuxtLink :to="localePath('/')" class="flex w-fit items-center gap-3">
-            <AppLogo dark />
-            <span class="text-base font-semibold">{{ siteName }}</span>
-          </NuxtLink>
-
-          <div>
-            <span class="flex size-10 items-center justify-center rounded-lg bg-white/10 text-primary-200">
-              <UIcon name="i-lucide-shield-keyhole" class="size-5" />
-            </span>
-            <h1 class="mt-5 max-w-lg text-3xl font-semibold leading-tight">{{ $t('auth.resetPassword.heroTitle', { siteName }) }}</h1>
-            <p class="mt-4 max-w-xl text-sm leading-7 text-neutral-200">{{ $t('auth.resetPassword.heroDescription') }}</p>
-          </div>
+  <div class="app-card mx-auto w-full max-w-md overflow-hidden">
+    <div class="border-b border-neutral-200/75 bg-gradient-to-br from-primary-50/80 via-white/80 to-neutral-50/70 px-6 py-5 sm:px-7 dark:border-neutral-800/80 dark:from-primary-950/35 dark:via-neutral-900/85 dark:to-neutral-900/95">
+      <div class="flex items-start gap-3.5">
+        <span
+          class="flex size-10 shrink-0 items-center justify-center rounded-xl border"
+          :class="completed
+            ? 'border-emerald-200/80 bg-emerald-50 text-emerald-600 dark:border-emerald-500/25 dark:bg-emerald-500/15 dark:text-emerald-300'
+            : (!token
+              ? 'border-red-200/80 bg-red-50 text-red-600 dark:border-red-500/25 dark:bg-red-500/15 dark:text-red-300'
+              : 'app-selected border-primary/20')"
+        >
+          <UIcon
+            :name="completed ? 'i-lucide-shield-check' : (!token ? 'i-lucide-link-2-off' : 'i-lucide-shield-keyhole')"
+            class="size-5"
+          />
+        </span>
+        <div class="min-w-0">
+          <p class="text-xs font-semibold tracking-wide text-primary">{{ $t('auth.resetPassword.eyebrow') }}</p>
+          <h1 class="mt-0.5 text-xl font-semibold text-neutral-950 dark:text-white">
+            {{ completed
+              ? $t('auth.resetPassword.successTitle')
+              : (!token ? $t('auth.resetPassword.invalidTitle') : $t('auth.resetPassword.title')) }}
+          </h1>
         </div>
-      </section>
+      </div>
+    </div>
 
-      <section class="flex flex-col justify-center p-6 sm:p-8 lg:p-10">
-        <NuxtLink :to="localePath('/login')" class="mb-8 flex w-fit items-center gap-2 text-sm font-medium text-neutral-500 hover:text-neutral-950 dark:text-neutral-400 dark:hover:text-white">
-          <UIcon name="i-lucide-arrow-left" class="size-4" />
-          {{ $t('auth.resetPassword.backToLogin') }}
-        </NuxtLink>
+    <div class="bg-white/95 px-6 py-6 sm:px-7 dark:bg-neutral-900/90">
+      <div v-if="completed" class="space-y-5">
+        <p class="text-sm leading-6 text-neutral-600 dark:text-neutral-300">
+          {{ $t('auth.resetPassword.successDescription') }}
+        </p>
+        <UButton color="primary" size="lg" block :to="localePath('/login')">
+          {{ $t('auth.resetPassword.login') }}
+        </UButton>
+      </div>
 
-        <div v-if="completed" class="flex flex-col items-start">
-          <span class="flex size-11 items-center justify-center rounded-lg bg-emerald-50 text-emerald-600 dark:bg-emerald-950/40 dark:text-emerald-300">
-            <UIcon name="i-lucide-shield-check" class="size-5" />
-          </span>
-          <h2 class="mt-5 text-2xl font-semibold text-neutral-950 dark:text-white">{{ $t('auth.resetPassword.successTitle') }}</h2>
-          <p class="mt-3 text-sm leading-6 text-neutral-500 dark:text-neutral-400">{{ $t('auth.resetPassword.successDescription') }}</p>
-          <UButton class="mt-7" color="primary" :to="localePath('/login')">
-            {{ $t('auth.resetPassword.login') }}
-          </UButton>
-        </div>
+      <div v-else-if="!token" class="space-y-5">
+        <p class="text-sm leading-6 text-neutral-600 dark:text-neutral-300">
+          {{ $t('auth.resetPassword.invalidDescription') }}
+        </p>
+        <UButton color="primary" variant="soft" size="lg" block :to="localePath('/forgot-password')">
+          {{ $t('auth.resetPassword.requestAgain') }}
+        </UButton>
+      </div>
 
-        <div v-else-if="!token" class="flex flex-col items-start">
-          <span class="flex size-11 items-center justify-center rounded-lg bg-red-50 text-red-600 dark:bg-red-950/40 dark:text-red-300">
-            <UIcon name="i-lucide-link-2-off" class="size-5" />
-          </span>
-          <h2 class="mt-5 text-2xl font-semibold text-neutral-950 dark:text-white">{{ $t('auth.resetPassword.invalidTitle') }}</h2>
-          <p class="mt-3 text-sm leading-6 text-neutral-500 dark:text-neutral-400">{{ $t('auth.resetPassword.invalidDescription') }}</p>
-          <UButton class="mt-7" color="neutral" variant="outline" :to="localePath('/forgot-password')">
-            {{ $t('auth.resetPassword.requestAgain') }}
-          </UButton>
-        </div>
+      <template v-else>
+        <p class="text-sm leading-6 text-neutral-500 dark:text-neutral-400">
+          {{ $t('auth.resetPassword.subtitle') }}
+        </p>
 
-        <template v-else>
-          <div>
-            <p class="text-sm font-medium text-primary-600 dark:text-primary-400">{{ $t('auth.resetPassword.eyebrow') }}</p>
-            <h2 class="mt-2 text-2xl font-semibold text-neutral-950 dark:text-white">{{ $t('auth.resetPassword.title') }}</h2>
-            <p class="mt-2 text-sm leading-6 text-neutral-500 dark:text-neutral-400">{{ $t('auth.resetPassword.subtitle') }}</p>
-          </div>
-
-          <form class="mt-8 space-y-4" @submit.prevent="handleSubmit">
-            <UFormField :label="$t('auth.fields.newPassword')" required>
-              <div class="grid grid-cols-[minmax(0,1fr)_auto] gap-2">
-                <UInput
-                  v-model="form.newPassword"
-                  class="w-full"
-                  icon="i-lucide-lock-keyhole"
-                  autocomplete="new-password"
-                  :type="showPassword ? 'text' : 'password'"
-                  :disabled="pending"
-                />
-                <UButton
-                  type="button"
-                  color="neutral"
-                  variant="outline"
-                  :icon="showPassword ? 'i-lucide-eye-off' : 'i-lucide-eye'"
-                  :aria-label="showPassword ? $t('common.hidePassword') : $t('common.showPassword')"
-                  :disabled="pending"
-                  @click="() => { showPassword = !showPassword }"
-                />
-              </div>
-            </UFormField>
-
-            <UFormField :label="$t('auth.fields.confirmPassword')" required :error="confirmError">
+        <form class="mt-5 space-y-4" @submit.prevent="handleSubmit">
+          <UFormField :label="$t('auth.fields.newPassword')" required>
+            <div class="grid grid-cols-[minmax(0,1fr)_auto] gap-2">
               <UInput
-                v-model="form.confirmPassword"
+                v-model="form.newPassword"
                 class="w-full"
+                size="lg"
                 icon="i-lucide-lock-keyhole"
                 autocomplete="new-password"
                 :type="showPassword ? 'text' : 'password'"
                 :disabled="pending"
               />
-            </UFormField>
+              <UButton
+                type="button"
+                color="neutral"
+                variant="outline"
+                size="lg"
+                :icon="showPassword ? 'i-lucide-eye-off' : 'i-lucide-eye'"
+                :aria-label="showPassword ? $t('common.hidePassword') : $t('common.showPassword')"
+                :disabled="pending"
+                @click="() => { showPassword = !showPassword }"
+              />
+            </div>
+          </UFormField>
 
-            <UAlert
-              v-if="errorMessage"
-              color="error"
-              variant="soft"
-              icon="i-lucide-circle-alert"
-              :title="errorMessage"
+          <UFormField :label="$t('auth.fields.confirmPassword')" required :error="confirmError">
+            <UInput
+              v-model="form.confirmPassword"
+              class="w-full"
+              size="lg"
+              icon="i-lucide-lock-keyhole"
+              autocomplete="new-password"
+              :type="showPassword ? 'text' : 'password'"
+              :disabled="pending"
             />
+          </UFormField>
 
-            <UButton type="submit" color="primary" block :loading="pending" :disabled="!canSubmit">
-              {{ $t('auth.resetPassword.submit') }}
-            </UButton>
-          </form>
-        </template>
-      </section>
+          <UAlert
+            v-if="errorMessage"
+            color="error"
+            variant="soft"
+            icon="i-lucide-circle-alert"
+            :title="errorMessage"
+          />
+
+          <UButton type="submit" color="primary" size="lg" block :loading="pending" :disabled="!canSubmit">
+            {{ $t('auth.resetPassword.submit') }}
+          </UButton>
+        </form>
+      </template>
+
+      <div v-if="!completed" class="mt-6 border-t border-neutral-200/80 pt-4 text-center dark:border-neutral-800">
+        <NuxtLink
+          :to="localePath('/login')"
+          class="inline-flex items-center gap-1.5 text-sm font-medium text-neutral-500 transition-colors hover:text-primary dark:text-neutral-400 dark:hover:text-primary"
+        >
+          <UIcon name="i-lucide-arrow-left" class="size-4" />
+          <span>{{ $t('auth.resetPassword.backToLogin') }}</span>
+        </NuxtLink>
+      </div>
     </div>
   </div>
 </template>

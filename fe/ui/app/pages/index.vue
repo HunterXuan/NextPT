@@ -1,57 +1,81 @@
 <template>
   <div>
     <template v-if="!isLoggedIn">
-      <section class="relative isolate overflow-hidden bg-neutral-950 text-white">
-        <img
-          src="/images/home-hero.png"
-          alt=""
-          class="absolute inset-0 -z-10 h-full w-full object-cover"
-        >
-        <div class="absolute inset-0 -z-10 bg-neutral-950/62" />
-
-        <div class="mx-auto flex min-h-[calc(100svh-9rem)] max-w-7xl items-center px-4 py-16 sm:px-6 lg:min-h-[calc(100svh-4rem)] lg:px-8 lg:py-20">
-          <div class="max-w-3xl">
-            <p class="inline-flex items-center gap-2 rounded-md border border-white/15 bg-white/10 px-3 py-1.5 text-xs font-medium text-primary-100 backdrop-blur">
-              <UIcon name="i-lucide-sparkles" class="size-4 text-amber-300" />
+      <!-- Guest Hero: Restrained Editorial Split (No SaaS Clichés) -->
+      <section class="py-14 sm:py-20 lg:py-24">
+        <div class="mx-auto grid max-w-7xl items-center gap-10 px-4 sm:px-6 lg:grid-cols-[minmax(0,1.08fr)_minmax(0,0.92fr)] lg:gap-12 lg:px-8">
+          <div class="min-w-0">
+            <p class="text-xs font-medium tracking-wider text-primary">
               {{ $t('home.guest.eyebrow') }}
             </p>
-            <h1 class="mt-5 text-4xl font-semibold leading-tight sm:text-5xl lg:text-6xl">
-              {{ $t('home.guest.title', { siteName }) }}
+
+            <h1 class="mt-4 text-4xl font-semibold leading-[1.24] text-neutral-950 sm:text-5xl sm:leading-[1.22] lg:text-[3.25rem] dark:text-white">
+              <span class="block">{{ $t('home.guest.title') }}</span>
+              <span class="mt-1 block">{{ $t('home.guest.titleAccent') }}</span>
             </h1>
-            <p class="mt-5 max-w-2xl text-base leading-7 text-neutral-200 sm:text-lg">
+
+            <p class="mt-5 max-w-lg text-base leading-7 text-neutral-600 sm:leading-8 dark:text-neutral-400">
               {{ $t('home.guest.description') }}
             </p>
 
-            <div class="mt-8 flex flex-col gap-3 sm:flex-row">
-              <UButton color="primary" size="lg" icon="i-lucide-user-plus" :to="localePath('/register')">
+            <div class="mt-8 flex flex-wrap items-center gap-3">
+              <UButton
+                color="primary"
+                size="lg"
+                icon="i-lucide-user-plus"
+                class="rounded-lg px-6"
+                :to="localePath('/register')"
+              >
                 {{ $t('home.guest.primaryAction') }}
               </UButton>
-              <UButton color="neutral" variant="outline" size="lg" icon="i-lucide-log-in" :to="localePath('/login')">
+              <UButton
+                color="neutral"
+                variant="outline"
+                size="lg"
+                icon="i-lucide-log-in"
+                class="rounded-lg bg-white/85 px-6 dark:bg-neutral-900/70"
+                :to="localePath('/login')"
+              >
                 {{ $t('home.guest.secondaryAction') }}
               </UButton>
             </div>
-
-            <dl class="mt-10 grid max-w-2xl grid-cols-1 gap-3 sm:grid-cols-3">
-              <div v-for="item in guestStats" :key="item.label" class="rounded-lg border border-white/12 bg-white/10 px-4 py-3 backdrop-blur">
-                <dt class="text-xs font-medium text-neutral-300">{{ item.label }}</dt>
-                <dd class="mt-1 text-lg font-semibold text-white">{{ item.value }}</dd>
-              </div>
-            </dl>
           </div>
+
+          <dl class="divide-y divide-neutral-300/65 border-y border-neutral-300/65 dark:divide-neutral-800 dark:border-neutral-800">
+            <div
+              v-for="(item, index) in guestStats"
+              :key="item.label"
+              class="grid grid-cols-[1.5rem_minmax(0,1fr)] items-baseline gap-x-3 py-5"
+            >
+              <span class="font-mono text-xs font-semibold text-primary/75 tabular-nums">
+                {{ String(index + 1).padStart(2, '0') }}
+              </span>
+              <div class="min-w-0">
+                <div class="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
+                  <dt class="text-sm font-semibold text-neutral-950 dark:text-white">{{ item.value }}</dt>
+                  <span class="text-xs text-neutral-400 dark:text-neutral-500">{{ item.label }}</span>
+                </div>
+                <dd class="mt-1.5 text-sm leading-6 text-neutral-600 dark:text-neutral-400">
+                  {{ item.note }}
+                </dd>
+              </div>
+            </div>
+          </dl>
         </div>
       </section>
 
-      <section class="bg-white py-14 dark:bg-neutral-950">
+      <!-- Features Section -->
+      <section class="border-t border-neutral-200/70 bg-white/75 py-14 lg:py-16 dark:border-neutral-800/75 dark:bg-neutral-950/60">
         <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div class="max-w-2xl">
-            <p class="text-sm font-medium text-primary-600 dark:text-primary-400">{{ $t('home.guest.features.eyebrow') }}</p>
-            <h2 class="mt-2 text-2xl font-semibold text-neutral-950 dark:text-white">{{ $t('home.guest.features.title') }}</h2>
-            <p class="mt-3 text-sm leading-6 text-neutral-600 dark:text-neutral-300">{{ $t('home.guest.features.description') }}</p>
+            <p class="text-xs font-semibold tracking-wide text-primary">{{ $t('home.guest.features.eyebrow') }}</p>
+            <h2 class="mt-2 text-2xl font-semibold text-neutral-950 sm:text-3xl dark:text-white">{{ $t('home.guest.features.title') }}</h2>
+            <p class="mt-3 text-sm leading-6 text-neutral-600 dark:text-neutral-400">{{ $t('home.guest.features.description') }}</p>
           </div>
 
           <div class="mt-8 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
             <article v-for="feature in guestFeatures" :key="feature.title" class="app-card app-card-interactive p-5">
-              <span class="flex size-10 items-center justify-center rounded-lg" :class="feature.iconClass">
+              <span class="flex size-10 items-center justify-center rounded-xl" :class="feature.iconClass">
                 <UIcon :name="feature.icon" class="size-5" />
               </span>
               <h3 class="mt-4 text-base font-semibold text-neutral-950 dark:text-white">{{ feature.title }}</h3>
@@ -61,45 +85,54 @@
         </div>
       </section>
 
-      <section class="border-y border-neutral-200/80 bg-neutral-50/70 py-14 dark:border-neutral-800 dark:bg-neutral-900/40">
-        <div class="mx-auto grid max-w-7xl gap-10 px-4 sm:px-6 lg:grid-cols-[360px_minmax(0,1fr)] lg:px-8">
-          <div>
-            <p class="text-sm font-medium text-primary-600 dark:text-primary-400">{{ $t('home.guest.flow.eyebrow') }}</p>
-            <h2 class="mt-2 text-2xl font-semibold text-neutral-950 dark:text-white">{{ $t('home.guest.flow.title') }}</h2>
-            <p class="mt-3 text-sm leading-6 text-neutral-600 dark:text-neutral-300">{{ $t('home.guest.flow.description') }}</p>
+      <!-- How It Works: 4-Step Horizontal Flow -->
+      <section class="border-y border-neutral-200/70 py-14 lg:py-16 dark:border-neutral-800/75">
+        <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div class="max-w-2xl">
+            <p class="text-xs font-semibold tracking-wide text-primary">{{ $t('home.guest.flow.eyebrow') }}</p>
+            <h2 class="mt-2 text-2xl font-semibold text-neutral-950 sm:text-3xl dark:text-white">{{ $t('home.guest.flow.title') }}</h2>
+            <p class="mt-3 text-sm leading-6 text-neutral-600 dark:text-neutral-400">{{ $t('home.guest.flow.description') }}</p>
           </div>
 
-          <div class="grid gap-3 md:grid-cols-2">
+          <div class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <article v-for="(step, index) in guestFlow" :key="step.title" class="app-card p-5">
-              <p class="text-xs font-semibold text-primary-600 dark:text-primary-400">{{ numberFormatter.format(index + 1) }}</p>
-              <h3 class="mt-2 text-base font-semibold text-neutral-950 dark:text-white">{{ step.title }}</h3>
+              <div class="flex items-center justify-between gap-2">
+                <span class="app-selected inline-flex size-8 items-center justify-center rounded-lg border border-primary/20 text-xs font-semibold tabular-nums">
+                  {{ String(index + 1).padStart(2, '0') }}
+                </span>
+                <UIcon :name="step.icon" class="size-4.5 text-neutral-400 dark:text-neutral-500" />
+              </div>
+              <h3 class="mt-4 text-base font-semibold text-neutral-950 dark:text-white">{{ step.title }}</h3>
               <p class="mt-2 text-sm leading-6 text-neutral-600 dark:text-neutral-300">{{ step.description }}</p>
             </article>
           </div>
         </div>
       </section>
 
-      <section class="bg-white py-14 dark:bg-neutral-950">
-        <div class="mx-auto grid max-w-7xl gap-10 px-4 sm:px-6 lg:grid-cols-[minmax(0,1fr)_420px] lg:px-8">
+      <!-- FAQ + Sticky CTA -->
+      <section class="bg-white/75 py-14 lg:py-16 dark:bg-neutral-950/60">
+        <div class="mx-auto grid max-w-7xl items-start gap-8 px-4 sm:px-6 lg:grid-cols-[minmax(0,1fr)_380px] lg:gap-10 lg:px-8">
           <div>
-            <p class="text-sm font-medium text-primary-600 dark:text-primary-400">{{ $t('home.guest.faq.eyebrow') }}</p>
-            <h2 class="mt-2 text-2xl font-semibold text-neutral-950 dark:text-white">{{ $t('home.guest.faq.title') }}</h2>
-            <div class="app-card mt-6 divide-y divide-neutral-200/80 dark:divide-neutral-800/80">
-              <details v-for="item in guestFaqs" :key="item.question" class="group px-4 py-4">
-                <summary class="flex cursor-pointer list-none items-center justify-between gap-4 text-sm font-semibold text-neutral-950 dark:text-white">
-                  {{ item.question }}
-                  <UIcon name="i-lucide-chevron-down" class="size-4 shrink-0 text-neutral-400 transition group-open:rotate-180" />
+            <p class="text-xs font-semibold tracking-wide text-primary">{{ $t('home.guest.faq.eyebrow') }}</p>
+            <h2 class="mt-2 text-2xl font-semibold text-neutral-950 sm:text-3xl dark:text-white">{{ $t('home.guest.faq.title') }}</h2>
+            <div class="app-card mt-6 divide-y divide-neutral-200/80 overflow-hidden dark:divide-neutral-800/80">
+              <details v-for="item in guestFaqs" :key="item.question" class="group">
+                <summary class="flex cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 text-sm font-semibold text-neutral-950 transition-colors hover:bg-neutral-50/75 dark:text-white dark:hover:bg-neutral-900/50">
+                  <span>{{ item.question }}</span>
+                  <UIcon name="i-lucide-chevron-down" class="size-4 shrink-0 text-neutral-400 transition-transform duration-200 group-open:rotate-180 group-open:text-primary" />
                 </summary>
-                <p class="mt-3 text-sm leading-6 text-neutral-600 dark:text-neutral-300">{{ item.answer }}</p>
+                <p class="px-5 pb-4 text-sm leading-6 text-neutral-600 dark:text-neutral-300">{{ item.answer }}</p>
               </details>
             </div>
           </div>
 
-          <aside class="app-banner p-6">
-            <UIcon name="i-lucide-ticket-plus" class="size-8 text-primary-500" />
-            <h2 class="mt-5 text-xl font-semibold text-neutral-950 dark:text-white">{{ $t('home.guest.cta.title') }}</h2>
-            <p class="mt-3 text-sm leading-6 text-neutral-600 dark:text-neutral-300">{{ $t('home.guest.cta.description') }}</p>
-            <div class="mt-6 grid gap-3">
+          <aside class="app-banner p-6 lg:sticky lg:top-24">
+            <span class="app-selected inline-flex size-10 items-center justify-center rounded-xl border border-primary/20">
+              <UIcon name="i-lucide-ticket-plus" class="size-5" />
+            </span>
+            <h2 class="mt-4 text-xl font-semibold text-neutral-950 dark:text-white">{{ $t('home.guest.cta.title') }}</h2>
+            <p class="mt-2.5 text-sm leading-6 text-neutral-600 dark:text-neutral-300">{{ $t('home.guest.cta.description') }}</p>
+            <div class="mt-6 grid gap-2.5">
               <UButton color="primary" icon="i-lucide-user-plus" block :to="localePath('/register')">
                 {{ $t('home.guest.primaryAction') }}
               </UButton>
@@ -113,46 +146,85 @@
     </template>
 
     <template v-else>
-      <section class="min-h-[calc(100vh-4rem)] py-5">
+      <section class="py-5">
         <div class="w-full space-y-4 px-3 sm:px-4 lg:px-6">
-          <!-- Fresh Welcome & Announcement Spotlight Banner (Compact so Torrents + Forum + Chat shine above the fold) -->
+          <!-- Adaptive Announcement Spotlight / Welcome Banner -->
           <section class="app-banner overflow-hidden">
-            <div class="flex flex-col gap-3 px-4 py-3.5 sm:px-5 lg:flex-row lg:items-center lg:justify-between">
+            <!-- State 1: Has Unread Announcement -> Title + Unread Badge + Active Read Button (No excerpt / no blind mark-read) -->
+            <div
+              v-if="featuredUnreadAnnouncement"
+              class="flex flex-col gap-3 px-4 py-3.5 sm:px-5 lg:flex-row lg:items-center lg:justify-between"
+            >
               <div class="flex min-w-0 items-start gap-3 sm:items-center">
                 <span class="app-selected flex size-9 shrink-0 items-center justify-center rounded-lg border border-primary/20">
-                  <UIcon :name="latestAnnouncement ? 'i-lucide-megaphone' : 'i-lucide-sparkles'" class="size-4.5" />
+                  <UIcon name="i-lucide-megaphone" class="size-4.5" />
                 </span>
-                <div class="min-w-0">
+                <div class="min-w-0 flex-1">
                   <div class="flex flex-wrap items-center gap-2">
                     <button
-                      v-if="latestAnnouncement"
                       type="button"
                       class="max-w-full truncate text-left text-sm font-semibold text-neutral-950 transition hover:text-primary-700 dark:text-white dark:hover:text-primary-300"
-                      @click="openAnnouncement(latestAnnouncement)"
+                      @click="openAnnouncement(featuredUnreadAnnouncement)"
                     >
-                      {{ latestAnnouncement.title }}
+                      {{ featuredUnreadAnnouncement.title }}
                     </button>
-                    <p v-else class="truncate text-sm font-semibold text-neutral-950 dark:text-white">
-                      {{ $t('home.member.welcome', { name: user?.user.username || siteName }) }}
-                    </p>
-                    <span
-                      v-if="unreadAnnouncementCount > 0"
-                      class="app-selected inline-flex shrink-0 items-center rounded-full border border-primary/20 px-2 py-0.5 text-[11px] font-medium"
+                    <button
+                      type="button"
+                      class="app-selected inline-flex shrink-0 items-center rounded-full border border-primary/20 px-2 py-0.5 text-[11px] font-medium transition hover:opacity-85"
+                      @click="openAllAnnouncements('unread')"
                     >
                       {{ $t('home.member.unreadAnnouncements', { count: numberFormatter.format(unreadAnnouncementCount) }) }}
+                    </button>
+                    <span class="shrink-0 text-xs text-neutral-400 dark:text-neutral-500">
+                      {{ formatRelativeDateTime(featuredUnreadAnnouncement.publishedAt || featuredUnreadAnnouncement.createdAt, locale) }}
                     </span>
-                    <UTooltip v-if="latestAnnouncement && !latestAnnouncement.isRead" :text="$t('site.announcements.markRead')" :content="{ side: 'top', sideOffset: 6 }" :delay-duration="300">
-                      <UButton
-                        color="neutral"
-                        variant="ghost"
-                        size="xs"
-                        icon="i-lucide-check"
-                        :loading="readingAnnouncementId === latestAnnouncement.id"
-                        :aria-label="$t('site.announcements.markRead')"
-                        @click.stop="markAnnouncementRead(latestAnnouncement)"
-                      />
-                    </UTooltip>
                   </div>
+                  <p class="mt-0.5 truncate text-xs text-neutral-500 dark:text-neutral-400">
+                    <template v-if="claimableTaskCount > 0">
+                      {{ $t('home.member.claimableTasksHint', { count: numberFormatter.format(claimableTaskCount) }) }}
+                    </template>
+                    <template v-else>
+                      {{ $t('site.announcements.readHint') }}
+                    </template>
+                  </p>
+                </div>
+              </div>
+
+              <div class="flex shrink-0 flex-wrap items-center gap-2">
+                <UButton
+                  color="primary"
+                  size="sm"
+                  icon="i-lucide-book-open"
+                  @click="() => { if (featuredUnreadAnnouncement) openAnnouncement(featuredUnreadAnnouncement) }"
+                >
+                  {{ $t('site.announcements.readMore') }}
+                </UButton>
+                <UButton
+                  v-if="claimableTaskCount > 0"
+                  color="warning"
+                  variant="soft"
+                  size="sm"
+                  icon="i-lucide-gift"
+                  :to="localePath('/site/tasks')"
+                >
+                  {{ $t('site.tasks.claimReward') }}
+                </UButton>
+              </div>
+            </div>
+
+            <!-- State 2: All Announcements Read -> Compact Fresh Welcome & Quick CTA Strip -->
+            <div
+              v-else
+              class="flex flex-col gap-3 px-4 py-3.5 sm:px-5 lg:flex-row lg:items-center lg:justify-between"
+            >
+              <div class="flex min-w-0 items-start gap-3 sm:items-center">
+                <span class="app-selected flex size-9 shrink-0 items-center justify-center rounded-lg border border-primary/20">
+                  <UIcon name="i-lucide-sparkles" class="size-4.5" />
+                </span>
+                <div class="min-w-0">
+                  <p class="truncate text-sm font-semibold text-neutral-950 dark:text-white">
+                    {{ $t('home.member.welcome', { name: user?.user.username || siteName }) }}
+                  </p>
                   <p class="mt-0.5 truncate text-xs text-neutral-500 dark:text-neutral-400">
                     <template v-if="claimableTaskCount > 0">
                       {{ $t('home.member.claimableTasksHint', { count: numberFormatter.format(claimableTaskCount) }) }}
@@ -191,22 +263,34 @@
               </div>
             </div>
 
-            <!-- Compact Secondary Announcements Strip (only if more than 1 announcement) -->
+            <!-- Compact Announcements Strip (Latest Announcements + Full Archive Trigger) -->
             <div
-              v-if="announcements.length > 1"
-              class="flex flex-wrap items-center gap-x-4 gap-y-1.5 border-t border-neutral-200/60 bg-white/55 px-4 py-2 text-xs sm:px-5 dark:border-neutral-800/70 dark:bg-neutral-950/35"
+              v-if="stripAnnouncements.length > 0 || announcementTotal > 0"
+              class="flex flex-wrap items-center justify-between gap-x-4 gap-y-1.5 border-t border-neutral-200/60 bg-white/55 px-4 py-2 text-xs sm:px-5 dark:border-neutral-800/70 dark:bg-neutral-950/35"
             >
-              <span class="shrink-0 font-medium text-neutral-400 dark:text-neutral-500">{{ $t('site.announcements.title') }}</span>
+              <div class="flex min-w-0 flex-1 flex-wrap items-center gap-x-4 gap-y-1.5">
+                <span class="shrink-0 font-medium text-neutral-400 dark:text-neutral-500">{{ $t('site.announcements.title') }}</span>
+                <button
+                  v-for="item in stripAnnouncements"
+                  :key="item.id"
+                  type="button"
+                  class="group inline-flex max-w-64 items-center gap-1.5 truncate text-left transition hover:text-primary-700 dark:hover:text-primary-300"
+                  :class="item.isRead ? 'text-neutral-500 dark:text-neutral-400' : 'font-medium text-neutral-800 dark:text-neutral-100'"
+                  @click="openAnnouncement(item)"
+                >
+                  <span class="size-1.5 shrink-0 rounded-full" :class="item.isRead ? 'bg-neutral-300 dark:bg-neutral-700' : 'bg-primary'" />
+                  <span class="truncate">{{ item.title }}</span>
+                </button>
+              </div>
+
               <button
-                v-for="item in announcements.slice(0, 4)"
-                :key="item.id"
                 type="button"
-                class="group inline-flex max-w-64 items-center gap-1.5 truncate text-left transition hover:text-primary-700 dark:hover:text-primary-300"
-                :class="item.isRead ? 'text-neutral-500 dark:text-neutral-400' : 'font-medium text-neutral-800 dark:text-neutral-100'"
-                @click="openAnnouncement(item)"
+                class="inline-flex shrink-0 items-center gap-1 font-medium text-primary transition hover:opacity-80"
+                @click="openAllAnnouncements(unreadAnnouncementCount > 0 ? 'unread' : 'all')"
               >
-                <span class="size-1.5 shrink-0 rounded-full" :class="item.isRead ? 'bg-neutral-300 dark:bg-neutral-700' : 'bg-primary'" />
-                <span class="truncate">{{ item.title }}</span>
+                <span>{{ $t('site.announcements.viewAll') }}</span>
+                <span v-if="announcementTotal > 0" class="tabular-nums opacity-75">({{ numberFormatter.format(announcementTotal) }})</span>
+                <UIcon name="i-lucide-chevron-right" class="size-3.5" />
               </button>
             </div>
           </section>
@@ -400,27 +484,203 @@
       </section>
     </template>
 
+    <!-- All Announcements Paginated Archive Modal -->
     <UModal
-      :open="announcementModalOpen"
-      :title="selectedAnnouncement?.title || $t('site.announcements.title')"
-      :description="selectedAnnouncementDescription"
+      :open="archiveModalOpen"
+      :title="$t('site.announcements.title')"
       :ui="{
-        content: 'sm:max-w-3xl overflow-hidden',
+        content: 'sm:max-w-2xl overflow-hidden',
         header: 'min-h-0 px-5 py-4 sm:px-5',
         body: 'p-0 sm:p-0',
         title: 'text-base font-semibold text-neutral-950 dark:text-white',
-        description: 'mt-1 text-sm text-neutral-500 dark:text-neutral-400',
+        close: 'top-3.5 end-4'
+      }"
+      @update:open="setArchiveModalOpen"
+    >
+      <template #body>
+        <div class="flex flex-col">
+          <div class="flex items-center justify-between gap-2 border-b border-neutral-200/80 bg-neutral-50/70 px-5 py-2.5 dark:border-neutral-800 dark:bg-neutral-900/50">
+            <div class="inline-flex items-center gap-1">
+              <button
+                type="button"
+                class="rounded-md px-2.5 py-1 text-xs font-medium transition-colors"
+                :class="archiveFilter === 'all' ? 'app-selected' : 'text-neutral-600 hover:bg-neutral-200/60 dark:text-neutral-300 dark:hover:bg-neutral-800'"
+                @click="changeArchiveFilter('all')"
+              >
+                {{ $t('site.announcements.filters.all') }}
+                <span class="ml-1 tabular-nums opacity-75">{{ numberFormatter.format(announcementTotal) }}</span>
+              </button>
+              <button
+                type="button"
+                class="rounded-md px-2.5 py-1 text-xs font-medium transition-colors"
+                :class="archiveFilter === 'unread' ? 'app-selected' : 'text-neutral-600 hover:bg-neutral-200/60 dark:text-neutral-300 dark:hover:bg-neutral-800'"
+                @click="changeArchiveFilter('unread')"
+              >
+                {{ $t('site.announcements.filters.unread') }}
+                <span class="ml-1 tabular-nums opacity-75">{{ numberFormatter.format(unreadAnnouncementCount) }}</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="max-h-[60vh] overflow-y-auto">
+            <div v-if="archivePending" class="divide-y divide-neutral-100 dark:divide-neutral-800">
+              <div v-for="item in 4" :key="item" class="px-5 py-3.5">
+                <div class="h-4 w-1/2 animate-pulse rounded bg-neutral-100 dark:bg-neutral-800" />
+                <div class="mt-2 h-3 w-4/5 animate-pulse rounded bg-neutral-100 dark:bg-neutral-800" />
+              </div>
+            </div>
+            <div v-else-if="archiveError" class="px-5 py-6 text-sm text-red-600 dark:text-red-300">
+              {{ archiveError }}
+            </div>
+            <div v-else-if="archiveAnnouncements.length === 0" class="px-5 py-12 text-center text-sm text-neutral-500 dark:text-neutral-400">
+              {{ archiveFilter === 'unread' ? $t('site.announcements.unreadEmpty') : $t('site.announcements.empty') }}
+            </div>
+            <div v-else class="divide-y divide-neutral-100 dark:divide-neutral-800/80">
+              <article
+                v-for="item in archiveAnnouncements"
+                :key="item.id"
+                class="flex items-start gap-2.5 px-5 py-3.5 transition hover:bg-neutral-50/80 dark:hover:bg-neutral-900/50"
+              >
+                <div
+                  role="button"
+                  tabindex="0"
+                  class="group flex min-w-0 flex-1 cursor-pointer items-center gap-2.5 text-left"
+                  @click="openAnnouncement(item)"
+                  @keydown.enter.prevent="openAnnouncement(item)"
+                  @keydown.space.prevent="openAnnouncement(item)"
+                >
+                  <span class="size-2 shrink-0 rounded-full" :class="item.isRead ? 'bg-neutral-300 dark:bg-neutral-700' : 'bg-primary'" />
+                  <h3 class="min-w-0 flex-1 truncate text-sm font-semibold transition group-hover:text-primary-700 dark:group-hover:text-primary-300" :class="item.isRead ? 'text-neutral-600 dark:text-neutral-400' : 'text-neutral-950 dark:text-white'">
+                    {{ item.title }}
+                  </h3>
+                  <span class="shrink-0 text-xs text-neutral-400 dark:text-neutral-500">
+                    {{ formatRelativeDateTime(item.publishedAt || item.createdAt, locale) }}
+                  </span>
+                  <UIcon name="i-lucide-chevron-right" class="size-4 shrink-0 text-neutral-300 transition group-hover:text-primary dark:text-neutral-600" />
+                </div>
+              </article>
+            </div>
+          </div>
+
+          <div v-if="archiveTotal > archivePageSize" class="border-t border-neutral-200/80 px-5 py-3 dark:border-neutral-800">
+            <AppPager
+              size="xs"
+              :page="archivePage"
+              :total="archiveTotal"
+              :page-size="archivePageSize"
+              :disabled="archivePending"
+              @page-change="goToArchivePage"
+            />
+          </div>
+        </div>
+      </template>
+    </UModal>
+
+    <UModal
+      :open="announcementModalOpen"
+      :ui="{
+        content: 'sm:max-w-2xl overflow-hidden',
+        header: 'min-h-0 border-b border-neutral-200/80 bg-neutral-50/70 px-6 py-4 sm:px-6 dark:border-neutral-800 dark:bg-neutral-900/50',
+        wrapper: 'min-w-0 flex-1 pr-8',
+        body: 'p-0 sm:p-0',
+        title: 'text-base font-semibold leading-snug text-neutral-950 dark:text-white',
+        description: 'mt-1.5 text-xs text-neutral-500 dark:text-neutral-400',
         close: 'top-4 end-4'
       }"
       @update:open="setAnnouncementModalOpen"
     >
+      <template #title>
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="min-w-0 break-words">{{ selectedAnnouncement?.title || $t('site.announcements.title') }}</span>
+          <span
+            v-if="selectedAnnouncement"
+            class="inline-flex shrink-0 items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-medium"
+            :class="selectedAnnouncement.isRead
+              ? 'border-emerald-200/90 bg-emerald-50 text-emerald-700 dark:border-emerald-500/25 dark:bg-emerald-500/15 dark:text-emerald-300'
+              : 'border-primary/25 bg-primary/10 text-primary'"
+          >
+            <UIcon
+              :name="selectedAnnouncement.isRead ? 'i-lucide-check-circle-2' : 'i-lucide-circle-dot'"
+              class="size-3"
+            />
+            <span>{{ selectedAnnouncement.isRead ? $t('site.announcements.alreadyRead') : $t('site.announcements.filters.unread') }}</span>
+          </span>
+        </div>
+      </template>
+
+      <template #description>
+        <div v-if="selectedAnnouncement" class="flex flex-wrap items-center gap-x-2.5 gap-y-1">
+          <span class="inline-flex items-center gap-1">
+            <UIcon name="i-lucide-clock" class="size-3.5 text-neutral-400 dark:text-neutral-500" />
+            <span>{{ selectedAnnouncementDescription }}</span>
+          </span>
+          <template v-if="!selectedAnnouncement.isRead && remainingOtherUnreadCount > 0">
+            <span class="text-neutral-300 dark:text-neutral-700">&middot;</span>
+            <span class="font-medium text-primary">
+              {{ $t('site.announcements.remainingUnread', { count: numberFormatter.format(remainingOtherUnreadCount) }) }}
+            </span>
+          </template>
+        </div>
+      </template>
+
       <template #body>
-        <div class="max-h-[70vh] overflow-auto px-5 py-4">
+        <div ref="announcementBodyRef" class="max-h-[65vh] overflow-y-auto px-6 py-5">
           <div
             v-if="selectedAnnouncementContent"
             class="rich-text"
             v-html="selectedAnnouncementContent"
           />
+        </div>
+        <div
+          v-if="selectedAnnouncement && !selectedAnnouncement.isRead"
+          class="border-t border-neutral-200/80 bg-neutral-50/75 dark:border-neutral-800 dark:bg-neutral-900/60"
+        >
+          <div
+            v-if="readTotalSeconds > 0"
+            :key="selectedAnnouncement.id"
+            class="h-0.5 w-full bg-neutral-200/70 dark:bg-neutral-800"
+          >
+            <div
+              class="h-full bg-primary transition-[width] duration-1000 ease-linear"
+              :style="{ width: `${readProgressPercent}%` }"
+            />
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-3 px-6 py-3.5">
+            <p class="flex items-center gap-1.5 text-xs text-neutral-500 dark:text-neutral-400">
+              <UIcon
+                :name="readRemainingSeconds > 0 ? 'i-lucide-hourglass' : (remainingOtherUnreadCount > 0 ? 'i-lucide-list-checks' : 'i-lucide-check-circle-2')"
+                class="size-3.5 shrink-0"
+                :class="readRemainingSeconds > 0 ? 'text-neutral-400 dark:text-neutral-500' : 'text-primary'"
+              />
+              <span>
+                <template v-if="readRemainingSeconds > 0">
+                  {{ $t('site.announcements.readHint') }}
+                </template>
+                <template v-else-if="remainingOtherUnreadCount > 0">
+                  {{ $t('site.announcements.autoNextHint') }}
+                </template>
+                <template v-else>
+                  {{ $t('site.announcements.readyToConfirm') }}
+                </template>
+              </span>
+            </p>
+
+            <UButton
+              color="primary"
+              size="sm"
+              :icon="readRemainingSeconds > 0 || remainingOtherUnreadCount === 0 ? 'i-lucide-check' : undefined"
+              :trailing-icon="readRemainingSeconds === 0 && remainingOtherUnreadCount > 0 ? 'i-lucide-arrow-right' : undefined"
+              :loading="readingAnnouncementId === selectedAnnouncement.id"
+              :disabled="readRemainingSeconds > 0 || readingAnnouncementId === selectedAnnouncement.id"
+              @click="() => { void confirmSelectedAnnouncementRead() }"
+            >
+              {{ readRemainingSeconds > 0
+                ? $t('site.announcements.confirmReadCountdown', { seconds: readRemainingSeconds })
+                : (remainingOtherUnreadCount > 0
+                  ? $t('site.announcements.confirmReadNext')
+                  : $t('site.announcements.confirmRead')) }}
+            </UButton>
+          </div>
         </div>
       </template>
     </UModal>
@@ -435,6 +695,7 @@ import { useForum, type ForumTopicHotItem } from '~/composables/useForum'
 import { formatBytes, formatDateTime, formatRelativeDateTime, localizeI18nName } from '~/utils/format'
 import { renderUserMarkdown } from '~/utils/richText'
 import {
+  calculateAnnouncementReadSeconds,
   categoryDotClass,
   forumReplyBadgeClass,
   isVipActive,
@@ -450,6 +711,7 @@ const { siteName } = useSiteBranding()
 
 const { t, locale } = useI18n()
 const localePath = useLocalePath()
+const toast = useToast()
 const { isLoggedIn, user, hasPermission } = useAuth()
 const siteApi = useSite()
 const catalogApi = useCatalogTorrents()
@@ -457,11 +719,31 @@ const forumApi = useForum()
 
 const numberFormatter = computed(() => new Intl.NumberFormat(locale.value))
 const announcements = ref<SiteAnnouncement[]>([])
+const announcementTotal = ref(0)
+const unreadTotal = ref(0)
+const featuredUnreadAnnouncement = ref<SiteAnnouncement | null>(null)
 const announcementsPending = ref(false)
 const announcementError = ref('')
 const readingAnnouncementId = ref(0)
 const announcementModalOpen = ref(false)
 const selectedAnnouncement = ref<SiteAnnouncement | null>(null)
+const announcementBodyRef = ref<HTMLElement | null>(null)
+const readTotalSeconds = ref(0)
+const readRemainingSeconds = ref(0)
+let readCountdownTimer: ReturnType<typeof setInterval> | undefined
+
+const readProgressPercent = computed(() => {
+  if (readTotalSeconds.value <= 0) return 100
+  return Math.min(100, Math.round(((readTotalSeconds.value - readRemainingSeconds.value) / readTotalSeconds.value) * 100))
+})
+const archiveModalOpen = ref(false)
+const archiveFilter = ref<'all' | 'unread'>('all')
+const archiveAnnouncements = ref<SiteAnnouncement[]>([])
+const archiveTotal = ref(0)
+const archivePage = ref(1)
+const archivePageSize = 10
+const archivePending = ref(false)
+const archiveError = ref('')
 const torrents = ref<TorrentHotItem[]>([])
 const torrentsPending = ref(false)
 const torrentsError = ref('')
@@ -471,7 +753,7 @@ const topicsError = ref('')
 const claimableTaskCount = ref(0)
 
 const vipActive = computed(() => isVipActive(user.value?.user.vipUntil))
-const latestAnnouncement = computed(() => announcements.value.find(item => !item.isRead) || announcements.value[0] || null)
+const stripAnnouncements = computed(() => announcements.value.slice(0, 4))
 
 onMounted(() => {
   if (isLoggedIn.value) {
@@ -479,12 +761,19 @@ onMounted(() => {
   }
 })
 
+onBeforeUnmount(stopReadCountdown)
+
 watch(isLoggedIn, (value) => {
   if (value) {
     void loadMemberDashboard()
     return
   }
   announcements.value = []
+  announcementTotal.value = 0
+  unreadTotal.value = 0
+  featuredUnreadAnnouncement.value = null
+  archiveAnnouncements.value = []
+  archiveTotal.value = 0
   torrents.value = []
   dashboardTopics.value = []
   announcementError.value = ''
@@ -493,9 +782,21 @@ watch(isLoggedIn, (value) => {
 })
 
 const guestStats = computed(() => [
-  { label: t('home.guest.stats.privacy'), value: t('home.guest.stats.privacyValue') },
-  { label: t('home.guest.stats.ratio'), value: t('home.guest.stats.ratioValue') },
-  { label: t('home.guest.stats.community'), value: t('home.guest.stats.communityValue') }
+  {
+    label: t('home.guest.stats.privacy'),
+    value: t('home.guest.stats.privacyValue'),
+    note: t('home.guest.stats.privacyNote')
+  },
+  {
+    label: t('home.guest.stats.ratio'),
+    value: t('home.guest.stats.ratioValue'),
+    note: t('home.guest.stats.ratioNote')
+  },
+  {
+    label: t('home.guest.stats.community'),
+    value: t('home.guest.stats.communityValue'),
+    note: t('home.guest.stats.communityNote')
+  }
 ])
 
 const guestFeatures = computed(() => [
@@ -539,18 +840,22 @@ const guestFeatures = computed(() => [
 
 const guestFlow = computed(() => [
   {
+    icon: 'i-lucide-ticket',
     title: t('home.guest.flow.items.invite.title'),
     description: t('home.guest.flow.items.invite.description')
   },
   {
+    icon: 'i-lucide-search',
     title: t('home.guest.flow.items.discover.title'),
     description: t('home.guest.flow.items.discover.description')
   },
   {
+    icon: 'i-lucide-hard-drive-upload',
     title: t('home.guest.flow.items.seed.title'),
     description: t('home.guest.flow.items.seed.description')
   },
   {
+    icon: 'i-lucide-messages-square',
     title: t('home.guest.flow.items.discuss.title'),
     description: t('home.guest.flow.items.discuss.description')
   }
@@ -651,7 +956,12 @@ const selectedAnnouncementDescription = computed(() => {
   if (!item) return ''
   return formatDateTime(item.publishedAt || item.createdAt, locale.value)
 })
-const unreadAnnouncementCount = computed(() => announcements.value.filter(item => !item.isRead).length)
+const unreadAnnouncementCount = computed(() => unreadTotal.value)
+const remainingOtherUnreadCount = computed(() => {
+  const current = selectedAnnouncement.value
+  if (!current || current.isRead) return unreadAnnouncementCount.value
+  return Math.max(0, unreadAnnouncementCount.value - 1)
+})
 
 async function loadMemberDashboard() {
   await Promise.allSettled([
@@ -675,38 +985,191 @@ async function loadAnnouncements() {
   announcementsPending.value = true
   announcementError.value = ''
   try {
-    const data = await siteApi.listAnnouncements({ page: 1, size: 5 })
-    announcements.value = data.list || []
+    const [latestData, unreadData] = await Promise.all([
+      siteApi.listAnnouncements({ page: 1, size: 5 }),
+      siteApi.listAnnouncements({ page: 1, size: 1, isRead: false })
+    ])
+    announcements.value = latestData.list || []
+    announcementTotal.value = Number(latestData.total || announcements.value.length)
+    unreadTotal.value = Number(unreadData.total || 0)
+    featuredUnreadAnnouncement.value = unreadData.list?.[0] || null
   } catch (error) {
     announcements.value = []
+    announcementTotal.value = 0
+    unreadTotal.value = 0
+    featuredUnreadAnnouncement.value = null
     announcementError.value = error instanceof ApiError ? error.message : t('common.requestFailed')
   } finally {
     announcementsPending.value = false
   }
 }
 
-async function markAnnouncementRead(item: SiteAnnouncement) {
-  if (item.isRead) return
+async function syncFeaturedUnreadAnnouncement(excludeId?: number): Promise<SiteAnnouncement | null> {
+  const current = featuredUnreadAnnouncement.value
+  if (current && !current.isRead && current.id !== excludeId) {
+    return current
+  }
+
+  const nextLocalUnread = announcements.value.find(entry => !entry.isRead && entry.id !== excludeId)
+    || archiveAnnouncements.value.find(entry => !entry.isRead && entry.id !== excludeId)
+    || null
+
+  if (nextLocalUnread) {
+    featuredUnreadAnnouncement.value = nextLocalUnread
+    return nextLocalUnread
+  }
+
+  if (unreadTotal.value > 0) {
+    try {
+      const unreadData = await siteApi.listAnnouncements({ page: 1, size: 1, isRead: false })
+      unreadTotal.value = Number(unreadData.total || 0)
+      featuredUnreadAnnouncement.value = unreadData.list?.[0] || null
+      return featuredUnreadAnnouncement.value
+    } catch {
+      featuredUnreadAnnouncement.value = null
+      return null
+    }
+  }
+
+  featuredUnreadAnnouncement.value = null
+  return null
+}
+
+async function markAnnouncementRead(item: SiteAnnouncement): Promise<boolean> {
+  if (item.isRead) return true
 
   readingAnnouncementId.value = item.id
   try {
     await siteApi.markAnnouncementRead(item.id)
     item.isRead = true
+    const inLatest = announcements.value.find(entry => entry.id === item.id)
+    if (inLatest) inLatest.isRead = true
+    const inArchive = archiveAnnouncements.value.find(entry => entry.id === item.id)
+    if (inArchive) inArchive.isRead = true
+    unreadTotal.value = Math.max(0, unreadTotal.value - 1)
+
+    await syncFeaturedUnreadAnnouncement(item.id)
+
+    if (archiveModalOpen.value && archiveFilter.value === 'unread') {
+      archiveAnnouncements.value = archiveAnnouncements.value.filter(entry => entry.id !== item.id)
+      archiveTotal.value = Math.max(0, archiveTotal.value - 1)
+    }
+    return true
+  } catch (error) {
+    toast.add({
+      title: error instanceof ApiError ? error.message : t('common.requestFailed'),
+      color: 'error'
+    })
+    return false
   } finally {
     readingAnnouncementId.value = 0
+  }
+}
+
+function openAllAnnouncements(filter: 'all' | 'unread' = 'all') {
+  archiveFilter.value = filter
+  archivePage.value = 1
+  archiveModalOpen.value = true
+  void loadArchiveAnnouncements()
+}
+
+function setArchiveModalOpen(value: boolean) {
+  archiveModalOpen.value = value
+}
+
+function changeArchiveFilter(filter: 'all' | 'unread') {
+  if (archiveFilter.value === filter) return
+  archiveFilter.value = filter
+  archivePage.value = 1
+  void loadArchiveAnnouncements()
+}
+
+function goToArchivePage(nextPage: number) {
+  archivePage.value = Math.max(1, nextPage)
+  void loadArchiveAnnouncements()
+}
+
+async function loadArchiveAnnouncements() {
+  archivePending.value = true
+  archiveError.value = ''
+  try {
+    const data = await siteApi.listAnnouncements({
+      page: archivePage.value,
+      size: archivePageSize,
+      isRead: archiveFilter.value === 'unread' ? false : undefined
+    })
+    archiveAnnouncements.value = data.list || []
+    archiveTotal.value = Number(data.total || 0)
+    if (archiveFilter.value === 'unread') {
+      unreadTotal.value = archiveTotal.value
+    } else {
+      announcementTotal.value = archiveTotal.value
+    }
+  } catch (error) {
+    archiveAnnouncements.value = []
+    archiveTotal.value = 0
+    archiveError.value = error instanceof ApiError ? error.message : t('common.requestFailed')
+  } finally {
+    archivePending.value = false
   }
 }
 
 function openAnnouncement(item: SiteAnnouncement) {
   selectedAnnouncement.value = item
   announcementModalOpen.value = true
-  if (!item.isRead) {
-    void markAnnouncementRead(item)
-  }
+  startReadCountdown(item)
+  void nextTick(() => {
+    if (announcementBodyRef.value) {
+      announcementBodyRef.value.scrollTop = 0
+    }
+  })
 }
 
 function setAnnouncementModalOpen(value: boolean) {
   announcementModalOpen.value = value
+  if (!value) {
+    stopReadCountdown()
+  }
+}
+
+function startReadCountdown(item: SiteAnnouncement) {
+  stopReadCountdown()
+  if (item.isRead) {
+    readTotalSeconds.value = 0
+    readRemainingSeconds.value = 0
+    return
+  }
+  const seconds = calculateAnnouncementReadSeconds(item.content)
+  readTotalSeconds.value = seconds
+  readRemainingSeconds.value = seconds
+  readCountdownTimer = setInterval(() => {
+    if (readRemainingSeconds.value <= 1) {
+      readRemainingSeconds.value = 0
+      stopReadCountdown()
+      return
+    }
+    readRemainingSeconds.value -= 1
+  }, 1000)
+}
+
+function stopReadCountdown() {
+  if (!readCountdownTimer) return
+  clearInterval(readCountdownTimer)
+  readCountdownTimer = undefined
+}
+
+async function confirmSelectedAnnouncementRead() {
+  const item = selectedAnnouncement.value
+  if (!item || item.isRead || readRemainingSeconds.value > 0) return
+  const ok = await markAnnouncementRead(item)
+  if (!ok) return
+
+  const nextUnread = await syncFeaturedUnreadAnnouncement(item.id)
+  if (nextUnread) {
+    openAnnouncement(nextUnread)
+    return
+  }
+  setAnnouncementModalOpen(false)
 }
 
 async function loadTorrentDashboard() {

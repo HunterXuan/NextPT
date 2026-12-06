@@ -127,7 +127,7 @@
     "admin": "管理後台"
   },
   "footer": {
-    "tagline": "面向私有資源社群的 tracker 與協作系統。"
+    "tagline": "面向私有資源社群的 tracker 與協作系統"
   },
   "site": {
     "maintenance": {
@@ -139,7 +139,22 @@
     "announcements": {
       "title": "站點公告",
       "empty": "暫無公告",
-      "markRead": "標為已讀"
+      "unreadEmpty": "暫無未讀公告",
+      "markRead": "標為已讀",
+      "readMore": "閱讀公告",
+      "confirmRead": "我已閱讀並知曉",
+      "confirmReadNext": "確認並閱讀下一條",
+      "confirmReadCountdown": "請閱讀公告（{seconds}s）",
+      "alreadyRead": "已閱讀",
+      "readHint": "請先完整閱讀公告內容後再確認",
+      "readyToConfirm": "已達到閱讀時長，可確認已讀",
+      "autoNextHint": "確認後將自動打開下一條未讀公告",
+      "remainingUnread": "還有 {count} 條未讀",
+      "viewAll": "全部公告",
+      "filters": {
+        "all": "全部",
+        "unread": "未讀"
+      }
     },
     "messages": {
       "title": "站內消息",
@@ -207,17 +222,21 @@
     "metaDescription": "{siteName} 私有資源社群，圍繞高品質資源、長期做種和站內交流建立分享秩序。",
     "guest": {
       "eyebrow": "為認真收藏與分享而生的私有資源社群",
-      "title": "{siteName}",
+      "title": "讓好資源被認真整理",
+      "titleAccent": "也被長久留住",
       "description": "在這裡，資源不只是被下載，也會被整理、補充和長期保種。找到想看的內容，也把自己擁有的內容留給後來的人。",
       "primaryAction": "申請加入",
       "secondaryAction": "已有帳號登入",
       "stats": {
         "privacy": "資源沉澱",
         "privacyValue": "精選整理",
+        "privacyNote": "清晰的分類、簡介與檔案結構，下載前即可準確判斷品質。",
         "ratio": "長期可用",
         "ratioValue": "持續做種",
+        "ratioNote": "鼓勵保種與補檔，讓冷門與經典內容在熱度之後依然在線。",
         "community": "站內互助",
-        "communityValue": "討論補充"
+        "communityValue": "討論補充",
+        "communityNote": "字幕補充、版本說明與論壇問答，讓每份資源都有完整上下文。"
       },
       "features": {
         "eyebrow": "社群體驗",
@@ -383,7 +402,7 @@
       "action": "登入",
       "eyebrow": "歡迎回來",
       "metaTitle": "登入",
-      "title": "登入 {siteName}",
+      "title": "登入帳號",
       "subtitle": "回到資源庫、收藏夾和站內討論，繼續你的瀏覽與分享。",
       "heroTitle": "回到你的私有資源社群",
       "heroDescription": "繼續查看關注的資源、維護自己的做種和分享資料，也看看社群裡最近有哪些補充、求助和討論。",
@@ -464,7 +483,7 @@
       "action": "註冊",
       "eyebrow": "加入社群",
       "metaTitle": "註冊",
-      "title": "建立 {siteName} 帳號",
+      "title": "建立帳號",
       "subtitle": "填寫基礎資料，加入一個靠整理、做種和互助維持運轉的資源社群。",
       "heroTitle": "加入一個願意把好資源留住的社群",
       "heroDescription": "在這裡，下載只是開始。持續做種、補充資訊、回饋問題和參與討論，都會讓資源對更多人保持可用。",

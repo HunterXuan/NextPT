@@ -127,7 +127,7 @@
     "admin": "管理后台"
   },
   "footer": {
-    "tagline": "面向私有资源社区的 tracker 与协作系统。"
+    "tagline": "面向私有资源社区的 tracker 与协作系统"
   },
   "site": {
     "maintenance": {
@@ -139,7 +139,22 @@
     "announcements": {
       "title": "站点公告",
       "empty": "暂无公告",
-      "markRead": "标为已读"
+      "unreadEmpty": "暂无未读公告",
+      "markRead": "标为已读",
+      "readMore": "阅读公告",
+      "confirmRead": "我已阅读并知晓",
+      "confirmReadNext": "确认并阅读下一条",
+      "confirmReadCountdown": "请阅读公告（{seconds}s）",
+      "alreadyRead": "已阅读",
+      "readHint": "请先完整阅读公告内容后再确认",
+      "readyToConfirm": "已达到阅读时长，可确认已读",
+      "autoNextHint": "确认后将自动打开下一条未读公告",
+      "remainingUnread": "还有 {count} 条未读",
+      "viewAll": "全部公告",
+      "filters": {
+        "all": "全部",
+        "unread": "未读"
+      }
     },
     "messages": {
       "title": "站内消息",
@@ -207,17 +222,21 @@
     "metaDescription": "{siteName} 私有资源社区，围绕高质量资源、长期做种和站内交流建立分享秩序。",
     "guest": {
       "eyebrow": "为认真收藏与分享而生的私有资源社区",
-      "title": "{siteName}",
+      "title": "让好资源被认真整理",
+      "titleAccent": "也被长久留住",
       "description": "在这里，资源不只是被下载，也会被整理、补充和长期保种。找到想看的内容，也把自己拥有的内容留给后来的人。",
       "primaryAction": "申请加入",
       "secondaryAction": "已有账号登录",
       "stats": {
         "privacy": "资源沉淀",
         "privacyValue": "精选整理",
+        "privacyNote": "清晰的分类、简介与文件结构，下载前即可准确判断质量。",
         "ratio": "长期可用",
         "ratioValue": "持续做种",
+        "ratioNote": "鼓励保种与补档，让冷门与经典内容在热度之后依然在线。",
         "community": "站内互助",
-        "communityValue": "讨论补充"
+        "communityValue": "讨论补充",
+        "communityNote": "字幕补充、版本说明与论坛问答，让每份资源都有完整上下文。"
       },
       "features": {
         "eyebrow": "社区体验",
@@ -383,7 +402,7 @@
       "action": "登录",
       "eyebrow": "欢迎回来",
       "metaTitle": "登录",
-      "title": "登录 {siteName}",
+      "title": "登录账号",
       "subtitle": "回到资源库、收藏夹和站内讨论，继续你的浏览与分享。",
       "heroTitle": "回到你的私有资源社区",
       "heroDescription": "继续查看关注的资源、维护自己的做种和分享数据，也看看社区里最近有哪些补充、求助和讨论。",
@@ -464,7 +483,7 @@
       "action": "注册",
       "eyebrow": "加入社区",
       "metaTitle": "注册",
-      "title": "创建 {siteName} 账号",
+      "title": "创建账号",
       "subtitle": "填写基础资料，加入一个靠整理、做种和互助维持运转的资源社区。",
       "heroTitle": "加入一个愿意把好资源留住的社区",
       "heroDescription": "在这里，下载只是开始。持续做种、补充信息、反馈问题和参与讨论，都会让资源对更多人保持可用。",

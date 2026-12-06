@@ -127,7 +127,7 @@
     "admin": "Admin"
   },
   "footer": {
-    "tagline": "Tracker and collaboration system for a private resource community."
+    "tagline": "Tracker and collaboration system for a private resource community"
   },
   "site": {
     "maintenance": {
@@ -139,7 +139,22 @@
     "announcements": {
       "title": "Announcements",
       "empty": "No announcements",
-      "markRead": "Mark as read"
+      "unreadEmpty": "No unread announcements",
+      "markRead": "Mark as read",
+      "readMore": "Read announcement",
+      "confirmRead": "I have read this",
+      "confirmReadNext": "Confirm & read next",
+      "confirmReadCountdown": "Please read ({seconds}s)",
+      "alreadyRead": "Read",
+      "readHint": "Please finish reading before confirming",
+      "readyToConfirm": "Ready to confirm",
+      "autoNextHint": "Next unread announcement will open automatically",
+      "remainingUnread": "{count} more unread",
+      "viewAll": "All announcements",
+      "filters": {
+        "all": "All",
+        "unread": "Unread"
+      }
     },
     "messages": {
       "title": "Messages",
@@ -207,17 +222,21 @@
     "metaDescription": "{siteName} is a private resource community built around quality releases, long-term seeding, and member discussion.",
     "guest": {
       "eyebrow": "A private community for careful collecting and sharing",
-      "title": "{siteName}",
+      "title": "Curated releases,",
+      "titleAccent": "built to stay seeded",
       "description": "Resources here are not only downloaded. They are organized, supplemented, and kept alive through seeding. Find what you want, then leave something useful for the next member.",
       "primaryAction": "Request access",
       "secondaryAction": "Log in",
       "stats": {
         "privacy": "Curated library",
         "privacyValue": "Organized releases",
+        "privacyNote": "Clear categories, metadata, and file trees so you can judge quality before downloading.",
         "ratio": "Long-lived access",
         "ratioValue": "Sustained seeding",
+        "ratioNote": "Long-term seeding and reseed requests keep older and niche releases alive.",
         "community": "Member help",
-        "communityValue": "Discussion"
+        "communityValue": "Discussion",
+        "communityNote": "Subtitles, release notes, and forum threads keep useful context attached."
       },
       "features": {
         "eyebrow": "Community experience",
@@ -383,7 +402,7 @@
       "action": "Log in",
       "eyebrow": "Welcome back",
       "metaTitle": "Log in",
-      "title": "Log in to {siteName}",
+      "title": "Log in to your account",
       "subtitle": "Return to the catalog, bookmarks, and discussions, then continue browsing and sharing.",
       "heroTitle": "Return to your private resource community",
       "heroDescription": "Keep following resources you care about, maintain your seeding and sharing history, and see what members have added, requested, or discussed recently.",
@@ -464,7 +483,7 @@
       "action": "Register",
       "eyebrow": "Join the community",
       "metaTitle": "Register",
-      "title": "Create a {siteName} account",
+      "title": "Create your account",
       "subtitle": "Create a profile and join a resource community sustained by curation, seeding, and member help.",
       "heroTitle": "Join a community that keeps good resources alive",
       "heroDescription": "Downloading is only the beginning. Seeding, adding context, reporting issues, and joining discussions all help resources remain useful for more members.",

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import {
+  calculateAnnouncementReadSeconds,
   categoryDotClass,
   forumReplyBadgeClass,
   isVipActive,
@@ -46,4 +47,11 @@ test('VIP, role, and share ratio visual helpers handle edge cases', () => {
   assert.ok(roleNameTextClass({ isStaff: false, level: 1 }, true).includes('amber'))
   assert.ok(shareRatioToneClass(3.2, 1024).includes('emerald'))
   assert.ok(shareRatioToneClass(0.3, 1024).includes('rose'))
+})
+
+test('announcement reading countdown scales cleanly with content length', () => {
+  assert.equal(calculateAnnouncementReadSeconds(''), 3)
+  assert.equal(calculateAnnouncementReadSeconds('短公告内容'), 3)
+  assert.equal(calculateAnnouncementReadSeconds('字'.repeat(300)), 5)
+  assert.equal(calculateAnnouncementReadSeconds('字'.repeat(3000)), 20)
 })

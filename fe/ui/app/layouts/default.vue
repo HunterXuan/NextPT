@@ -3,9 +3,9 @@
     <slot />
   </AppCommunityShell>
 
-  <div v-else class="min-h-screen bg-white text-neutral-950 antialiased dark:bg-neutral-950 dark:text-white">
+  <div v-else class="app-community-canvas flex min-h-screen flex-col text-neutral-950 antialiased dark:text-white">
     <AppHeader />
-    <main>
+    <main class="flex-1">
       <slot />
     </main>
     <AppFooter />
