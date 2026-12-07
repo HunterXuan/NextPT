@@ -2,11 +2,16 @@
   <div class="min-h-[calc(100vh-4rem)] py-5">
     <div class="w-full space-y-4 px-3 sm:px-4 lg:px-6">
       <section class="app-banner flex flex-wrap items-center justify-between gap-3 px-4 py-3.5 sm:px-5">
-        <div class="flex min-w-0 items-center gap-2.5">
-          <h1 class="truncate text-lg font-semibold text-neutral-950 dark:text-white">{{ $t('catalog.subtitles.title') }}</h1>
-          <UBadge v-if="!pending && !errorMessage" color="neutral" variant="soft" size="sm" class="tabular-nums">
-            {{ numberFormatter.format(total) }}
-          </UBadge>
+        <div class="flex min-w-0 items-center gap-3">
+          <span class="app-selected flex size-9 shrink-0 items-center justify-center rounded-lg border border-primary/20">
+            <UIcon name="i-lucide-captions" class="size-4.5" />
+          </span>
+          <div class="min-w-0">
+            <h1 class="truncate text-sm font-semibold text-neutral-950 dark:text-white">{{ $t('catalog.subtitles.title') }}</h1>
+            <p class="mt-0.5 text-xs tabular-nums text-neutral-500 dark:text-neutral-400">
+              {{ pending || errorMessage ? $t('catalog.subtitles.title') : $t('common.pagination.total', { total }) }}
+            </p>
+          </div>
         </div>
 
         <UButton color="neutral" variant="outline" size="sm" icon="i-lucide-library" :to="localePath('/catalog/torrents')">
@@ -214,7 +219,6 @@ const reportReason = ref('')
 const pageSizes = [20, 50, 100]
 let loadSeq = 0
 
-const numberFormatter = computed(() => new Intl.NumberFormat(locale.value))
 const size = computed(() => Number(selectedSize.value))
 const totalPages = computed(() => Math.max(1, Math.ceil(total.value / size.value)))
 const canDownloadSubtitle = computed(() => hasPermission(Permission.CatalogSubtitleDownload))

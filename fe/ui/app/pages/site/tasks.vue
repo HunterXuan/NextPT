@@ -29,8 +29,8 @@
         </nav>
       </section>
 
-      <div v-if="pending" class="grid gap-3.5 md:grid-cols-2 xl:grid-cols-3">
-        <div v-for="index in 6" :key="index" class="app-card h-48 animate-pulse p-4">
+      <div v-if="pending" class="grid gap-3.5 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
+        <div v-for="index in 8" :key="index" class="app-card h-48 animate-pulse p-4">
           <div class="h-3 w-16 rounded bg-neutral-100 dark:bg-neutral-800" />
           <div class="mt-2.5 h-4 w-2/3 rounded bg-neutral-100 dark:bg-neutral-800" />
           <div class="mt-2 h-3 w-full rounded bg-neutral-100 dark:bg-neutral-800" />
@@ -51,7 +51,7 @@
         <p class="mt-3 text-sm text-neutral-500 dark:text-neutral-400">{{ $t('site.tasks.empty') }}</p>
       </div>
 
-      <div v-else class="grid gap-3.5 md:grid-cols-2 xl:grid-cols-3">
+      <div v-else class="grid gap-3.5 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
         <article
           v-for="task in filteredTasks"
           :key="task.key"
@@ -60,13 +60,17 @@
         >
           <div>
             <div class="flex items-start justify-between gap-3">
-              <div class="min-w-0 flex-1">
-                <p class="mb-1 text-xs font-medium text-neutral-500 dark:text-neutral-400">{{ categoryLabel(taskCategory(task)) }}</p>
-                <div class="flex flex-wrap items-center gap-2">
-                  <h2 class="max-w-full truncate text-sm font-semibold text-neutral-950 dark:text-white">{{ taskName(task) }}</h2>
-                  <UBadge :color="statusColor(task)" variant="soft" size="sm">{{ statusLabel(task) }}</UBadge>
+              <div class="flex min-w-0 items-center gap-2.5">
+                <span class="flex size-9 shrink-0 items-center justify-center rounded-lg border" :class="categoryToneClass(taskCategory(task))">
+                  <UIcon :name="categoryIcon(taskCategory(task))" class="size-4.5" />
+                </span>
+                <div class="min-w-0">
+                  <p class="text-[11px] font-medium text-neutral-500 dark:text-neutral-400">{{ categoryLabel(taskCategory(task)) }}</p>
+                  <div class="mt-0.5 flex flex-wrap items-center gap-1.5">
+                    <h2 class="max-w-full truncate text-sm font-semibold text-neutral-950 dark:text-white">{{ taskName(task) }}</h2>
+                    <UBadge :color="statusColor(task)" variant="soft" size="xs">{{ statusLabel(task) }}</UBadge>
+                  </div>
                 </div>
-                <p v-if="taskDescription(task)" class="mt-1 line-clamp-2 text-xs leading-5 text-neutral-500 dark:text-neutral-400">{{ taskDescription(task) }}</p>
               </div>
               <div class="flex shrink-0 items-center gap-1 rounded-full border border-amber-200/80 bg-amber-50 px-2.5 py-0.5 text-xs font-semibold tabular-nums text-amber-700 dark:border-amber-500/25 dark:bg-amber-500/14 dark:text-amber-300">
                 <UIcon :name="rewardIcon(task)" class="size-3.5 shrink-0" />
@@ -74,16 +78,23 @@
               </div>
             </div>
 
+            <p v-if="taskDescription(task)" class="mt-3 line-clamp-2 text-xs leading-5 text-neutral-500 dark:text-neutral-400">{{ taskDescription(task) }}</p>
+
             <div v-if="task.userTask" class="mt-4">
               <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-xs">
                 <span class="font-medium tabular-nums text-neutral-700 dark:text-neutral-200">{{ progressLabel(task) }}</span>
-                <span v-if="task.userTask.cycleEndedAt" class="text-neutral-500 dark:text-neutral-400">{{ $t('site.tasks.endsAt', { time: formatDateTime(task.userTask.cycleEndedAt, locale) }) }}</span>
+                <span class="font-semibold tabular-nums text-primary">{{ progressPercent(task) }}%</span>
               </div>
               <div class="mt-2 h-1.5 overflow-hidden rounded-full bg-neutral-100 dark:bg-neutral-800">
                 <div class="h-full rounded-full bg-primary transition-[width]" :style="{ width: `${progressPercent(task)}%` }" />
               </div>
+              <p v-if="task.userTask.cycleEndedAt" class="mt-1.5 text-[11px] tabular-nums text-neutral-400 dark:text-neutral-500">
+                {{ $t('site.tasks.endsAt', { time: formatDateTime(task.userTask.cycleEndedAt, locale) }) }}
+              </p>
             </div>
-            <div v-else class="mt-4 text-xs text-neutral-500 dark:text-neutral-400">{{ taskRuleLabel(task) }}</div>
+            <div v-else class="mt-4 rounded-md border border-neutral-100 bg-neutral-50/75 px-3 py-2 text-xs text-neutral-600 dark:border-neutral-800/80 dark:bg-neutral-950/50 dark:text-neutral-300">
+              {{ taskRuleLabel(task) }}
+            </div>
           </div>
 
           <div v-if="!task.userTask || task.userTask.status === TaskStatus.Completed" class="flex justify-end border-t border-neutral-100 pt-3 dark:border-neutral-800">
@@ -246,6 +257,11 @@ function categoryIcon(category: TaskCategory) {
   if (category === 'sharing') return 'i-lucide-share-2'
   if (category === 'growth') return 'i-lucide-trending-up'
   return 'i-lucide-layout-grid'
+}
+function categoryToneClass(category: Exclude<TaskCategory, 'all'>) {
+  if (category === 'publishing') return 'border-sky-200/80 bg-sky-50 text-sky-600 dark:border-sky-500/25 dark:bg-sky-500/15 dark:text-sky-300'
+  if (category === 'sharing') return 'border-emerald-200/80 bg-emerald-50 text-emerald-600 dark:border-emerald-500/25 dark:bg-emerald-500/15 dark:text-emerald-300'
+  return 'border-violet-200/80 bg-violet-50 text-violet-600 dark:border-violet-500/25 dark:bg-violet-500/15 dark:text-violet-300'
 }
 function formatHours(seconds: number) { return t('site.tasks.hours', { value: Math.floor(seconds / 3600) }) }
 </script>

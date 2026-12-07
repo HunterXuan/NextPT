@@ -1,17 +1,15 @@
 <template>
   <div class="min-h-[calc(100vh-4rem)] py-5">
     <div class="w-full space-y-4 px-3 sm:px-4 lg:px-6">
-      <section class="app-banner flex flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-5">
-        <div class="flex min-w-0 items-center gap-2.5">
-          <UButton
-            color="neutral"
-            variant="ghost"
-            size="xs"
-            icon="i-lucide-arrow-left"
-            :to="torrentId > 0 ? localePath(`/catalog/torrents/${torrentId}`) : localePath('/catalog/torrents')"
-            :aria-label="$t('catalog.torrents.edit.back')"
-          />
-          <h1 class="truncate text-lg font-semibold text-neutral-950 dark:text-white">{{ $t('catalog.torrents.edit.title') }}</h1>
+      <section class="app-banner flex flex-wrap items-center justify-between gap-3 px-4 py-3.5 sm:px-5">
+        <div class="flex min-w-0 items-center gap-3">
+          <span class="app-selected flex size-9 shrink-0 items-center justify-center rounded-lg border border-primary/20">
+            <UIcon name="i-lucide-pen-line" class="size-4.5" />
+          </span>
+          <div class="min-w-0">
+            <h1 class="truncate text-sm font-semibold text-neutral-950 dark:text-white">{{ $t('catalog.torrents.edit.title') }}</h1>
+            <p v-if="torrentId > 0" class="mt-0.5 text-xs tabular-nums text-neutral-500 dark:text-neutral-400">#{{ torrentId }}</p>
+          </div>
         </div>
         <UButton
           v-if="torrentId > 0"

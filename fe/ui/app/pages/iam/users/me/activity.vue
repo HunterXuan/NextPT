@@ -95,7 +95,7 @@ function setActiveTab(tab: ActivityTab) {
 }
 
 useSeoMeta({
-  title: () => t('user.activity.metaTitle'),
+  title: () => t('user.nav.activity'),
   robots: 'noindex, nofollow'
 })
 </script>

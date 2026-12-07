@@ -21,7 +21,6 @@
         <IamUserIdentityCard :user="user" />
         <IamUserStatCards :user="user" :traffic="traffic" />
         <IamUserRoleStandards :user="user" :roles="roles" :pending="rolesPending" :error="rolesError" />
-        <IamUserQuickLinks />
       </div>
     </div>
   </div>

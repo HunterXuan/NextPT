@@ -1,18 +1,22 @@
 <template>
   <div class="min-h-[calc(100vh-4rem)] py-5">
     <div class="w-full space-y-4 px-3 sm:px-4 lg:px-6">
-      <section class="app-banner flex flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-5">
-        <div class="flex min-w-0 items-center gap-2.5">
-          <UButton
-            color="neutral"
-            variant="ghost"
-            size="xs"
-            icon="i-lucide-arrow-left"
-            :to="localePath('/catalog/torrents')"
-            :aria-label="$t('common.back')"
-          />
-          <h1 class="truncate text-lg font-semibold text-neutral-950 dark:text-white">{{ $t('catalog.torrents.upload.metaTitle') }}</h1>
+      <section class="app-banner flex flex-wrap items-center justify-between gap-3 px-4 py-3.5 sm:px-5">
+        <div class="flex min-w-0 items-center gap-3">
+          <span class="app-selected flex size-9 shrink-0 items-center justify-center rounded-lg border border-primary/20">
+            <UIcon name="i-lucide-upload" class="size-4.5" />
+          </span>
+          <h1 class="truncate text-sm font-semibold text-neutral-950 dark:text-white">{{ $t('catalog.torrents.upload.metaTitle') }}</h1>
         </div>
+        <UButton
+          color="neutral"
+          variant="outline"
+          size="xs"
+          icon="i-lucide-arrow-left"
+          :to="localePath('/catalog/torrents')"
+        >
+          {{ $t('common.back') }}
+        </UButton>
       </section>
 
       <form class="grid min-w-0 grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start" @submit.prevent="handleSubmit">

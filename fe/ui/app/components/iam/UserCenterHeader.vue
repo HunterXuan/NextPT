@@ -1,8 +1,8 @@
 <template>
   <section class="app-banner flex flex-col gap-3 px-4 py-3 sm:px-5 md:flex-row md:items-center md:justify-between">
-    <div class="flex min-w-0 items-center gap-2.5">
-      <span class="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary-50 text-primary-600 dark:bg-primary-950/60 dark:text-primary-300">
-        <UIcon name="i-lucide-user-round" class="size-4" />
+    <div class="flex min-w-0 items-center gap-3">
+      <span class="app-selected flex size-9 shrink-0 items-center justify-center rounded-lg border border-primary/20">
+        <UIcon name="i-lucide-user-round" class="size-4.5" />
       </span>
       <h1 class="truncate text-base font-semibold text-neutral-950 dark:text-white">{{ $t('nav.user') }}</h1>
     </div>
