@@ -9,19 +9,16 @@
           </p>
         </div>
 
-        <div class="flex rounded-md border border-neutral-200 bg-neutral-50 p-1 dark:border-neutral-800 dark:bg-neutral-950">
+        <div :class="[SEGMENTED_TRACK_CLASS, 'shrink-0']">
           <button
             v-for="filter in snatchFilters"
             :key="filter.value"
             type="button"
-            class="inline-flex h-8 items-center gap-1.5 rounded px-3 text-sm font-medium transition disabled:cursor-not-allowed disabled:opacity-60"
-            :class="snatchStatus === filter.value
-              ? 'app-selected shadow-sm'
-              : 'text-neutral-600 hover:bg-white/70 dark:text-neutral-300 dark:hover:bg-neutral-900'"
+            :class="segmentedItemClass(snatchStatus === filter.value)"
             :disabled="snatchesPending"
             @click="setSnatchStatus(filter.value)"
           >
-            <UIcon :name="filter.icon" class="size-4" />
+            <UIcon :name="filter.icon" class="size-3.5 shrink-0" />
             {{ filter.label }}
           </button>
         </div>
@@ -110,6 +107,7 @@
 </template>
 
 <script setup lang="ts">
+import { SEGMENTED_TRACK_CLASS, segmentedItemClass } from '~/utils/segmented'
 import { useAccounting, type SnatchItem } from '~/composables/useAccounting'
 import { ApiError } from '~/composables/useApi'
 import { formatBytes, formatDateTime } from '~/utils/format'

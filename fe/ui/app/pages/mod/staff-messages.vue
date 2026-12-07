@@ -24,19 +24,18 @@
           </AppPermissionButton>
         </div>
 
-        <div class="flex gap-1 overflow-x-auto border-b border-neutral-200/80 px-3 py-2 dark:border-neutral-800/80">
-          <button
-            v-for="option in filterOptions"
-            :key="option.key"
-            type="button"
-            class="shrink-0 rounded-md px-3 py-1.5 text-xs font-medium transition-colors"
-            :class="filter === option.key
-              ? 'app-selected'
-              : 'text-neutral-600 hover:bg-neutral-100/80 hover:text-neutral-950 dark:text-neutral-300 dark:hover:bg-neutral-800/70 dark:hover:text-white'"
-            @click="changeFilter(option.key)"
-          >
-            {{ option.label }}
-          </button>
+        <div class="overflow-x-auto border-b border-neutral-200/80 px-3 py-2 dark:border-neutral-800/80">
+          <div :class="SEGMENTED_TRACK_CLASS">
+            <button
+              v-for="option in filterOptions"
+              :key="option.key"
+              type="button"
+              :class="segmentedItemClass(filter === option.key)"
+              @click="changeFilter(option.key)"
+            >
+              {{ option.label }}
+            </button>
+          </div>
         </div>
 
         <div v-if="pending" class="grid min-h-[520px] gap-0 lg:grid-cols-[380px_minmax(0,1fr)]">
@@ -198,6 +197,7 @@
 </template>
 
 <script setup lang="ts">
+import { SEGMENTED_TRACK_CLASS, segmentedItemClass } from '~/utils/segmented'
 import { ApiError } from '~/composables/useApi'
 import { ModStaffMessageStatus, type StaffMessage } from '~/composables/useMod'
 import { formatDateTime, formatRelativeDateTime } from '~/utils/format'

@@ -85,16 +85,13 @@
               {{ $t('catalog.torrents.detail.admin.unpin') }}
             </UButton>
           </div>
-          <div class="grid grid-cols-[minmax(0,1fr)_auto] gap-2">
-            <div class="grid grid-cols-3 gap-1 rounded-md bg-white p-1 ring-1 ring-neutral-200 dark:bg-neutral-900 dark:ring-neutral-700" :aria-label="$t('catalog.torrents.detail.admin.pinWeight')">
+          <div class="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2">
+            <div :class="[SEGMENTED_TRACK_CLASS, 'grid w-full grid-cols-3']" :aria-label="$t('catalog.torrents.detail.admin.pinWeight')">
               <button
                 v-for="weight in adminPinWeightOptions"
                 :key="weight"
                 type="button"
-                class="h-8 rounded border text-xs font-semibold tabular-nums transition"
-                :class="adminPinWeight === weight
-                  ? 'app-selected border-primary/30 shadow-xs'
-                  : 'border-transparent text-neutral-500 hover:bg-neutral-100 hover:text-neutral-950 dark:text-neutral-400 dark:hover:bg-neutral-800 dark:hover:text-white'"
+                :class="[segmentedItemClass(adminPinWeight === weight), 'tabular-nums']"
                 :disabled="Boolean(adminActionPending)"
                 @click="adminPinWeight = weight"
               >
@@ -105,6 +102,7 @@
               color="neutral"
               variant="outline"
               size="sm"
+              class="h-9"
               :icon="torrent.isPinned ? 'i-lucide-save' : 'i-lucide-pin'"
               :loading="adminActionPending === 'pin'"
               :disabled="Boolean(adminActionPending)"
@@ -199,6 +197,7 @@
 </template>
 
 <script setup lang="ts">
+import { SEGMENTED_TRACK_CLASS, segmentedItemClass } from '~/utils/segmented'
 import { ApiError } from '~/composables/useApi'
 import type { TorrentDetail } from '~/composables/useCatalogTorrents'
 import { isPromotionActive, torrentPromotionLabel } from '~/utils/catalogPresentation'

@@ -14,17 +14,17 @@
     </div>
 
     <div class="mt-3 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-      <div class="inline-flex w-fit rounded-md border border-neutral-200 bg-neutral-50 p-0.5 dark:border-neutral-800 dark:bg-neutral-950">
+      <div :class="SEGMENTED_TRACK_CLASS">
         <button
           type="button"
-          :class="descriptionModeButtonClass('write')"
+          :class="segmentedItemClass(descriptionMode === 'write')"
           @click="descriptionMode = 'write'"
         >
           {{ t('catalog.torrents.upload.preview.write') }}
         </button>
         <button
           type="button"
-          :class="descriptionModeButtonClass('preview')"
+          :class="segmentedItemClass(descriptionMode === 'preview')"
           @click="descriptionMode = 'preview'"
         >
           {{ t('catalog.torrents.upload.preview.preview') }}
@@ -38,6 +38,7 @@
 </template>
 
 <script setup lang="ts">
+import { SEGMENTED_TRACK_CLASS, segmentedItemClass } from '~/utils/segmented'
 import { renderUserMarkdown } from '~/utils/richText'
 
 type DescriptionMode = 'write' | 'preview'
@@ -59,14 +60,4 @@ const { t, locale } = useI18n()
 const descriptionMode = ref<DescriptionMode>('write')
 const numberFormatter = computed(() => new Intl.NumberFormat(locale.value))
 const renderedDescriptionPreview = computed(() => renderUserMarkdown(props.modelValue).trim())
-
-function descriptionModeButtonClass(mode: DescriptionMode) {
-  const active = descriptionMode.value === mode
-  return [
-    'h-7 rounded px-3 text-xs font-medium transition-colors',
-    active
-      ? 'app-selected shadow-sm ring-1 ring-primary/20'
-      : 'text-neutral-500 hover:text-neutral-800 dark:text-neutral-400 dark:hover:text-neutral-100'
-  ].join(' ')
-}
 </script>

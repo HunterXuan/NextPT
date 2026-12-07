@@ -3,17 +3,19 @@
     <div class="w-full px-3 sm:px-4 lg:px-6">
       <section class="app-card overflow-hidden">
         <div class="flex flex-col gap-3 border-b border-neutral-200 p-3 xl:flex-row xl:items-center dark:border-neutral-800">
-          <div class="flex min-w-0 gap-2 overflow-x-auto pb-1 xl:pb-0">
-            <button
-              v-for="item in viewOptions"
-              :key="item.value"
-              type="button"
-              :class="filterButtonClass(view === item.value)"
-              :disabled="pending"
-              @click="setView(item.value)"
-            >
-              {{ item.label }}
-            </button>
+          <div class="min-w-0 overflow-x-auto pb-1 xl:pb-0">
+            <div :class="SEGMENTED_TRACK_CLASS">
+              <button
+                v-for="item in viewOptions"
+                :key="item.value"
+                type="button"
+                :class="segmentedItemClass(view === item.value)"
+                :disabled="pending"
+                @click="setView(item.value)"
+              >
+                {{ item.label }}
+              </button>
+            </div>
           </div>
 
           <div class="flex min-w-0 flex-col gap-2 sm:flex-row sm:items-center xl:ml-auto">
@@ -185,6 +187,7 @@
 </template>
 
 <script setup lang="ts">
+import { SEGMENTED_TRACK_CLASS, segmentedItemClass } from '~/utils/segmented'
 import { ApiError } from '~/composables/useApi'
 import { CatalogRequestStatus, CatalogRequestType, type CatalogRequestListItem, type CatalogRequestView } from '~/composables/useCatalogRequests'
 import { formatDateTime, formatRelativeDateTime } from '~/utils/format'
@@ -359,14 +362,5 @@ function requestStatusColor(value: number): 'neutral' | 'primary' | 'warning' | 
   if (value === CatalogRequestStatus.Completed) return 'success'
   if (value === CatalogRequestStatus.Cancelled) return 'error'
   return 'neutral'
-}
-
-function filterButtonClass(active: boolean) {
-  return [
-    'inline-flex h-9 shrink-0 items-center rounded-md border px-3 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-60',
-    active
-      ? 'app-selected border-primary/30'
-      : 'border-neutral-200 text-neutral-600 hover:bg-neutral-50 dark:border-neutral-700 dark:text-neutral-300 dark:hover:bg-neutral-800/60'
-  ]
 }
 </script>

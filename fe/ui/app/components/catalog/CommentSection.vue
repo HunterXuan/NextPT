@@ -51,11 +51,11 @@
       </div>
 
       <div class="mt-3 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div class="inline-flex w-fit rounded-md border border-neutral-200 bg-neutral-50 p-0.5 dark:border-neutral-800 dark:bg-neutral-950">
-          <button type="button" :class="editorTabClass('write')" @click="editorModeValue = 'write'">
+        <div :class="SEGMENTED_TRACK_CLASS">
+          <button type="button" :class="segmentedItemClass(editorModeValue === 'write')" @click="editorModeValue = 'write'">
             {{ t('catalog.torrents.detail.comments.edit') }}
           </button>
-          <button type="button" :class="editorTabClass('preview')" @click="editorModeValue = 'preview'">
+          <button type="button" :class="segmentedItemClass(editorModeValue === 'preview')" @click="editorModeValue = 'preview'">
             {{ t('catalog.torrents.detail.comments.preview') }}
           </button>
         </div>
@@ -77,6 +77,7 @@
 </template>
 
 <script setup lang="ts">
+import { SEGMENTED_TRACK_CLASS, segmentedItemClass } from '~/utils/segmented'
 import type { CommentItem } from '~/composables/useCatalogTorrents'
 import { renderUserMarkdown } from '~/utils/richText'
 
@@ -148,14 +149,6 @@ const reportReasonValue = computed({
 })
 
 const renderedPreview = computed(() => renderUserMarkdown(contentValue.value).trim())
-
-function editorTabClass(mode: EditorMode) {
-  const base = 'h-8 rounded px-3 text-sm font-medium transition focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-200 dark:focus-visible:ring-primary-900'
-  if (editorModeValue.value === mode) {
-    return `${base} app-selected shadow-sm`
-  }
-  return `${base} text-neutral-500 hover:text-neutral-950 dark:text-neutral-400 dark:hover:text-white`
-}
 
 function insertQuote(quote: string) {
   if (!props.canCreate) return

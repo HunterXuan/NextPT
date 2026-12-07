@@ -7,19 +7,16 @@
           <p class="mt-1 text-sm text-neutral-500 dark:text-neutral-400">{{ $t('user.trafficHistory.subtitle') }}</p>
         </div>
 
-        <div class="flex rounded-md border border-neutral-200 bg-neutral-50 p-1 dark:border-neutral-800 dark:bg-neutral-950">
+        <div :class="[SEGMENTED_TRACK_CLASS, 'shrink-0']">
           <button
             v-for="period in trafficHistoryPeriods"
             :key="period.value"
             type="button"
-            class="inline-flex h-8 items-center gap-1.5 rounded px-3 text-sm font-medium transition disabled:cursor-not-allowed disabled:opacity-60"
-            :class="trafficHistoryPeriod === period.value
-              ? 'app-selected shadow-sm'
-              : 'text-neutral-600 hover:bg-white/70 dark:text-neutral-300 dark:hover:bg-neutral-900'"
+            :class="segmentedItemClass(trafficHistoryPeriod === period.value)"
             :disabled="trafficHistoryPending"
             @click="setTrafficHistoryPeriod(period.value)"
           >
-            <UIcon :name="period.icon" class="size-4" />
+            <UIcon :name="period.icon" class="size-3.5 shrink-0" />
             {{ period.label }}
           </button>
         </div>
@@ -48,32 +45,26 @@
       <div class="mt-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <p class="text-sm font-medium text-neutral-700 dark:text-neutral-200">{{ trafficHistoryChartTitle }}</p>
         <div class="flex flex-wrap items-center gap-2">
-          <div v-if="trafficChartMode === 'traffic'" class="flex w-fit rounded-md border border-neutral-200 bg-neutral-50 p-1 dark:border-neutral-800 dark:bg-neutral-950">
+          <div v-if="trafficChartMode === 'traffic'" :class="SEGMENTED_TRACK_CLASS">
             <button
               v-for="basis in trafficChartTrafficBasisOptions"
               :key="basis.value"
               type="button"
-              class="inline-flex h-8 items-center rounded px-3 text-sm font-medium transition"
-              :class="trafficChartTrafficBasis === basis.value
-                ? 'app-selected shadow-sm'
-                : 'text-neutral-600 hover:bg-white/70 dark:text-neutral-300 dark:hover:bg-neutral-900'"
+              :class="segmentedItemClass(trafficChartTrafficBasis === basis.value)"
               @click="trafficChartTrafficBasis = basis.value"
             >
               {{ basis.label }}
             </button>
           </div>
-          <div class="flex w-fit rounded-md border border-neutral-200 bg-neutral-50 p-1 dark:border-neutral-800 dark:bg-neutral-950">
+          <div :class="SEGMENTED_TRACK_CLASS">
             <button
               v-for="mode in trafficHistoryModes"
               :key="mode.value"
               type="button"
-              class="inline-flex h-8 items-center gap-1.5 rounded px-3 text-sm font-medium transition"
-              :class="trafficChartMode === mode.value
-                ? 'app-selected shadow-sm'
-                : 'text-neutral-600 hover:bg-white/70 dark:text-neutral-300 dark:hover:bg-neutral-900'"
+              :class="segmentedItemClass(trafficChartMode === mode.value)"
               @click="trafficChartMode = mode.value"
             >
-              <UIcon :name="mode.icon" class="size-4" />
+              <UIcon :name="mode.icon" class="size-3.5 shrink-0" />
               {{ mode.label }}
             </button>
           </div>
@@ -117,6 +108,7 @@ import {
 } from 'chart.js'
 import { Line } from 'vue-chartjs'
 
+import { SEGMENTED_TRACK_CLASS, segmentedItemClass } from '~/utils/segmented'
 import { useAccounting, type TrafficHistoryItem, type TrafficHistoryPeriod } from '~/composables/useAccounting'
 import { ApiError } from '~/composables/useApi'
 import { formatBytes } from '~/utils/format'

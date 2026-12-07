@@ -167,24 +167,22 @@
       <template #body>
         <div class="flex flex-col">
           <div class="flex items-center justify-between gap-2 border-b border-neutral-200/80 bg-neutral-50/70 px-5 py-2.5 dark:border-neutral-800 dark:bg-neutral-900/50">
-            <div class="inline-flex items-center gap-1">
+            <div :class="SEGMENTED_TRACK_CLASS">
               <button
                 type="button"
-                class="rounded-md px-2.5 py-1 text-xs font-medium transition-colors"
-                :class="archiveFilter === 'all' ? 'app-selected' : 'text-neutral-600 hover:bg-neutral-200/60 dark:text-neutral-300 dark:hover:bg-neutral-800'"
+                :class="segmentedItemClass(archiveFilter === 'all')"
                 @click="changeArchiveFilter('all')"
               >
-                {{ $t('site.announcements.filters.all') }}
-                <span class="ml-1 tabular-nums opacity-75">{{ numberFormatter.format(announcementTotal) }}</span>
+                <span>{{ $t('site.announcements.filters.all') }}</span>
+                <span class="tabular-nums opacity-75">{{ numberFormatter.format(announcementTotal) }}</span>
               </button>
               <button
                 type="button"
-                class="rounded-md px-2.5 py-1 text-xs font-medium transition-colors"
-                :class="archiveFilter === 'unread' ? 'app-selected' : 'text-neutral-600 hover:bg-neutral-200/60 dark:text-neutral-300 dark:hover:bg-neutral-800'"
+                :class="segmentedItemClass(archiveFilter === 'unread')"
                 @click="changeArchiveFilter('unread')"
               >
-                {{ $t('site.announcements.filters.unread') }}
-                <span class="ml-1 tabular-nums opacity-75">{{ numberFormatter.format(unreadAnnouncementCount) }}</span>
+                <span>{{ $t('site.announcements.filters.unread') }}</span>
+                <span class="tabular-nums opacity-75">{{ numberFormatter.format(unreadAnnouncementCount) }}</span>
               </button>
             </div>
           </div>
@@ -356,6 +354,7 @@
 </template>
 
 <script setup lang="ts">
+import { SEGMENTED_TRACK_CLASS, segmentedItemClass } from '~/utils/segmented'
 import { ApiError } from '~/composables/useApi'
 import type { SiteAnnouncement } from '~/composables/useSite'
 import { formatDateTime, formatRelativeDateTime } from '~/utils/format'

@@ -7,15 +7,12 @@
           <p class="mt-1 text-sm text-neutral-500 dark:text-neutral-400">{{ peerSummary }}</p>
         </div>
 
-        <div class="inline-flex w-fit rounded-md bg-neutral-100 p-1 dark:bg-neutral-800/80">
+        <div :class="[SEGMENTED_TRACK_CLASS, 'shrink-0']">
           <button
             v-for="filter in peerFilters"
             :key="filter.value"
             type="button"
-            class="inline-flex h-8 items-center rounded px-3 text-sm font-medium transition disabled:cursor-not-allowed disabled:opacity-60"
-            :class="peerStatus === filter.value
-              ? 'app-selected shadow-sm'
-              : 'text-neutral-600 hover:text-neutral-950 dark:text-neutral-300 dark:hover:text-white'"
+            :class="segmentedItemClass(peerStatus === filter.value)"
             :disabled="peersPending"
             @click="setPeerStatus(filter.value)"
           >
@@ -111,6 +108,7 @@
 </template>
 
 <script setup lang="ts">
+import { SEGMENTED_TRACK_CLASS, segmentedItemClass } from '~/utils/segmented'
 import { useAccounting, type PeerItem, type PeerStatus } from '~/composables/useAccounting'
 import { ApiError } from '~/composables/useApi'
 import { formatBytes, formatDateTime } from '~/utils/format'

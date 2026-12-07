@@ -10,15 +10,12 @@
         </div>
 
         <div class="overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-          <div class="inline-flex min-w-max rounded-md bg-neutral-100 p-1 dark:bg-neutral-800/80">
+          <div :class="[SEGMENTED_TRACK_CLASS, 'min-w-max']">
             <button
               v-for="filter in filters"
               :key="filter.value"
               type="button"
-              class="inline-flex h-8 items-center rounded px-3 text-sm font-medium transition disabled:cursor-not-allowed disabled:opacity-60"
-              :class="status === filter.value
-                ? 'app-selected shadow-sm'
-                : 'text-neutral-600 hover:text-neutral-950 dark:text-neutral-300 dark:hover:text-white'"
+              :class="segmentedItemClass(status === filter.value)"
               :disabled="pending"
               @click="setStatus(filter.value)"
             >
@@ -131,6 +128,7 @@
 </template>
 
 <script setup lang="ts">
+import { SEGMENTED_TRACK_CLASS, segmentedItemClass } from '~/utils/segmented'
 import { ApiError } from '~/composables/useApi'
 import { TorrentStatus, type TorrentMineItem, type TorrentMineStatusFilter } from '~/composables/useCatalogTorrents'
 import { formatBytes, formatDateTime } from '~/utils/format'

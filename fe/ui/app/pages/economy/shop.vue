@@ -13,15 +13,12 @@
           </div>
         </div>
 
-        <nav v-if="shopSections.length > 1" class="inline-flex w-fit items-center gap-1 rounded-lg border border-neutral-200/80 bg-white/80 p-1 dark:border-neutral-800 dark:bg-neutral-950/60">
+        <nav v-if="shopSections.length > 1" :class="SEGMENTED_BANNER_TRACK_CLASS">
           <button
             v-for="section in shopSections"
             :key="section.value"
             type="button"
-            class="inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition-colors"
-            :class="activeSection === section.value
-              ? 'app-selected'
-              : 'text-neutral-600 hover:bg-neutral-100/80 hover:text-neutral-950 dark:text-neutral-300 dark:hover:bg-neutral-800/70 dark:hover:text-white'"
+            :class="segmentedItemClass(activeSection === section.value)"
             :aria-current="activeSection === section.value ? 'page' : undefined"
             @click="setActiveSection(section.value)"
           >
@@ -207,6 +204,7 @@
 </template>
 
 <script setup lang="ts">
+import { SEGMENTED_BANNER_TRACK_CLASS, segmentedItemClass } from '~/utils/segmented'
 import { ApiError } from '~/composables/useApi'
 import type { ShopOrder, ShopProduct } from '~/composables/useEconomy'
 import { formatDateTime } from '~/utils/format'

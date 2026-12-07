@@ -5,15 +5,12 @@
         <h2 class="truncate text-sm font-semibold text-neutral-950 dark:text-white">{{ titleText }}</h2>
         <p class="mt-0.5 truncate text-xs text-neutral-500 dark:text-neutral-400">{{ $t('user.loginLogs.subtitle') }}</p>
       </div>
-      <div class="inline-flex h-8 shrink-0 items-center rounded-md bg-neutral-100 p-0.5 dark:bg-neutral-800">
+      <div :class="[SEGMENTED_TRACK_CLASS, 'shrink-0']">
         <button
           v-for="option in resultOptions"
           :key="option.value"
           type="button"
-          class="h-7 rounded px-2.5 text-xs font-medium transition"
-          :class="resultFilter === option.value
-            ? 'app-selected shadow-sm'
-            : 'text-neutral-500 hover:text-neutral-950 dark:text-neutral-400 dark:hover:text-white'"
+          :class="segmentedItemClass(resultFilter === option.value)"
           @click="changeResultFilter(option.value)"
         >
           {{ option.label }}
@@ -89,6 +86,7 @@
 </template>
 
 <script setup lang="ts">
+import { SEGMENTED_TRACK_CLASS, segmentedItemClass } from '~/utils/segmented'
 import { ApiError } from '~/composables/useApi'
 import { formatDateTime } from '~/utils/format'
 

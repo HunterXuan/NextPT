@@ -14,15 +14,12 @@
           </div>
         </div>
 
-        <nav v-if="taskCategories.length > 2" class="flex flex-wrap items-center gap-1 rounded-lg border border-neutral-200/80 bg-white/80 p-1 dark:border-neutral-800 dark:bg-neutral-950/60">
+        <nav v-if="taskCategories.length > 2" :class="[SEGMENTED_BANNER_TRACK_CLASS, 'flex-wrap']">
           <button
             v-for="category in taskCategories"
             :key="category"
             type="button"
-            class="inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition-colors"
-            :class="activeCategory === category
-              ? 'app-selected'
-              : 'text-neutral-600 hover:bg-neutral-100/80 hover:text-neutral-950 dark:text-neutral-300 dark:hover:bg-neutral-800/70 dark:hover:text-white'"
+            :class="segmentedItemClass(activeCategory === category)"
             :aria-pressed="activeCategory === category"
             @click="activeCategory = category"
           >
@@ -100,6 +97,7 @@
 </template>
 
 <script setup lang="ts">
+import { SEGMENTED_BANNER_TRACK_CLASS, segmentedItemClass } from '~/utils/segmented'
 import type { SiteTask } from '~/composables/useSite'
 import type { AuthRoleItem } from '~/composables/useAuth'
 import { ApiError } from '~/composables/useApi'

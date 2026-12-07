@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { SEGMENTED_TRACK_CLASS, segmentedItemClass } from '~/utils/segmented'
 import { siteThemes } from '~/utils/siteTheme'
 
 const { t } = useI18n()
@@ -53,19 +54,16 @@ const modes = [
       <div class="mt-6 border-t border-neutral-200/80 pt-5 dark:border-neutral-800/80">
         <h3 class="mb-3 text-sm font-medium text-neutral-900 dark:text-neutral-100">{{ t('appearance.mode') }}</h3>
         <ClientOnly>
-          <div class="inline-flex w-fit flex-wrap gap-1 rounded-lg border border-neutral-200/80 bg-neutral-50/80 p-1 dark:border-neutral-800 dark:bg-neutral-950/60" role="group" :aria-label="t('appearance.mode')">
+          <div :class="[SEGMENTED_TRACK_CLASS, 'flex-wrap']" role="group" :aria-label="t('appearance.mode')">
             <button
               v-for="mode in modes"
               :key="mode.value"
               type="button"
-              class="flex items-center gap-2 rounded-md px-3 py-1.5 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-primary"
-              :class="colorMode.preference === mode.value
-                ? 'app-selected'
-                : 'text-neutral-600 hover:bg-neutral-100/80 hover:text-neutral-950 dark:text-neutral-300 dark:hover:bg-neutral-800/70 dark:hover:text-white'"
+              :class="[segmentedItemClass(colorMode.preference === mode.value), 'focus-visible:outline-2 focus-visible:outline-primary']"
               :aria-pressed="colorMode.preference === mode.value"
               @click="colorMode.preference = mode.value"
             >
-              <UIcon :name="mode.icon" class="size-4" />
+              <UIcon :name="mode.icon" class="size-3.5 shrink-0" />
               {{ t(`appearance.modes.${mode.value}`) }}
             </button>
           </div>

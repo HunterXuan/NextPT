@@ -14,11 +14,11 @@
     </div>
 
     <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-      <div class="inline-flex w-fit rounded-md border border-neutral-200 bg-neutral-50 p-0.5 dark:border-neutral-800 dark:bg-neutral-950">
-        <button type="button" :class="tabClass('write')" @click="modeValue = 'write'">
+      <div :class="SEGMENTED_TRACK_CLASS">
+        <button type="button" :class="segmentedItemClass(modeValue === 'write')" @click="modeValue = 'write'">
           {{ writeLabel }}
         </button>
-        <button type="button" :class="tabClass('preview')" @click="modeValue = 'preview'">
+        <button type="button" :class="segmentedItemClass(modeValue === 'preview')" @click="modeValue = 'preview'">
           {{ previewLabel }}
         </button>
       </div>
@@ -49,6 +49,7 @@
 </template>
 
 <script setup lang="ts">
+import { SEGMENTED_TRACK_CLASS, segmentedItemClass } from '~/utils/segmented'
 import { renderUserMarkdown } from '~/utils/richText'
 
 type EditorMode = 'write' | 'preview'
@@ -105,13 +106,5 @@ function handleSubmit() {
   if (props.asForm) {
     emit('submit')
   }
-}
-
-function tabClass(mode: EditorMode) {
-  const base = 'rounded px-3 py-1.5 text-xs font-medium transition-colors'
-  if (modeValue.value === mode) {
-    return `${base} app-selected shadow-sm`
-  }
-  return `${base} text-neutral-500 hover:text-neutral-950 dark:text-neutral-400 dark:hover:text-white`
 }
 </script>

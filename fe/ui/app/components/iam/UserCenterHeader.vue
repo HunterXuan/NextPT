@@ -7,15 +7,12 @@
       <h1 class="truncate text-base font-semibold text-neutral-950 dark:text-white">{{ $t('nav.user') }}</h1>
     </div>
 
-    <nav class="flex flex-wrap items-center gap-1 rounded-lg border border-neutral-200/80 bg-white/80 p-1 dark:border-neutral-800 dark:bg-neutral-950/60" :aria-label="$t('nav.user')">
+    <nav :class="[SEGMENTED_BANNER_TRACK_CLASS, 'flex-wrap']" :aria-label="$t('nav.user')">
       <NuxtLink
         v-for="tab in tabs"
         :key="tab.to"
         :to="localePath(tab.to)"
-        class="inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition-colors"
-        :class="tab.active
-          ? 'app-selected'
-          : 'text-neutral-600 hover:bg-neutral-100/80 hover:text-neutral-950 dark:text-neutral-300 dark:hover:bg-neutral-800/70 dark:hover:text-white'"
+        :class="segmentedItemClass(tab.active)"
         :aria-current="tab.active ? 'page' : undefined"
       >
         <UIcon :name="tab.icon" class="size-3.5 shrink-0" />
@@ -26,6 +23,8 @@
 </template>
 
 <script setup lang="ts">
+import { SEGMENTED_BANNER_TRACK_CLASS, segmentedItemClass } from '~/utils/segmented'
+
 const { t } = useI18n()
 const localePath = useLocalePath()
 const route = useRoute()

@@ -516,9 +516,9 @@ function isExactActive(path: string) {
 
 function isForumHomeActive() {
   const forumPath = localePath('/forum')
-  const topicsPath = localePath('/forum/topics')
-  const nodesPath = localePath('/forum/nodes')
-  return route.path === forumPath || route.path.startsWith(`${topicsPath}/`) || route.path.startsWith(`${nodesPath}/`)
+  return route.path === forumPath
+    || route.path.startsWith(`${forumPath}/topics/`)
+    || route.path.startsWith(`${forumPath}/nodes/`)
 }
 
 function isCatalogTorrentsActive() {

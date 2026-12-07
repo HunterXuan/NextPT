@@ -11,15 +11,12 @@
           </div>
 
           <div class="flex flex-wrap items-center gap-2">
-            <div class="inline-flex items-center gap-1 rounded-lg border border-neutral-200/80 bg-neutral-50/80 p-1 dark:border-neutral-800 dark:bg-neutral-950/60">
+            <div :class="SEGMENTED_TRACK_CLASS">
               <button
                 v-for="option in filterOptions"
                 :key="option.value"
                 type="button"
-                class="rounded-md px-3 py-1.5 text-xs font-medium transition-colors"
-                :class="filter === option.value
-                  ? 'app-selected'
-                  : 'text-neutral-600 hover:bg-neutral-100/80 hover:text-neutral-950 dark:text-neutral-300 dark:hover:bg-neutral-800/70 dark:hover:text-white'"
+                :class="segmentedItemClass(filter === option.value)"
                 @click="setFilter(option.value)"
               >
                 {{ option.label }}
@@ -29,6 +26,7 @@
               color="neutral"
               variant="outline"
               size="sm"
+              class="h-9"
               icon="i-lucide-check-check"
               :loading="markingAllRead"
               :disabled="pending || markingAllRead || messages.length === 0"
@@ -184,6 +182,7 @@
 </template>
 
 <script setup lang="ts">
+import { SEGMENTED_TRACK_CLASS, segmentedItemClass } from '~/utils/segmented'
 import { ApiError } from '~/composables/useApi'
 import type { SiteMessage } from '~/composables/useSite'
 import { formatDateTime, formatRelativeDateTime } from '~/utils/format'
