@@ -1,15 +1,14 @@
 <template>
-  <UCard class="rounded-lg">
-    <template #header>
-      <div>
-        <h2 class="text-base font-semibold text-neutral-950 dark:text-white">{{ $t('user.invites.title') }}</h2>
-        <p class="mt-1 text-sm text-neutral-500 dark:text-neutral-400">
-          {{ $t('user.invites.summary', { total: numberFormatter.format(inviteTotal) }) }}
-        </p>
-      </div>
-    </template>
+  <section class="app-card overflow-hidden">
+    <div class="border-b border-neutral-200/80 px-5 py-4 dark:border-neutral-800/80">
+      <h2 class="text-base font-semibold text-neutral-950 dark:text-white">{{ $t('user.invites.title') }}</h2>
+      <p class="mt-1 text-sm text-neutral-500 dark:text-neutral-400">
+        {{ $t('user.invites.summary', { total: numberFormatter.format(inviteTotal) }) }}
+      </p>
+    </div>
 
-    <section class="rounded-lg border border-neutral-200 bg-neutral-50 p-4 dark:border-neutral-800 dark:bg-neutral-950/60">
+    <div class="p-5">
+      <section class="rounded-lg border border-neutral-200/80 bg-neutral-50/70 p-4 dark:border-neutral-800/80 dark:bg-neutral-950/50">
       <div class="mb-4 flex flex-col gap-1">
         <h3 class="text-sm font-semibold text-neutral-950 dark:text-white">{{ $t('user.invites.sendTitle') }}</h3>
         <p class="text-sm text-neutral-500 dark:text-neutral-400">
@@ -60,8 +59,12 @@
       </form>
     </section>
 
-    <div v-if="invitesError" class="mt-4 rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700 dark:border-red-900 dark:bg-red-950 dark:text-red-200">
-      {{ invitesError }}
+    <div v-if="invitesError" class="mt-4 flex flex-col items-center justify-center rounded-lg border border-red-200/80 bg-red-50/75 px-4 py-8 text-center dark:border-red-900/60 dark:bg-red-950/35">
+      <UIcon name="i-lucide-circle-alert" class="size-7 text-red-500" />
+      <p class="mt-2 text-sm text-red-700 dark:text-red-200">{{ invitesError }}</p>
+      <UButton class="mt-3" color="neutral" variant="outline" size="xs" icon="i-lucide-refresh-cw" @click="() => { void loadInvites() }">
+        {{ $t('common.retry') }}
+      </UButton>
     </div>
     <div v-else-if="invitesPending && invites.length === 0" class="mt-4 space-y-2">
       <div v-for="item in 6" :key="item" class="h-12 animate-pulse rounded-md bg-neutral-100 dark:bg-neutral-800" />
@@ -127,7 +130,7 @@
     </div>
 
     <AppPager
-      v-if="inviteTotal > 0"
+      v-if="!invitesError && inviteTotal > 0"
       class="mt-4"
       size="sm"
       :page="invitePage"
@@ -136,7 +139,8 @@
       :disabled="invitesPending"
       @page-change="goToInvitePage"
     />
-  </UCard>
+    </div>
+  </section>
 </template>
 
 <script setup lang="ts">

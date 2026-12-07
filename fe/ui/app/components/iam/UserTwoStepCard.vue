@@ -1,13 +1,8 @@
 <template>
-  <UCard
-    class="rounded-lg"
-    :ui="{
-      body: 'p-4 sm:p-4'
-    }"
-  >
+  <section class="app-card p-4">
     <div class="flex min-h-10 items-center justify-between gap-4">
       <div class="flex min-w-0 items-center gap-3">
-        <span class="flex size-9 shrink-0 items-center justify-center rounded-md bg-primary-50 text-primary-700 dark:bg-primary-950 dark:text-primary-300">
+        <span class="app-selected flex size-9 shrink-0 items-center justify-center rounded-lg border border-primary/20">
           <UIcon name="i-lucide-shield-check" class="size-4" />
         </span>
         <div class="flex min-w-0 items-center gap-2.5">
@@ -21,25 +16,25 @@
       <UButton v-if="!enabled" color="primary" variant="soft" size="sm" icon="i-lucide-plus" @click="() => { setupOpen = true }">
         {{ t('user.twoStep.enable') }}
       </UButton>
-      <div v-else class="flex shrink-0 items-center gap-1">
+      <div v-else class="flex shrink-0 items-center gap-1.5">
         <UTooltip :text="t('user.twoStep.regenerate')">
-          <UButton color="neutral" variant="ghost" size="sm" icon="i-lucide-key-round" :aria-label="t('user.twoStep.regenerate')" @click="() => { regenerateOpen = true }" />
+          <UButton color="neutral" variant="soft" size="sm" icon="i-lucide-key-round" :aria-label="t('user.twoStep.regenerate')" @click="() => { regenerateOpen = true }" />
         </UTooltip>
         <UButton color="error" variant="soft" size="sm" icon="i-lucide-shield-off" @click="() => { disableOpen = true }">{{ t('user.twoStep.disable') }}</UButton>
       </div>
     </div>
-  </UCard>
+  </section>
 
-  <UModal :open="setupOpen" :title="setupData ? t('user.twoStep.setupTitle') : t('user.twoStep.enableTitle')" :ui="setupModalUi" @update:open="setSetupOpen">
+  <UModal :open="setupOpen" :dismissible="!setupPending && !confirmPending" :title="setupData ? t('user.twoStep.setupTitle') : t('user.twoStep.enableTitle')" :ui="setupModalUi" @update:open="setSetupOpen">
     <template #body>
       <div v-if="!setupData" class="px-4 py-3">
         <UFormField size="sm" :label="t('user.twoStep.password')" required :error="setupError || undefined">
           <UInput v-model="setupPassword" class="w-full" icon="i-lucide-lock-keyhole" type="password" autocomplete="current-password" :disabled="setupPending" @keyup.enter="startSetup" />
         </UFormField>
       </div>
-      <div v-else class="grid gap-4 px-4 py-4 sm:grid-cols-[112px_minmax(0,1fr)] sm:items-center">
-        <div class="flex items-center justify-center rounded-md border border-neutral-200 bg-neutral-50 p-2 dark:border-neutral-800 dark:bg-neutral-950">
-          <img :src="setupData.qrCodeDataUrl" :alt="t('user.twoStep.qrCode')" class="size-24 bg-white">
+      <div v-else class="grid gap-4 px-4 py-4 sm:grid-cols-[164px_minmax(0,1fr)] sm:items-center">
+        <div class="flex items-center justify-center rounded-lg border border-neutral-200 bg-white p-2.5 dark:border-neutral-700">
+          <img :src="setupData.qrCodeDataUrl" :alt="t('user.twoStep.qrCode')" class="size-36 bg-white">
         </div>
         <div class="grid gap-3">
           <UFormField size="sm" :label="t('user.twoStep.manualKey')">
@@ -98,19 +93,19 @@
     </template>
   </UModal>
 
-  <UModal :open="recoveryOpen" :title="t('user.twoStep.recoveryTitle')" :ui="recoveryModalUi" @update:open="recoveryOpen = $event">
+  <UModal :open="recoveryOpen" :dismissible="false" :close="false" :title="t('user.twoStep.recoveryTitle')" :ui="recoveryModalUi">
     <template #body>
       <div class="px-4 py-3">
-        <div class="grid grid-cols-2 gap-px overflow-hidden rounded-md border border-neutral-200 bg-neutral-200 text-center font-mono text-sm dark:border-neutral-700 dark:bg-neutral-700">
+        <div class="grid grid-cols-2 gap-px overflow-hidden rounded-lg border border-neutral-200 bg-neutral-200 text-center font-mono text-sm dark:border-neutral-700 dark:bg-neutral-700">
           <span v-for="code in recoveryCodes" :key="code" class="bg-white px-3 py-2.5 dark:bg-neutral-900">{{ code }}</span>
         </div>
       </div>
     </template>
     <template #footer>
       <div class="flex w-full items-center justify-between gap-3">
-        <UTooltip :text="t('user.twoStep.copyCodes')">
-          <UButton color="neutral" variant="ghost" size="sm" icon="i-lucide-copy" :aria-label="t('user.twoStep.copyCodes')" @click="copyText(recoveryCodes.join('\n'))" />
-        </UTooltip>
+        <UButton color="neutral" variant="soft" size="sm" icon="i-lucide-copy" @click="copyText(recoveryCodes.join('\n'))">
+          {{ t('user.twoStep.copyCodes') }}
+        </UButton>
         <UButton color="primary" size="sm" @click="finishRecoveryCodes">{{ t('user.twoStep.done') }}</UButton>
       </div>
     </template>
@@ -241,6 +236,7 @@ async function disableTwoStepVerification() {
   try {
     await disableTwoStep(disablePassword.value, disableCode.value)
     setDisableOpen(false)
+    toast.add({ title: t('user.twoStep.status.disabled'), color: 'success', icon: 'i-lucide-circle-check' })
   } catch (error) {
     disableError.value = errorMessage(error)
   } finally {
@@ -250,8 +246,12 @@ async function disableTwoStepVerification() {
 
 async function copyText(value: string) {
   if (typeof navigator === 'undefined' || !navigator.clipboard || !value) return
-  await navigator.clipboard.writeText(value)
-  toast.add({ title: t('common.copy'), color: 'success', icon: 'i-lucide-check' })
+  try {
+    await navigator.clipboard.writeText(value)
+    toast.add({ title: t('common.copied'), color: 'success', icon: 'i-lucide-circle-check' })
+  } catch {
+    toast.add({ title: t('common.requestFailed'), color: 'error', icon: 'i-lucide-circle-alert' })
+  }
 }
 
 function finishRecoveryCodes() {

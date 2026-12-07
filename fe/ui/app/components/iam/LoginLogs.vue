@@ -67,15 +67,13 @@
           </div>
         </div>
 
-        <UTooltip :text="formatDateTime(item.createdAt, locale)" :content="{ side: 'top', sideOffset: 8 }" :delay-duration="600">
-          <time class="text-left text-xs text-neutral-500 sm:pt-1 sm:text-right dark:text-neutral-400">
-            {{ formatDateTime(item.createdAt, locale) }}
-          </time>
-        </UTooltip>
+        <time class="text-left text-xs tabular-nums text-neutral-500 sm:pt-1 sm:text-right dark:text-neutral-400">
+          {{ formatDateTime(item.createdAt, locale) }}
+        </time>
       </article>
     </div>
 
-    <div class="border-t border-neutral-200 px-4 py-3 dark:border-neutral-800">
+    <div v-if="!pending && !errorMessage && total > 0" class="border-t border-neutral-200/80 px-4 py-3 dark:border-neutral-800/80">
       <AppPager
         size="sm"
         :page="query.page"
@@ -122,7 +120,7 @@ const adminApi = useAdmin()
 
 const logs = ref<LoginLogItem[]>([])
 const total = ref(0)
-const pending = ref(false)
+const pending = ref(true)
 const errorMessage = ref('')
 const resultFilter = ref<ResultFilter>('all')
 const query = reactive({

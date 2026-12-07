@@ -4,75 +4,100 @@
       <form class="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1fr)_320px] xl:items-start xl:gap-5" @submit.prevent="handleSubmit">
         <main class="min-w-0">
           <section class="app-card overflow-hidden">
-            <div class="border-b border-neutral-200 px-4 py-3 dark:border-neutral-800">
-              <h1 class="text-base font-semibold text-neutral-950 dark:text-white">{{ $t('catalog.requests.create.formTitle') }}</h1>
+            <div class="flex items-center justify-between gap-3 border-b border-neutral-200 px-4 py-3 dark:border-neutral-800">
+              <div class="flex min-w-0 items-center gap-2">
+                <UButton
+                  color="neutral"
+                  variant="ghost"
+                  size="xs"
+                  icon="i-lucide-arrow-left"
+                  :to="localePath('/catalog/requests')"
+                  :aria-label="$t('common.back')"
+                />
+                <h1 class="truncate text-base font-semibold text-neutral-950 dark:text-white">{{ $t('catalog.requests.create.formTitle') }}</h1>
+              </div>
             </div>
 
             <div class="space-y-5 p-4">
-              <div class="grid gap-4" :class="form.requestType === CatalogRequestType.Torrent ? '2xl:grid-cols-[190px_230px_minmax(0,1fr)]' : '2xl:grid-cols-[190px_minmax(0,1fr)]'">
-              <UFormField :label="$t('catalog.requests.fields.type')">
-                <div class="grid h-10 grid-cols-2 rounded-md border border-neutral-200 bg-neutral-50 p-0.5 dark:border-neutral-800 dark:bg-neutral-950">
-                  <button type="button" :class="typeButtonClass(form.requestType === CatalogRequestType.Torrent)" @click="form.requestType = CatalogRequestType.Torrent">
-                    <UIcon name="i-lucide-package-search" class="size-4" />
-                    {{ $t('catalog.requests.types.torrent') }}
-                  </button>
-                  <button type="button" :class="typeButtonClass(form.requestType === CatalogRequestType.Reseed)" @click="form.requestType = CatalogRequestType.Reseed">
-                    <UIcon name="i-lucide-refresh-cw" class="size-4" />
-                    {{ $t('catalog.requests.types.reseed') }}
-                  </button>
-                </div>
-              </UFormField>
-
-              <template v-if="form.requestType === CatalogRequestType.Torrent">
-                <UFormField :label="$t('catalog.requests.fields.category')" required>
-                  <USelect
-                    v-model="form.categoryId"
-                    class="w-full"
-                    size="lg"
-                    :ui="{ base: 'h-10 w-full' }"
-                    :items="categoryOptions"
-                    value-key="value"
-                    :disabled="pending || categoriesPending"
-                  />
-                </UFormField>
-
-                <UFormField :label="$t('catalog.requests.fields.title')" required>
-                  <UInput v-model="form.title" class="w-full" size="lg" :ui="{ base: 'h-10' }" :disabled="pending" :placeholder="$t('catalog.requests.create.titlePlaceholder')" />
-                </UFormField>
-              </template>
-
-              <UFormField v-else :label="$t('catalog.requests.fields.targetTorrent')" required>
-                <div v-if="selectedTarget" class="flex h-10 items-center gap-2 rounded-md border border-neutral-200 bg-neutral-50 px-3 dark:border-neutral-800 dark:bg-neutral-950">
-                  <UIcon name="i-lucide-library" class="size-4 shrink-0 text-primary-500" />
-                  <p class="min-w-0 flex-1 truncate text-sm font-medium text-neutral-950 dark:text-white">{{ selectedTarget.name }}</p>
-                  <span class="hidden shrink-0 text-xs text-neutral-500 sm:inline dark:text-neutral-400">#{{ selectedTarget.id }} / {{ $t('catalog.requests.create.seeders', { count: selectedTarget.seeders }) }}</span>
-                  <UTooltip :text="$t('catalog.requests.create.changeTarget')" :delay-duration="300">
-                    <UButton color="neutral" variant="ghost" size="xs" icon="i-lucide-pencil" :aria-label="$t('catalog.requests.create.changeTarget')" @click="clearTarget" />
-                  </UTooltip>
-                </div>
-
-                <div v-else class="relative">
-                  <UInput v-model="torrentKeyword" class="w-full" size="lg" :ui="{ base: 'h-10' }" icon="i-lucide-search" :loading="torrentSearchPending" :disabled="pending" :placeholder="$t('catalog.requests.create.targetPlaceholder')" />
-                  <div v-if="torrentKeyword.trim() && !torrentSearchPending" class="mt-2 overflow-hidden rounded-md border border-neutral-200 dark:border-neutral-800">
-                    <button
-                      v-for="torrent in torrentResults"
-                      :key="torrent.id"
-                      type="button"
-                      class="flex w-full items-start gap-3 border-t border-neutral-100 px-3 py-2.5 text-left first:border-t-0 dark:border-neutral-800"
-                      :class="torrent.seeders > 0 ? 'cursor-not-allowed opacity-50' : 'hover:bg-neutral-50 dark:hover:bg-neutral-950'"
-                      :disabled="torrent.seeders > 0"
-                      @click="selectTarget(torrent)"
-                    >
-                      <span class="min-w-0 flex-1">
-                        <span class="block truncate text-sm font-medium text-neutral-950 dark:text-white">{{ torrent.name }}</span>
-                        <span class="mt-0.5 block text-xs text-neutral-500 dark:text-neutral-400">#{{ torrent.id }} / {{ $t('catalog.requests.create.seeders', { count: torrent.seeders }) }}</span>
-                      </span>
-                      <UIcon v-if="torrent.seeders === 0" name="i-lucide-chevron-right" class="mt-0.5 size-4 shrink-0 text-neutral-400" />
+              <div
+                class="grid gap-4"
+                :class="form.requestType === CatalogRequestType.Torrent ? 'md:grid-cols-2 lg:grid-cols-[190px_210px_minmax(0,1fr)]' : 'md:grid-cols-[190px_minmax(0,1fr)]'"
+              >
+                <UFormField :label="$t('catalog.requests.fields.type')">
+                  <div class="grid h-10 grid-cols-2 items-center gap-1 rounded-md border border-neutral-200 bg-neutral-50 p-1 dark:border-neutral-800 dark:bg-neutral-950">
+                    <button type="button" :class="typeButtonClass(form.requestType === CatalogRequestType.Torrent)" @click="form.requestType = CatalogRequestType.Torrent">
+                      <UIcon name="i-lucide-package-search" class="size-4 shrink-0" />
+                      <span class="truncate">{{ $t('catalog.requests.types.torrent') }}</span>
                     </button>
-                    <p v-if="torrentResults.length === 0" class="px-3 py-4 text-center text-sm text-neutral-500 dark:text-neutral-400">{{ $t('catalog.requests.create.noTorrentResults') }}</p>
+                    <button type="button" :class="typeButtonClass(form.requestType === CatalogRequestType.Reseed)" @click="form.requestType = CatalogRequestType.Reseed">
+                      <UIcon name="i-lucide-refresh-cw" class="size-4 shrink-0" />
+                      <span class="truncate">{{ $t('catalog.requests.types.reseed') }}</span>
+                    </button>
                   </div>
-                </div>
-              </UFormField>
+                </UFormField>
+
+                <template v-if="form.requestType === CatalogRequestType.Torrent">
+                  <UFormField :label="$t('catalog.requests.fields.category')" required>
+                    <USelect
+                      v-model="form.categoryId"
+                      class="w-full"
+                      size="lg"
+                      :ui="{ base: 'h-10 w-full' }"
+                      :items="categoryOptions"
+                      value-key="value"
+                      :disabled="pending || categoriesPending"
+                    />
+                  </UFormField>
+
+                  <UFormField :label="$t('catalog.requests.fields.title')" required class="md:col-span-2 lg:col-span-1">
+                    <UInput v-model="form.title" class="w-full" size="lg" :ui="{ base: 'h-10' }" :disabled="pending" :placeholder="$t('catalog.requests.create.titlePlaceholder')" />
+                  </UFormField>
+                </template>
+
+                <UFormField v-else :label="$t('catalog.requests.fields.targetTorrent')" required>
+                  <div v-if="selectedTarget" class="space-y-1.5">
+                    <div class="flex h-10 items-center gap-2 rounded-md border border-neutral-200 bg-neutral-50 px-3 dark:border-neutral-800 dark:bg-neutral-950">
+                      <UIcon name="i-lucide-library" class="size-4 shrink-0 text-primary-500" />
+                      <p class="min-w-0 flex-1 truncate text-sm font-medium text-neutral-950 dark:text-white">{{ selectedTarget.name }}</p>
+                      <span class="hidden shrink-0 text-xs text-neutral-500 sm:inline dark:text-neutral-400">#{{ selectedTarget.id }} / {{ $t('catalog.requests.create.seeders', { count: selectedTarget.seeders }) }}</span>
+                      <UTooltip :text="$t('catalog.requests.create.changeTarget')" :delay-duration="300">
+                        <UButton color="neutral" variant="ghost" size="xs" icon="i-lucide-pencil" :aria-label="$t('catalog.requests.create.changeTarget')" @click="clearTarget" />
+                      </UTooltip>
+                    </div>
+                    <p v-if="selectedTarget.seeders > 0" class="text-xs text-amber-600 dark:text-amber-400">
+                      {{ $t('catalog.requests.create.targetHasSeeders') }}
+                    </p>
+                  </div>
+
+                  <div v-else class="relative">
+                    <UInput v-model="torrentKeyword" class="w-full" size="lg" :ui="{ base: 'h-10' }" icon="i-lucide-search" :loading="torrentSearchPending" :disabled="pending" :placeholder="$t('catalog.requests.create.targetPlaceholder')" />
+                    <div v-if="torrentKeyword.trim() && torrentSearchDone && !torrentSearchPending" class="mt-2 overflow-hidden rounded-md border border-neutral-200 dark:border-neutral-800">
+                      <button
+                        v-for="torrent in torrentResults"
+                        :key="torrent.id"
+                        type="button"
+                        class="flex w-full items-start gap-3 border-t border-neutral-100 px-3 py-2.5 text-left first:border-t-0 dark:border-neutral-800"
+                        :class="torrent.seeders > 0 ? 'cursor-not-allowed opacity-50' : 'hover:bg-neutral-50 dark:hover:bg-neutral-950'"
+                        :disabled="torrent.seeders > 0"
+                        @click="selectTarget(torrent)"
+                      >
+                        <span class="min-w-0 flex-1">
+                          <span class="block truncate text-sm font-medium text-neutral-950 dark:text-white">{{ torrent.name }}</span>
+                          <span class="mt-0.5 block text-xs text-neutral-500 dark:text-neutral-400">#{{ torrent.id }} / {{ $t('catalog.requests.create.seeders', { count: torrent.seeders }) }}</span>
+                        </span>
+                        <UIcon v-if="torrent.seeders === 0" name="i-lucide-chevron-right" class="mt-0.5 size-4 shrink-0 text-neutral-400" />
+                      </button>
+                      <p v-if="torrentResults.length === 0" class="px-3 py-4 text-center text-sm text-neutral-500 dark:text-neutral-400">{{ $t('catalog.requests.create.noTorrentResults') }}</p>
+                    </div>
+                  </div>
+                </UFormField>
+              </div>
+
+              <div v-if="categoriesError && form.requestType === CatalogRequestType.Torrent" class="flex items-center justify-between gap-3 rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700 dark:border-red-900/70 dark:bg-red-950/40 dark:text-red-200">
+                <span>{{ categoriesError }}</span>
+                <UButton type="button" color="error" variant="ghost" size="xs" icon="i-lucide-refresh-cw" @click="loadCategories">
+                  {{ $t('common.retry') }}
+                </UButton>
               </div>
 
               <div class="border-t border-neutral-100 pt-5 dark:border-neutral-800">
@@ -116,14 +141,25 @@
             <dl class="mt-3 divide-y divide-neutral-100 text-sm dark:divide-neutral-800">
               <div class="flex items-center justify-between gap-3 py-2">
                 <dt class="text-neutral-500 dark:text-neutral-400">{{ $t('catalog.requests.create.summary.currentBalance') }}</dt>
-                <dd class="font-medium text-neutral-950 dark:text-white">{{ numberFormatter.format(user?.stat.bonus || 0) }}</dd>
+                <dd class="font-medium tabular-nums text-neutral-950 dark:text-white">{{ numberFormatter.format(user?.stat.bonus || 0) }}</dd>
               </div>
               <div class="flex items-center justify-between gap-3 py-2">
                 <dt class="text-neutral-500 dark:text-neutral-400">{{ $t('catalog.requests.create.summary.balance') }}</dt>
-                <dd class="font-medium text-neutral-950 dark:text-white">{{ numberFormatter.format(balanceAfterReward) }}</dd>
+                <dd
+                  class="font-medium tabular-nums"
+                  :class="balanceAfterReward < 0 ? 'text-red-600 dark:text-red-400' : 'text-neutral-950 dark:text-white'"
+                >
+                  {{ numberFormatter.format(balanceAfterReward) }}
+                </dd>
               </div>
             </dl>
-            <div class="mt-3 border-t border-neutral-100 pt-3 dark:border-neutral-800">
+            <p v-if="balanceAfterReward < 0" class="mt-2 text-xs text-red-600 dark:text-red-400">
+              {{ $t('catalog.requests.create.insufficientBalance') }}
+            </p>
+            <div class="mt-3 grid grid-cols-2 gap-2 border-t border-neutral-100 pt-3 dark:border-neutral-800">
+              <UButton color="neutral" variant="outline" block :to="localePath('/catalog/requests')">
+                {{ $t('common.cancel') }}
+              </UButton>
               <AppPermissionButton :permission="Permission.CatalogRequestCreate" type="submit" color="primary" icon="i-lucide-send" block :loading="pending" :disabled="!canSubmit" :tooltip="$t('catalog.requests.create.submit')">
                 {{ $t('catalog.requests.create.submit') }}
               </AppPermissionButton>
@@ -139,7 +175,7 @@
             </ul>
           </section>
 
-          <section v-if="errorMessage" class="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700 dark:border-red-900 dark:bg-red-950 dark:text-red-200">{{ errorMessage }}</section>
+          <UAlert v-if="errorMessage" color="error" variant="soft" icon="i-lucide-circle-alert" :title="errorMessage" />
         </aside>
       </form>
     </div>
@@ -166,6 +202,7 @@ const { user, fetchUser, hasPermission } = useAuth()
 
 const categories = ref<CatalogCategory[]>([])
 const categoriesPending = ref(true)
+const categoriesError = ref('')
 const pending = ref(false)
 const errorMessage = ref('')
 const editorMode = ref<EditorMode>('write')
@@ -173,6 +210,7 @@ const selectedTarget = ref<TorrentDetail | TorrentListItem | null>(null)
 const torrentKeyword = ref('')
 const torrentResults = ref<TorrentListItem[]>([])
 const torrentSearchPending = ref(false)
+const torrentSearchDone = ref(false)
 const rewardOptions = [10, 50, 100, 500]
 const numberFormatter = computed(() => new Intl.NumberFormat(locale.value, { maximumFractionDigits: 1 }))
 const categoryOptions = computed(() => [
@@ -180,6 +218,7 @@ const categoryOptions = computed(() => [
   ...categories.value.map(category => ({ value: category.id, label: categoryName(category) }))
 ])
 let searchTimer: ReturnType<typeof setTimeout> | null = null
+let searchSeq = 0
 
 const initialTorrentId = readPositiveQuery('torrentId')
 const form = reactive({
@@ -203,10 +242,13 @@ useHead(() => ({ title: t('catalog.requests.create.metaTitle') }))
 watch(torrentKeyword, () => {
   if (searchTimer) clearTimeout(searchTimer)
   const keyword = torrentKeyword.value.trim()
+  torrentSearchDone.value = false
   if (!keyword) {
     torrentResults.value = []
+    torrentSearchPending.value = false
     return
   }
+  torrentSearchPending.value = true
   searchTimer = setTimeout(searchTorrents, 350)
 })
 
@@ -221,11 +263,14 @@ onBeforeUnmount(() => {
 
 async function loadCategories() {
   categoriesPending.value = true
+  categoriesError.value = ''
   try {
     categories.value = (await catalogApi.listCategories()).list || []
-    form.categoryId = categories.value[0]?.id || 0
+    if (!form.categoryId) {
+      form.categoryId = categories.value[0]?.id || 0
+    }
   } catch (error) {
-    errorMessage.value = error instanceof ApiError ? error.message : t('common.requestFailed')
+    categoriesError.value = error instanceof ApiError ? error.message : t('common.requestFailed')
   } finally {
     categoriesPending.value = false
   }
@@ -243,14 +288,23 @@ async function loadInitialTarget(id: number) {
 
 async function searchTorrents() {
   const keyword = torrentKeyword.value.trim()
-  if (!keyword) return
+  if (!keyword) {
+    torrentSearchPending.value = false
+    return
+  }
+  const seq = ++searchSeq
   torrentSearchPending.value = true
   try {
-    torrentResults.value = (await catalogApi.listTorrents({ keyword, page: 1, size: 8 })).list || []
+    const list = (await catalogApi.listTorrents({ keyword, page: 1, size: 8 })).list || []
+    if (seq !== searchSeq) return
+    torrentResults.value = list
+    torrentSearchDone.value = true
   } catch {
+    if (seq !== searchSeq) return
     torrentResults.value = []
+    torrentSearchDone.value = true
   } finally {
-    torrentSearchPending.value = false
+    if (seq === searchSeq) torrentSearchPending.value = false
   }
 }
 
@@ -259,11 +313,13 @@ function selectTarget(torrent: TorrentListItem) {
   selectedTarget.value = torrent
   torrentKeyword.value = ''
   torrentResults.value = []
+  torrentSearchDone.value = false
 }
 
 function clearTarget() {
   selectedTarget.value = null
   torrentKeyword.value = ''
+  torrentSearchDone.value = false
 }
 
 async function handleSubmit() {
@@ -304,10 +360,18 @@ function categoryName(category: CatalogCategory) {
 }
 
 function typeButtonClass(active: boolean) {
-  return ['inline-flex h-9 items-center gap-2 rounded px-3 text-sm font-medium transition-colors', active ? 'app-selected shadow-sm' : 'text-neutral-500 hover:text-neutral-950 dark:text-neutral-400 dark:hover:text-white']
+  return [
+    'inline-flex h-8 items-center justify-center gap-1.5 rounded px-2.5 text-sm font-medium transition-colors',
+    active ? 'app-selected shadow-xs' : 'text-neutral-500 hover:text-neutral-950 dark:text-neutral-400 dark:hover:text-white'
+  ]
 }
 
 function rewardButtonClass(active: boolean) {
-  return ['inline-flex h-9 min-w-16 items-center justify-center rounded-md border px-3 text-sm font-semibold transition-colors', active ? 'border-amber-400 bg-amber-50 text-amber-700 dark:border-amber-600 dark:bg-amber-950/40 dark:text-amber-300' : 'border-neutral-200 bg-white text-neutral-600 hover:bg-neutral-50 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-300 dark:hover:bg-neutral-950']
+  return [
+    'inline-flex h-9 min-w-16 items-center justify-center rounded-md border px-3 text-sm font-semibold tabular-nums transition-colors',
+    active
+      ? 'border-amber-400 bg-amber-50 text-amber-700 dark:border-amber-600 dark:bg-amber-950/40 dark:text-amber-300'
+      : 'border-neutral-200 bg-white text-neutral-600 hover:bg-neutral-50 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-300 dark:hover:bg-neutral-950'
+  ]
 }
 </script>

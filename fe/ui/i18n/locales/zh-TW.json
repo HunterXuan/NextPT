@@ -54,12 +54,15 @@
     }
   },
   "common": {
+    "back": "返回",
     "cancel": "取消",
     "confirm": "確認",
     "copy": "複製",
+    "copied": "已複製",
     "delete": "刪除",
     "clear": "清空",
     "close": "關閉",
+    "resetFilters": "重設篩選",
     "next": "下一頁",
     "previous": "上一頁",
     "refresh": "重新整理",
@@ -161,6 +164,7 @@
       "empty": "暫無消息",
       "markRead": "標為已讀",
       "markAllRead": "全部已讀",
+      "markedAllRead": "已全部標為已讀",
       "openTarget": "打開相關內容",
       "selectHint": "選擇一條消息查看完整內容",
       "noContent": "無正文內容",
@@ -190,11 +194,40 @@
       "liveHint": "即時互動"
     },
     "tasks": {
-      "title": "站點任務", "empty": "暫無可參與的任務", "claim": "認領", "claimed": "任務已認領", "claimReward": "領取獎勵", "rewarded": "獎勵已領取", "endsAt": "截止 {time}", "hours": "{value} 小時",
-      "status": { "available": "可認領", "disabled": "未開放", "active": "進行中", "completed": "待領獎", "rewarded": "已完成", "expired": "已過期" },
-      "rewards": { "bonus": "{amount} 魔力", "vip": "{amount} 天 VIP", "invite": "{amount} 個邀請碼" },
-      "rules": { "torrents": "發布 {value} 個種子", "seedHours": "完成 {value} 小時做種", "uploaded": "完成 {value} GiB 真實上傳", "roleLevel": "達到 {value}", "roleLevelFallback": "達到目標使用者等級" },
-      "categories": { "all": "全部", "publishing": "發布", "sharing": "分享", "growth": "成長" }
+      "title": "站點任務",
+      "empty": "暫無可參與的任務",
+      "claim": "認領",
+      "claimed": "任務已認領",
+      "claimReward": "領取獎勵",
+      "rewarded": "獎勵已領取",
+      "endsAt": "截止 {time}",
+      "hours": "{value} 小時",
+      "status": {
+        "available": "可認領",
+        "disabled": "未開放",
+        "active": "進行中",
+        "completed": "待領獎",
+        "rewarded": "已完成",
+        "expired": "已過期"
+      },
+      "rewards": {
+        "bonus": "{amount} 魔力",
+        "vip": "{amount} 天 VIP",
+        "invite": "{amount} 個邀請碼"
+      },
+      "rules": {
+        "torrents": "發布 {value} 個種子",
+        "seedHours": "完成 {value} 小時做種",
+        "uploaded": "完成 {value} GiB 真實上傳",
+        "roleLevel": "達到 {value}",
+        "roleLevelFallback": "達到目標使用者等級"
+      },
+      "categories": {
+        "all": "全部",
+        "publishing": "發布",
+        "sharing": "分享",
+        "growth": "成長"
+      }
     }
   },
   "mod": {
@@ -202,10 +235,22 @@
       "title": "站務信箱",
       "description": "向管理組留言，並在這裡查看處理結果。",
       "empty": "暫無寄信記錄",
-      "actions": { "create": "寫信" },
-      "filters": { "all": "全部" },
-      "status": { "pending": "待處理", "processed": "已處理" },
-      "detail": { "message": "訊息內容", "reply": "管理組回覆", "waiting": "訊息已送達，等待管理組處理。", "processedNoReply": "管理組已處理這則訊息。" },
+      "actions": {
+        "create": "寫信"
+      },
+      "filters": {
+        "all": "全部"
+      },
+      "status": {
+        "pending": "待處理",
+        "processed": "已處理"
+      },
+      "detail": {
+        "message": "訊息內容",
+        "reply": "管理組回覆",
+        "waiting": "訊息已送達，等待管理組處理。",
+        "processedNoReply": "管理組已處理這則訊息。"
+      },
       "compose": {
         "title": "給管理組發訊息",
         "description": "請描述需要反饋的問題，管理組會在後台查看並處理。",
@@ -671,7 +716,8 @@
           "adminDelete": "刪除種子",
           "confirmAdminDelete": "確認刪除？",
           "deleteWarning": "刪除後將無法復原。",
-          "adminDeleted": "種子已刪除"
+          "adminDeleted": "種子已刪除",
+          "reseedDisabledHint": "目前已有做種者，無需續種"
         },
         "admin": {
           "inactive": "未啟用",
@@ -823,7 +869,8 @@
           "file": "檔案",
           "category": "分類",
           "title": "標題",
-          "description": "詳情"
+          "description": "詳情",
+          "releaseFields": "發佈規格"
         },
         "preview": {
           "write": "編輯",
@@ -937,7 +984,9 @@
           "search": "發布前先搜尋站內是否已有相同資源。",
           "confirm": "請清楚說明版本、品質和檔案規格要求。",
           "reward": "請求完成前，所選魔力獎勵會暫時託管。"
-        }
+        },
+        "insufficientBalance": "魔力餘額不足",
+        "targetHasSeeders": "該種子目前仍有做種者，暫不可發起續種請求"
       },
       "detail": {
         "metaTitle": "請求詳情",
@@ -964,7 +1013,9 @@
         "cancelConfirm": "確認取消請求？",
         "cancelHint": "取消後，託管的魔力會退回請求人。",
         "cancelReason": "可選填寫取消原因",
-        "cancelled": "請求已取消"
+        "cancelled": "請求已取消",
+        "abandonConfirm": "確認放棄認領？",
+        "abandonHint": "放棄後請求將重新開放，其他人可以認領。"
       }
     },
     "bookmarks": {
@@ -1013,7 +1064,8 @@
       "report": {
         "reason": "填寫檢舉原因",
         "submit": "提交檢舉",
-        "success": "檢舉已提交"
+        "success": "檢舉已提交",
+        "minLengthHint": "至少填寫 5 個字元"
       }
     }
   },
@@ -1295,10 +1347,25 @@
         "rejectSuccess": "種子已拒絕",
         "commentPlaceholder": "通過意見可選；拒絕時請說明原因",
         "commentRequired": "拒絕時需要填寫原因",
-        "status": { "all": "全部狀態", "pending": "待審核", "published": "已發布", "rejected": "已拒絕" },
-        "filters": { "keyword": "搜尋標題", "allCategories": "全部分類" },
-        "table": { "torrent": "種子", "status": "狀態", "uploader": "發布者", "submittedAt": "提交時間" },
-        "fields": { "comment": "審核意見" }
+        "status": {
+          "all": "全部狀態",
+          "pending": "待審核",
+          "published": "已發布",
+          "rejected": "已拒絕"
+        },
+        "filters": {
+          "keyword": "搜尋標題",
+          "allCategories": "全部分類"
+        },
+        "table": {
+          "torrent": "種子",
+          "status": "狀態",
+          "uploader": "發布者",
+          "submittedAt": "提交時間"
+        },
+        "fields": {
+          "comment": "審核意見"
+        }
       },
       "categories": {
         "title": "種子分類",
@@ -1888,13 +1955,45 @@
         },
         "tasks": {
           "hint": "使用者自行認領任務；進度由定時任務依目前業務資料結算。",
-          "add": "新增任務", "empty": "還沒有任務", "expand": "展開", "collapse": "收起", "ruleType": "完成條件", "cycle": "週期", "name": "名稱", "description": "說明", "rewards": "完成獎勵", "addReward": "新增獎勵", "rewardType": "獎勵類型",
+          "add": "新增任務",
+          "empty": "還沒有任務",
+          "expand": "展開",
+          "collapse": "收起",
+          "ruleType": "完成條件",
+          "cycle": "週期",
+          "name": "名稱",
+          "description": "說明",
+          "rewards": "完成獎勵",
+          "addReward": "新增獎勵",
+          "rewardType": "獎勵類型",
           "invalid": "請填寫簡體中文名稱，並為每個任務設定有效獎勵。",
-          "rules": { "torrentPublished": "發布種子", "seedDuration": "真實做種時長", "uploaded": "真實上傳量", "roleLevel": "達到使用者等級" },
-          "cycles": { "once": "僅一次", "weekly": "每週", "monthly": "每月" },
-          "targets": { "torrents": "發布數量", "hours": "做種時長（小時）", "gib": "上傳量（GiB）", "role": "目標等級" },
-          "rewardTypes": { "bonus": "魔力", "vip": "VIP", "invite": "邀請碼" },
-          "amounts": { "bonus": "魔力數", "vip": "天數", "invite": "數量" }
+          "rules": {
+            "torrentPublished": "發布種子",
+            "seedDuration": "真實做種時長",
+            "uploaded": "真實上傳量",
+            "roleLevel": "達到使用者等級"
+          },
+          "cycles": {
+            "once": "僅一次",
+            "weekly": "每週",
+            "monthly": "每月"
+          },
+          "targets": {
+            "torrents": "發布數量",
+            "hours": "做種時長（小時）",
+            "gib": "上傳量（GiB）",
+            "role": "目標等級"
+          },
+          "rewardTypes": {
+            "bonus": "魔力",
+            "vip": "VIP",
+            "invite": "邀請碼"
+          },
+          "amounts": {
+            "bonus": "魔力數",
+            "vip": "天數",
+            "invite": "數量"
+          }
         },
         "types": {
           "string": "文字",
@@ -2271,10 +2370,23 @@
         "select": "選擇一則訊息",
         "selectHint": "從左側選擇訊息後查看內容並進行處理。",
         "updated": "訊息已更新",
-        "filters": { "senderId": "使用者 ID" },
-        "status": { "all": "全部狀態", "pending": "待處理", "processed": "已處理" },
-        "table": { "message": "訊息", "sender": "寄件人", "status": "狀態", "time": "時間" },
-        "actions": { "process": "標記已處理" },
+        "filters": {
+          "senderId": "使用者 ID"
+        },
+        "status": {
+          "all": "全部狀態",
+          "pending": "待處理",
+          "processed": "已處理"
+        },
+        "table": {
+          "message": "訊息",
+          "sender": "寄件人",
+          "status": "狀態",
+          "time": "時間"
+        },
+        "actions": {
+          "process": "標記已處理"
+        },
         "detail": {
           "current": "目前訊息",
           "message": "訊息內容",
@@ -2405,6 +2517,7 @@
         "time": "兌換時間"
       },
       "status": {
+        "pending": "處理中",
         "completed": "已完成"
       },
       "products": {

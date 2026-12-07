@@ -1,13 +1,11 @@
 <template>
-  <UCard class="rounded-lg">
-    <template #header>
-      <div>
-        <h2 class="text-base font-semibold text-neutral-950 dark:text-white">{{ $t('user.profile.title') }}</h2>
-        <p class="mt-1 text-sm text-neutral-500 dark:text-neutral-400">{{ $t('user.profile.subtitle') }}</p>
-      </div>
-    </template>
+  <section class="app-card overflow-hidden">
+    <div class="border-b border-neutral-200/80 px-5 py-4 dark:border-neutral-800/80">
+      <h2 class="text-base font-semibold text-neutral-950 dark:text-white">{{ $t('user.profile.title') }}</h2>
+      <p class="mt-1 text-sm text-neutral-500 dark:text-neutral-400">{{ $t('user.profile.subtitle') }}</p>
+    </div>
 
-    <form class="grid grid-cols-1 gap-4" @submit.prevent="handleProfileSave">
+    <form class="grid grid-cols-1 gap-4 p-5" @submit.prevent="handleProfileSave">
       <IamUserAvatar
         :id="user?.user.id"
         :username="user?.user.username"
@@ -55,7 +53,7 @@
         </UButton>
       </div>
     </form>
-  </UCard>
+  </section>
 </template>
 
 <script setup lang="ts">
@@ -65,7 +63,7 @@ const { t } = useI18n()
 const toast = useToast()
 const { user, fetchUser, updateProfile } = useAuth()
 
-const loading = ref(true)
+const loading = ref(!user.value)
 const profilePending = ref(false)
 const avatarLoadFailed = ref(false)
 
@@ -105,9 +103,11 @@ watch(
       info: value?.profile.info || ''
     }
 
-    profileForm.avatar = nextProfile.avatar
-    profileForm.signature = nextProfile.signature
-    profileForm.info = nextProfile.info
+    if (!profileChanged.value) {
+      profileForm.avatar = nextProfile.avatar
+      profileForm.signature = nextProfile.signature
+      profileForm.info = nextProfile.info
+    }
     originalProfile.avatar = nextProfile.avatar.trim()
     originalProfile.signature = nextProfile.signature.trim()
     originalProfile.info = nextProfile.info.trim()
@@ -116,9 +116,11 @@ watch(
 )
 
 onMounted(async () => {
-  loading.value = true
+  if (!user.value) loading.value = true
   try {
     await fetchUser()
+  } catch {
+    // keep cached profile if already hydrated
   } finally {
     loading.value = false
   }

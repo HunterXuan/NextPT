@@ -1,7 +1,7 @@
 <template>
   <section class="app-card overflow-hidden">
-    <div v-if="pending" class="divide-y divide-neutral-200 dark:divide-neutral-800">
-      <div v-for="index in 8" :key="index" class="grid gap-3 px-3 py-3 md:grid-cols-[minmax(0,1fr)_auto] md:items-center">
+    <div v-if="pending" class="divide-y divide-neutral-200/80 dark:divide-neutral-800/80">
+      <div v-for="index in 8" :key="index" class="grid gap-3 px-4 py-3 md:grid-cols-[minmax(0,1fr)_auto] md:items-center">
         <div class="flex gap-3">
           <div class="size-10 animate-pulse rounded-md bg-neutral-100 dark:bg-neutral-800/70" />
           <div class="min-w-0 flex-1 space-y-2">
@@ -16,6 +16,9 @@
     <div v-else-if="errorMessage" class="flex flex-col items-center justify-center px-4 py-16 text-center">
       <UIcon name="i-lucide-circle-alert" class="size-9 text-red-500" />
       <p class="mt-3 text-sm font-medium text-neutral-950 dark:text-white">{{ errorMessage }}</p>
+      <UButton v-if="showRetry" class="mt-4" color="neutral" variant="outline" size="sm" icon="i-lucide-refresh-cw" @click="$emit('retry')">
+        {{ $t('common.retry') }}
+      </UButton>
     </div>
 
     <div v-else-if="topics.length === 0" class="flex flex-col items-center justify-center px-4 py-16 text-center">
@@ -46,14 +49,14 @@
         <div class="flex min-w-0 gap-3">
           <IamUserAvatar
             :user="topic.author"
-            :id="topic.author?.id || topic.id"
+            :id="topic.author?.id"
             :username="topic.author?.username || topicAuthor(topic)"
             size="md"
             :title="topicAuthor(topic)"
           />
 
           <div class="min-w-0 flex-1">
-            <h2 class="flex min-w-0 flex-wrap items-center gap-1.5 text-sm font-medium leading-5">
+            <h2 class="flex min-w-0 items-center gap-1.5 text-sm font-medium leading-5">
               <span
                 v-if="topic.isSticky"
                 class="inline-flex h-5 shrink-0 items-center rounded-full px-2 text-[10px] font-semibold leading-none"
@@ -69,7 +72,7 @@
               </span>
               <NuxtLink
                 :to="localePath(`/forum/topics/${topic.id}`)"
-                class="min-w-0 truncate text-neutral-950 transition-colors hover:text-primary-700 dark:text-white dark:hover:text-primary-300"
+                class="min-w-0 flex-1 truncate text-neutral-950 transition-colors hover:text-primary-700 dark:text-white dark:hover:text-primary-300"
               >
                 {{ topic.subject || `#${topic.id}` }}
               </NuxtLink>
@@ -79,7 +82,7 @@
               <IamUserPopover :user="topic.author" :fallback="topicAuthor(topic)" class="font-medium text-neutral-600 dark:text-neutral-300" />
               <span class="text-neutral-300 dark:text-neutral-700">&middot;</span>
               <span :title="formatDateTime(lastActivityAt(topic), locale)">
-                {{ relativeDateTime(lastActivityAt(topic)) }}
+                {{ formatRelativeDateTime(lastActivityAt(topic), locale) }}
               </span>
               <span v-if="hasReplies(topic)" class="text-neutral-300 dark:text-neutral-700">&middot;</span>
               <span v-if="hasReplies(topic)">{{ $t('forum.topicList.meta.lastReplyBy') }}</span>
@@ -109,13 +112,14 @@
 <script setup lang="ts">
 import type { ForumTopicListItem } from '~/composables/useForum'
 import type { UserSummary } from '~/types/iam'
-import { formatDateTime } from '~/utils/format'
+import { formatDateTime, formatRelativeDateTime } from '~/utils/format'
 import { forumReplyBadgeClass, torrentPinnedBadgeClass } from '~/utils/ptVisual'
 
 withDefaults(defineProps<{
   topics: ForumTopicListItem[]
   pending?: boolean
   errorMessage?: string
+  showRetry?: boolean
   emptyTitle: string
   emptyDescription: string
   emptyIcon?: string
@@ -128,6 +132,7 @@ withDefaults(defineProps<{
 }>(), {
   pending: false,
   errorMessage: '',
+  showRetry: false,
   emptyIcon: 'i-lucide-message-square-off',
   emptyActionIcon: 'i-lucide-square-pen',
   emptyActionLabel: '',
@@ -137,11 +142,14 @@ withDefaults(defineProps<{
   showViews: true
 })
 
+defineEmits<{
+  retry: []
+}>()
+
 const { locale } = useI18n()
 const localePath = useLocalePath()
 
 const numberFormatter = computed(() => new Intl.NumberFormat(locale.value))
-const relativeTimeFormatter = computed(() => new Intl.RelativeTimeFormat(locale.value, { numeric: 'auto' }))
 
 function topicAuthor(topic: ForumTopicListItem) {
   return userDisplayName(topic.author)
@@ -162,31 +170,5 @@ function lastActivityAt(topic: ForumTopicListItem) {
 
 function lastReplyUser(topic: ForumTopicListItem) {
   return userDisplayName(topic.lastReplyUser)
-}
-
-function relativeDateTime(value?: string | null) {
-  const date = parseDateTime(value)
-  if (!date) return '-'
-
-  const diffSeconds = Math.round((date.getTime() - Date.now()) / 1000)
-  const absSeconds = Math.abs(diffSeconds)
-
-  if (absSeconds < 45) return relativeTimeFormatter.value.format(0, 'second')
-  if (absSeconds < 45 * 60) return relativeTimeFormatter.value.format(Math.round(diffSeconds / 60), 'minute')
-  if (absSeconds < 22 * 60 * 60) return relativeTimeFormatter.value.format(Math.round(diffSeconds / 60 / 60), 'hour')
-  if (absSeconds < 26 * 60 * 60) return relativeTimeFormatter.value.format(Math.round(diffSeconds / 60 / 60 / 24), 'day')
-  if (absSeconds < 30 * 24 * 60 * 60) return relativeTimeFormatter.value.format(Math.round(diffSeconds / 60 / 60 / 24), 'day')
-  if (absSeconds < 12 * 30 * 24 * 60 * 60) return relativeTimeFormatter.value.format(Math.round(diffSeconds / 60 / 60 / 24 / 30), 'month')
-  return relativeTimeFormatter.value.format(Math.round(diffSeconds / 60 / 60 / 24 / 365), 'year')
-}
-
-function parseDateTime(value?: string | null) {
-  if (!value) return null
-
-  const date = new Date(value)
-  if (!Number.isNaN(date.getTime())) return date
-
-  const normalizedDate = new Date(value.replace(' ', 'T'))
-  return Number.isNaN(normalizedDate.getTime()) ? null : normalizedDate
 }
 </script>

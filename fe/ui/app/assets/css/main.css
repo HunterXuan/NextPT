@@ -66,66 +66,68 @@ h6 {
   min-height: 0 !important;
 }
 
-.app-card {
-  border-radius: 0.75rem;
-  border: 1px solid color-mix(in oklab, var(--ui-color-neutral-200) 84%, var(--ui-primary) 16%);
-  background-color: rgb(255 255 255 / 0.96);
-  box-shadow:
-    0 1px 2px rgb(15 23 42 / 0.04),
-    0 6px 18px rgb(15 23 42 / 0.035);
-  transition: border-color 0.16s ease, box-shadow 0.16s ease;
-}
+@layer components {
+  .app-card {
+    border-radius: 0.75rem;
+    border: 1px solid color-mix(in oklab, var(--ui-color-neutral-200) 84%, var(--ui-primary) 16%);
+    background-color: rgb(255 255 255 / 0.96);
+    box-shadow:
+      0 1px 2px rgb(15 23 42 / 0.04),
+      0 6px 18px rgb(15 23 42 / 0.035);
+    transition: border-color 0.16s ease, box-shadow 0.16s ease, background-color 0.16s ease;
+  }
 
-.dark .app-card {
-  border-color: color-mix(in oklab, var(--ui-color-neutral-800) 86%, var(--ui-primary) 14%);
-  background-color: color-mix(in oklab, var(--ui-color-neutral-900) 92%, transparent);
-  box-shadow:
-    0 1px 3px rgb(0 0 0 / 0.26),
-    0 6px 18px rgb(0 0 0 / 0.16);
-}
+  .dark .app-card {
+    border-color: color-mix(in oklab, var(--ui-color-neutral-800) 86%, var(--ui-primary) 14%);
+    background-color: color-mix(in oklab, var(--ui-color-neutral-900) 92%, transparent);
+    box-shadow:
+      0 1px 3px rgb(0 0 0 / 0.26),
+      0 6px 18px rgb(0 0 0 / 0.16);
+  }
 
-.app-card-interactive:hover {
-  border-color: color-mix(in oklab, var(--ui-color-neutral-300) 68%, var(--ui-primary) 32%);
-  box-shadow:
-    0 2px 6px rgb(15 23 42 / 0.05),
-    0 10px 24px rgb(15 23 42 / 0.07);
-}
+  .app-card-interactive:hover {
+    border-color: color-mix(in oklab, var(--ui-color-neutral-300) 68%, var(--ui-primary) 32%);
+    box-shadow:
+      0 2px 6px rgb(15 23 42 / 0.05),
+      0 10px 24px rgb(15 23 42 / 0.07);
+  }
 
-.dark .app-card-interactive:hover {
-  border-color: color-mix(in oklab, var(--ui-color-neutral-700) 64%, var(--ui-primary) 36%);
-  box-shadow: 0 10px 26px rgb(0 0 0 / 0.36);
-}
+  .dark .app-card-interactive:hover {
+    border-color: color-mix(in oklab, var(--ui-color-neutral-700) 64%, var(--ui-primary) 36%);
+    box-shadow: 0 10px 26px rgb(0 0 0 / 0.36);
+  }
 
-.app-banner {
-  border-radius: 0.75rem;
-  border: 1px solid var(--app-banner-border, var(--ui-color-neutral-200));
-  background: linear-gradient(
-    120deg,
-    var(--app-banner-start, #ffffff) 0%,
-    var(--app-banner-mid, #ffffff) 58%,
-    rgb(255 255 255 / 0.96) 100%
-  );
-  box-shadow:
-    0 1px 2px rgb(15 23 42 / 0.04),
-    0 6px 18px rgb(15 23 42 / 0.035);
-}
+  .app-banner {
+    border-radius: 0.75rem;
+    border: 1px solid var(--app-banner-border, var(--ui-color-neutral-200));
+    background: linear-gradient(
+      120deg,
+      var(--app-banner-start, #ffffff) 0%,
+      var(--app-banner-mid, #ffffff) 58%,
+      rgb(255 255 255 / 0.96) 100%
+    );
+    box-shadow:
+      0 1px 2px rgb(15 23 42 / 0.04),
+      0 6px 18px rgb(15 23 42 / 0.035);
+  }
 
-.dark .app-banner {
-  background: linear-gradient(
-    120deg,
-    var(--app-banner-start, var(--ui-color-neutral-900)) 0%,
-    var(--app-banner-mid, var(--ui-color-neutral-900)) 58%,
-    color-mix(in oklab, var(--ui-color-neutral-900) 94%, transparent) 100%
-  );
-  box-shadow: 0 2px 10px rgb(0 0 0 / 0.28);
-}
+  .dark .app-banner {
+    background: linear-gradient(
+      120deg,
+      var(--app-banner-start, var(--ui-color-neutral-900)) 0%,
+      var(--app-banner-mid, var(--ui-color-neutral-900)) 58%,
+      color-mix(in oklab, var(--ui-color-neutral-900) 94%, transparent) 100%
+    );
+    box-shadow: 0 2px 10px rgb(0 0 0 / 0.28);
+  }
 
-.app-pinned-row {
-  background-color: rgb(245 158 11 / 0.045);
-}
+  .app-pinned-row {
+    background-color: rgb(245 158 11 / 0.045);
+  }
 
-.dark .app-pinned-row {
-  background-color: rgb(245 158 11 / 0.065);
+  .dark .app-pinned-row {
+    background-color: rgb(245 158 11 / 0.065);
+  }
 }
 
 .app-logo-mark {

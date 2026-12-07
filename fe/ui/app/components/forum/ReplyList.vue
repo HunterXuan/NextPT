@@ -17,6 +17,7 @@
     :report-submit-text="t('forum.detail.report.submit')"
     :pending="pending"
     :error="error"
+    :can-quote="canQuote"
     :like-pending-id="likePendingId"
     :report-pending-id="reportPendingId"
     :submit-reward="submitReward"
@@ -39,6 +40,7 @@ const props = withDefaults(defineProps<{
   pageSize: number
   pending?: boolean
   error?: string
+  canQuote?: boolean
   actionPending?: string
   activeReportId: number
   reportReason: string
@@ -46,6 +48,7 @@ const props = withDefaults(defineProps<{
 }>(), {
   pending: false,
   error: '',
+  canQuote: true,
   actionPending: ''
 })
 

@@ -1,6 +1,7 @@
 <template>
-  <div class="min-h-[calc(100vh-4rem)] py-5">
-    <div class="w-full px-3 sm:px-4 lg:px-6">
+  <div class="py-5">
+    <div class="w-full space-y-4 px-3 sm:px-4 lg:px-6">
+      <IamUserCenterHeader />
       <div class="grid gap-4 xl:grid-cols-[260px_minmax(0,1fr)] xl:items-start">
         <aside class="app-sticky-offset xl:sticky">
           <nav class="app-card flex gap-2 overflow-x-auto p-1.5 xl:block xl:space-y-1 xl:overflow-visible">
@@ -11,7 +12,7 @@
               class="flex min-w-max items-center gap-2 rounded-md px-3 py-2 text-left text-sm transition xl:w-full xl:min-w-0"
               :class="activeSection === section.value
                 ? 'app-selected'
-                : 'text-neutral-600 hover:bg-neutral-50 hover:text-neutral-950 dark:text-neutral-300 dark:hover:bg-neutral-950 dark:hover:text-white'"
+                : 'text-neutral-600 hover:bg-neutral-50 hover:text-neutral-950 dark:text-neutral-300 dark:hover:bg-neutral-800/70 dark:hover:text-white'"
               :aria-current="activeSection === section.value ? 'page' : undefined"
               @click="setActiveSection(section.value)"
             >
@@ -139,6 +140,10 @@ function setActiveSectionValue(section: SettingSection) {
 }
 
 watch(canReadInvites, (canRead) => {
+  if (canRead && route.query.section === 'invites') {
+    setActiveSectionValue('invites')
+    return
+  }
   if (!canRead && activeSection.value === 'invites') {
     setActiveSection('profile')
   }
@@ -154,7 +159,7 @@ function compactSettingSections(sections: Array<{
 }
 
 useSeoMeta({
-  title: t('user.nav.settings'),
+  title: () => t('user.nav.settings'),
   robots: 'noindex, nofollow'
 })
 </script>

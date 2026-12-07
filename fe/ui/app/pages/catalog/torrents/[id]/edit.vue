@@ -1,21 +1,56 @@
 <template>
   <div class="min-h-[calc(100vh-4rem)] py-5">
-    <div class="w-full px-3 sm:px-4 lg:px-6">
-      <div v-if="pending" class="app-card h-96 animate-pulse" />
+    <div class="w-full space-y-4 px-3 sm:px-4 lg:px-6">
+      <section class="app-banner flex flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-5">
+        <div class="flex min-w-0 items-center gap-2.5">
+          <UButton
+            color="neutral"
+            variant="ghost"
+            size="xs"
+            icon="i-lucide-arrow-left"
+            :to="torrentId > 0 ? localePath(`/catalog/torrents/${torrentId}`) : localePath('/catalog/torrents')"
+            :aria-label="$t('catalog.torrents.edit.back')"
+          />
+          <h1 class="truncate text-lg font-semibold text-neutral-950 dark:text-white">{{ $t('catalog.torrents.edit.title') }}</h1>
+        </div>
+        <UButton
+          v-if="torrentId > 0"
+          color="neutral"
+          variant="outline"
+          size="xs"
+          icon="i-lucide-arrow-left"
+          :to="localePath(`/catalog/torrents/${torrentId}`)"
+        >
+          {{ $t('catalog.torrents.edit.back') }}
+        </UButton>
+      </section>
+
+      <div v-if="pending" class="grid gap-4 lg:grid-cols-[minmax(0,1fr)_340px]">
+        <div class="app-card h-96 animate-pulse" />
+        <div class="app-card h-64 animate-pulse" />
+      </div>
 
       <div v-else-if="errorMessage" class="app-card flex flex-col items-center justify-center px-4 py-16 text-center">
         <UIcon name="i-lucide-circle-alert" class="size-9 text-red-500" />
         <p class="mt-3 text-sm font-medium text-neutral-950 dark:text-white">{{ errorMessage }}</p>
+        <div class="mt-4 flex flex-wrap items-center justify-center gap-2">
+          <UButton color="neutral" variant="outline" size="sm" icon="i-lucide-refresh-cw" @click="loadPage">
+            {{ $t('common.retry') }}
+          </UButton>
+          <UButton color="neutral" variant="ghost" size="sm" icon="i-lucide-arrow-left" :to="torrentId > 0 ? localePath(`/catalog/torrents/${torrentId}`) : localePath('/catalog/torrents')">
+            {{ $t('catalog.torrents.edit.back') }}
+          </UButton>
+        </div>
       </div>
 
-      <form v-else class="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_340px]" @submit.prevent="handleSubmit">
-        <div class="space-y-6">
-          <UCard class="rounded-lg">
-            <template #header>
+      <form v-else class="grid min-w-0 grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start" @submit.prevent="handleSubmit">
+        <main class="min-w-0 space-y-4">
+          <section class="app-card overflow-hidden">
+            <div class="border-b border-neutral-200 px-4 py-3 dark:border-neutral-800">
               <h2 class="text-base font-semibold text-neutral-950 dark:text-white">{{ $t('catalog.torrents.edit.sections.info') }}</h2>
-            </template>
+            </div>
 
-            <div class="grid grid-cols-1 gap-4">
+            <div class="grid grid-cols-1 gap-4 p-4">
               <UFormField id="edit-category" :label="$t('catalog.torrents.upload.fields.category')" required>
                 <USelect
                   v-model="form.categoryId"
@@ -33,7 +68,7 @@
                 :category="selectedCategory"
                 :tag-groups="tagGroups"
                 :disabled="savePending"
-                :options-pending="tagGroupsPending"
+                :options-pending="false"
                 :show-errors="submitAttempted"
                 @state-change="handleReleaseStateChange"
               />
@@ -42,7 +77,7 @@
                 v-model="selectedTagIds"
                 :category="selectedCategory"
                 :groups="tagGroups"
-                :disabled="savePending || tagGroupsPending"
+                :disabled="savePending"
               />
 
               <UFormField v-if="showManualTitleInput" :label="manualTitleLabel">
@@ -69,50 +104,50 @@
 
               <CatalogTorrentDescriptionEditor v-model="form.description" :disabled="savePending" :rows="12" />
             </div>
-          </UCard>
-        </div>
+          </section>
+        </main>
 
-        <aside class="space-y-6">
-          <UCard class="rounded-lg">
-            <template #header>
-              <h2 class="text-base font-semibold text-neutral-950 dark:text-white">{{ $t('catalog.torrents.edit.sections.publish') }}</h2>
-            </template>
+        <aside class="app-sticky-offset min-w-0 space-y-4 lg:sticky">
+          <section class="app-card overflow-hidden">
+            <div class="border-b border-neutral-200 px-4 py-3 dark:border-neutral-800">
+              <h2 class="text-sm font-semibold text-neutral-950 dark:text-white">{{ $t('catalog.torrents.edit.sections.publish') }}</h2>
+            </div>
 
-            <div class="space-y-4">
-              <label class="flex items-center justify-between gap-4 rounded-md border border-neutral-200 px-3 py-2 dark:border-neutral-800">
+            <div class="space-y-4 p-4">
+              <div class="flex items-center justify-between gap-4 rounded-md border border-neutral-200 px-3 py-2 dark:border-neutral-800">
                 <span class="text-sm font-medium text-neutral-700 dark:text-neutral-200">{{ $t('catalog.torrents.upload.fields.anonymous') }}</span>
-                <input
-                  v-model="form.anonymous"
-                  type="checkbox"
-                  class="size-4 rounded border-neutral-300 text-primary-600 focus:ring-primary-500 dark:border-neutral-600"
-                  :disabled="savePending"
-                >
-              </label>
+                <USwitch v-model="form.anonymous" :disabled="savePending" />
+              </div>
 
-              <dl class="space-y-3 text-sm">
-                <div class="flex items-center justify-between gap-3">
+              <dl class="divide-y divide-neutral-100 text-sm dark:divide-neutral-800">
+                <div class="flex items-center justify-between gap-3 py-2">
                   <dt class="text-neutral-500 dark:text-neutral-400">{{ $t('catalog.torrents.edit.summary.torrentId') }}</dt>
-                  <dd class="font-medium text-neutral-950 dark:text-white">#{{ torrentId }}</dd>
+                  <dd class="font-medium tabular-nums text-neutral-950 dark:text-white">#{{ torrentId }}</dd>
                 </div>
-                <div class="flex items-center justify-between gap-3">
+                <div class="flex items-center justify-between gap-3 py-2">
                   <dt class="text-neutral-500 dark:text-neutral-400">{{ $t('catalog.torrents.edit.summary.category') }}</dt>
                   <dd class="min-w-0 truncate font-medium text-neutral-950 dark:text-white">{{ selectedCategoryName }}</dd>
                 </div>
               </dl>
 
-              <div v-if="submitAttempted && submitError" class="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700 dark:border-red-900 dark:bg-red-950 dark:text-red-200">
+              <div v-if="submitAttempted && submitError" class="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700 dark:border-red-900/70 dark:bg-red-950/40 dark:text-red-200">
                 {{ submitError }}
               </div>
 
-              <div v-if="initialEditSnapshot && !hasChanges" class="rounded-md border border-neutral-200 bg-neutral-50 px-3 py-2 text-sm text-neutral-600 dark:border-neutral-800 dark:bg-neutral-950 dark:text-neutral-300">
+              <div v-if="initialEditSnapshot && !hasChanges" class="rounded-md border border-neutral-200 bg-neutral-50 px-3 py-2 text-xs text-neutral-500 dark:border-neutral-800 dark:bg-neutral-950 dark:text-neutral-400">
                 {{ $t('catalog.torrents.edit.noChanges') }}
               </div>
 
-              <UButton type="submit" color="primary" icon="i-lucide-save" block :loading="savePending" :disabled="savePending || !torrent || !canEditTorrent || !hasChanges">
-                {{ $t('catalog.torrents.edit.submit') }}
-              </UButton>
+              <div class="grid grid-cols-2 gap-2">
+                <UButton color="neutral" variant="outline" block :to="localePath(`/catalog/torrents/${torrentId}`)">
+                  {{ $t('common.cancel') }}
+                </UButton>
+                <UButton type="submit" color="primary" icon="i-lucide-save" block :loading="savePending" :disabled="savePending || !torrent || !canEditTorrent || !hasChanges">
+                  {{ $t('catalog.torrents.edit.submit') }}
+                </UButton>
+              </div>
             </div>
-          </UCard>
+          </section>
         </aside>
       </form>
     </div>
@@ -141,9 +176,9 @@ const categories = ref<CatalogCategory[]>([])
 const tagGroups = ref<CatalogTagGroup[]>([])
 const pending = ref(true)
 const savePending = ref(false)
-const tagGroupsPending = ref(false)
 const errorMessage = ref('')
 const submitAttempted = ref(false)
+let pageLoadSeq = 0
 
 const form = reactive({
   categoryId: '0',
@@ -199,7 +234,6 @@ const finalTitle = computed(() => effectiveTitle.value)
 const titleError = computed(() => finalTitle.value ? '' : t('catalog.torrents.upload.errors.titleRequired'))
 const submitError = computed(() => {
   if (Number(form.categoryId) <= 0) return t('catalog.torrents.upload.errors.categoryRequired')
-  if (tagGroupsPending.value) return t('catalog.torrents.upload.errors.optionsLoading')
   if (!releaseFieldsValid.value) return releaseState.value.firstError
   if (titleError.value) return titleError.value
   return ''
@@ -214,11 +248,18 @@ const finalTitleCardClass = computed(() => [
     : 'border-neutral-200 dark:border-neutral-800'
 ].join(' '))
 
-useHead(() => ({
-  title: t('catalog.torrents.edit.metaTitle')
-}))
+useSeoMeta({
+  title: () => t('catalog.torrents.edit.metaTitle'),
+  robots: 'noindex, nofollow'
+})
 
-onMounted(loadPage)
+onMounted(() => {
+  void loadPage()
+})
+
+watch(torrentId, (nextId, prevId) => {
+  if (nextId !== prevId) void loadPage()
+})
 
 onBeforeUnmount(clearInitialSnapshotTimer)
 
@@ -228,7 +269,7 @@ watch(currentEditSnapshot, () => {
   }
 })
 
-watch(selectedCategory, (category) => {
+watch(selectedCategory, () => {
   if (isGeneratedTitleMode.value && !selectedUploadConfig.value?.title?.allowManualOverride) {
     form.name = ''
   }
@@ -241,6 +282,7 @@ function readRouteId() {
 }
 
 async function loadPage() {
+  const seq = ++pageLoadSeq
   if (torrentId.value <= 0) {
     errorMessage.value = t('catalog.torrents.detail.invalidId')
     pending.value = false
@@ -261,6 +303,7 @@ async function loadPage() {
       catalogTorrents.listCategories().catch(() => ({ list: [] })),
       catalogTorrents.listTagGroups().catch(() => ({ list: [] }))
     ])
+    if (seq !== pageLoadSeq) return
 
     torrent.value = detail
     categories.value = categoryList.list || []
@@ -280,13 +323,14 @@ async function loadPage() {
     initialSnapshotPending.value = true
     scheduleInitialSnapshotCapture()
   } catch (error) {
+    if (seq !== pageLoadSeq) return
     torrent.value = null
     categories.value = []
     initialSnapshotPending.value = false
     clearInitialSnapshotTimer()
     errorMessage.value = error instanceof ApiError ? error.message : t('common.requestFailed')
   } finally {
-    pending.value = false
+    if (seq === pageLoadSeq) pending.value = false
   }
 }
 
@@ -346,23 +390,6 @@ async function handleSubmit() {
 
 function categoryDisplayName(category: CatalogCategory) {
   return localizeI18nName(category.name, locale.value, category.slug || `#${category.id}`)
-}
-
-async function loadTagGroups() {
-  if (tagGroupsPending.value || tagGroups.value.length > 0) return
-  tagGroupsPending.value = true
-  try {
-    const data = await catalogTorrents.listTagGroups()
-    tagGroups.value = data.list || []
-  } catch (error) {
-    toast.add({
-      title: error instanceof ApiError ? error.message : t('common.requestFailed'),
-      color: 'error',
-      icon: 'i-lucide-circle-alert'
-    })
-  } finally {
-    tagGroupsPending.value = false
-  }
 }
 
 function submitTitleValue() {

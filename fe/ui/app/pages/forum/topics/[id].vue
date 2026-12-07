@@ -2,7 +2,7 @@
   <div class="min-h-[calc(100vh-4rem)] py-5">
     <div class="w-full px-3 sm:px-4 lg:px-6">
       <div v-if="pending" class="grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
-        <div class="space-y-4">
+        <div class="min-w-0 space-y-4">
           <div class="app-card h-64 animate-pulse" />
           <div class="app-card h-80 animate-pulse" />
         </div>
@@ -12,6 +12,14 @@
       <div v-else-if="errorMessage" class="app-card flex flex-col items-center justify-center px-4 py-16 text-center">
         <UIcon name="i-lucide-circle-alert" class="size-9 text-red-500" />
         <p class="mt-3 text-sm font-medium text-neutral-950 dark:text-white">{{ errorMessage }}</p>
+        <div class="mt-4 flex flex-wrap items-center justify-center gap-2">
+          <UButton color="neutral" variant="outline" size="sm" icon="i-lucide-refresh-cw" @click="loadPage">
+            {{ $t('common.retry') }}
+          </UButton>
+          <UButton color="neutral" variant="ghost" size="sm" icon="i-lucide-arrow-left" :to="localePath('/forum')">
+            {{ $t('forum.topicList.back') }}
+          </UButton>
+        </div>
       </div>
 
       <div v-else-if="topic && topicEditOpen" class="mx-auto grid w-full max-w-6xl grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1fr)_300px] xl:items-start">
@@ -69,11 +77,11 @@
               </div>
               <div class="flex items-center justify-between gap-3">
                 <dt class="text-neutral-500 dark:text-neutral-400">{{ $t('forum.create.summary.subjectLength') }}</dt>
-                <dd class="font-medium text-neutral-950 dark:text-white">{{ numberFormatter.format(editForm.subject.trim().length) }}</dd>
+                <dd class="font-medium tabular-nums text-neutral-950 dark:text-white">{{ numberFormatter.format(editForm.subject.trim().length) }}</dd>
               </div>
               <div class="flex items-center justify-between gap-3">
                 <dt class="text-neutral-500 dark:text-neutral-400">{{ $t('forum.create.summary.content') }}</dt>
-                <dd class="font-medium text-neutral-950 dark:text-white">{{ numberFormatter.format(editForm.content.trim().length) }}</dd>
+                <dd class="font-medium tabular-nums text-neutral-950 dark:text-white">{{ numberFormatter.format(editForm.content.trim().length) }}</dd>
               </div>
             </dl>
           </section>
@@ -81,7 +89,17 @@
       </div>
 
       <div v-else-if="topic" class="grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start">
-        <main class="space-y-6">
+        <main class="min-w-0 space-y-5">
+          <nav class="flex items-center text-xs text-neutral-500 dark:text-neutral-400">
+            <NuxtLink
+              :to="localePath('/forum')"
+              class="inline-flex items-center gap-1 font-medium transition-colors hover:text-primary dark:hover:text-primary"
+            >
+              <UIcon name="i-lucide-arrow-left" class="size-3.5" />
+              <span>{{ $t('forum.topicList.back') }}</span>
+            </NuxtLink>
+          </nav>
+
           <ForumTopicCard
             v-model:append-content="topicAppendContent"
             v-model:append-editor-mode="topicAppendEditorMode"
@@ -136,6 +154,7 @@
               :pending="repliesPending"
               :error="repliesError"
               :action-pending="replyActionPending"
+              :can-quote="canCreateForumReply && !topic.isLocked"
               :submit-reward="submitReplyReward"
               @page-change="goToReplyPage"
               @toggle-like="handleToggleReplyLike"
@@ -186,21 +205,14 @@
 
 <script setup lang="ts">
 import { ApiError } from '~/composables/useApi'
-import type { AdminForumCategory, AdminForumNode } from '~/composables/useAdmin'
-import { useForum, type ForumNodeCategory, type ForumReplyItem, type ForumTopicAppend, type ForumTopicDetail } from '~/composables/useForum'
+import { useForum, type ForumReplyItem, type ForumTopicAppend, type ForumTopicDetail } from '~/composables/useForum'
+import type { ForumTopicEditorMode } from '~/composables/useForumTopicEdit'
 
 definePageMeta({
   middleware: 'auth'
 })
 
 type TopicPanel = 'append' | 'report'
-type EditorMode = 'write' | 'preview'
-
-interface TopicEditSnapshot {
-  nodeId: string
-  subject: string
-  content: string
-}
 
 const { t, locale } = useI18n()
 const route = useRoute()
@@ -208,8 +220,6 @@ const router = useRouter()
 const localePath = useLocalePath()
 const toast = useToast()
 const forum = useForum()
-const adminApi = useAdmin()
-const workspaceTabs = useWorkspaceTabs('app')
 const { hasPermission, user } = useAuth()
 
 const topicId = computed(() => Number(route.params.id || 0))
@@ -223,105 +233,71 @@ const repliesError = ref('')
 const topicActionPending = ref('')
 const replyActionPending = ref('')
 const replyCreatePending = ref(false)
-const adminActionPending = ref('')
-const adminNodesPending = ref(false)
-const adminError = ref('')
-const adminNodes = ref<AdminForumNode[]>([])
-const adminCategories = ref<AdminForumCategory[]>([])
-const moveNodeId = ref(0)
-const topicEditOpen = ref(false)
-const currentTimeMs = ref(Date.now())
-const editCategories = ref<ForumNodeCategory[]>([])
-const editNodesPending = ref(false)
-const editNodesError = ref('')
-const editSelectedCategoryId = ref(0)
-const editForm = reactive({
-  nodeId: '0',
-  subject: '',
-  content: ''
-})
-const editInitialForm = ref<TopicEditSnapshot | null>(null)
 
 const replyPage = ref(readPositiveIntQuery('page', 1))
 const replySize = 50
 const activeTopicPanel = ref<TopicPanel | null>(null)
 const activeReplyReportId = ref(0)
 const topicAppendContent = ref('')
-const topicEditEditorMode = ref<EditorMode>('write')
-const topicAppendEditorMode = ref<EditorMode>('write')
+const topicAppendEditorMode = ref<ForumTopicEditorMode>('write')
 const topicReportReason = ref('')
 const replyReportReason = ref('')
 const replyContent = ref('')
-const replyEditorMode = ref<EditorMode>('write')
+const replyEditorMode = ref<ForumTopicEditorMode>('write')
 const replyTarget = ref<{ id: number, marker: string } | null>(null)
-let currentTimeTimer: ReturnType<typeof setInterval> | null = null
+let pageLoadSeq = 0
 
 const numberFormatter = computed(() => new Intl.NumberFormat(locale.value))
 const replyTotalPages = computed(() => Math.max(1, Math.ceil(replyTotal.value / replySize)))
 const topicAppends = computed<ForumTopicAppend[]>(() => {
   return Array.isArray(topic.value?.appends) ? topic.value.appends.filter((append) => append?.content) : []
 })
-watch(
-  () => topic.value?.subject,
-  (subject) => {
-    if (subject) {
-      workspaceTabs.updateTabTitle(route.fullPath, subject)
-    }
-  }
-)
-const topicEditWindowMs = 5 * 60 * 1000
-const topicEditExpiresAtMs = computed(() => {
-  const createdAt = Date.parse(topic.value?.createdAt || '')
-  return Number.isFinite(createdAt) ? createdAt + topicEditWindowMs : 0
+
+const {
+  topicEditOpen,
+  editCategories,
+  editNodesPending,
+  editNodesError,
+  editSelectedCategoryId,
+  editForm,
+  topicEditEditorMode,
+  canEditTopic,
+  isTopicEditDirty,
+  canSubmitTopicEdit,
+  topicEditSubmitDisabledReason,
+  topicEditStatusColor,
+  topicEditStatusText,
+  openTopicEdit,
+  closeTopicEdit,
+  handleUpdateTopic
+} = useForumTopicEdit({
+  topic,
+  topicActionPending,
+  onBeforeOpen: closeTopicPanel,
+  onUpdated: loadTopic,
+  onError: showErrorToast
 })
-const topicEditRemainingMs = computed(() => {
-  if (!topicEditExpiresAtMs.value) return 0
-  return Math.max(0, topicEditExpiresAtMs.value - currentTimeMs.value)
+
+const {
+  canManageForumTopic,
+  adminNodes,
+  adminCategories,
+  adminNodesPending,
+  adminActionPending,
+  adminError,
+  moveNodeId,
+  handleAdminTopicAction,
+  handleMoveTopic,
+  handleAdminDeleteTopic
+} = useForumTopicModeration({
+  topic,
+  onUpdated: loadTopic
 })
-const topicEditRemainingSeconds = computed(() => Math.ceil(topicEditRemainingMs.value / 1000))
-const isTopicEditExpired = computed(() => Boolean(topicEditOpen.value && topicEditRemainingMs.value <= 0))
-const topicEditStatusColor = computed<'warning' | 'error'>(() => isTopicEditExpired.value || topicEditRemainingSeconds.value <= 60 ? 'error' : 'warning')
-const topicEditStatusText = computed(() => {
-  if (isTopicEditExpired.value) return t('forum.detail.edit.expired')
-  return t('forum.detail.edit.remaining', { time: formatTopicEditRemaining(topicEditRemainingSeconds.value) })
-})
-const canEditTopic = computed(() => {
-  if (!topic.value || topic.value.isLocked || !user.value?.user.id || topic.value.author?.id !== user.value.user.id) return false
-  const createdAt = Date.parse(topic.value.createdAt || '')
-  return Number.isFinite(createdAt) && currentTimeMs.value - createdAt <= topicEditWindowMs
-})
+
 const canAppendTopic = computed(() => {
   return Boolean(topic.value && !topic.value.isLocked && user.value?.user.id && topic.value.author?.id === user.value.user.id && topicAppends.value.length < 3)
 })
 const canUseTopicOwnerActions = computed(() => canEditTopic.value || canAppendTopic.value || activeTopicPanel.value === 'append')
-const isTopicEditDirty = computed(() => {
-  const initial = editInitialForm.value
-  if (!initial) return false
-  return editForm.nodeId !== initial.nodeId
-    || editForm.subject.trim() !== initial.subject
-    || editForm.content.trim() !== initial.content
-})
-const canSubmitTopicEdit = computed(() => {
-  return Boolean(
-    topic.value
-    && isTopicEditDirty.value
-    && !isTopicEditExpired.value
-    && Number(editForm.nodeId) > 0
-    && editForm.subject.trim().length >= 2
-    && editForm.content.trim().length >= 2
-    && topicActionPending.value !== 'update'
-  )
-})
-const topicEditSubmitDisabledReason = computed(() => {
-  if (topicActionPending.value === 'update') return ''
-  if (isTopicEditExpired.value) return t('forum.detail.edit.errors.expired')
-  if (Number(editForm.nodeId) <= 0) return t('forum.detail.edit.errors.nodeRequired')
-  if (editForm.subject.trim().length < 2) return t('forum.detail.edit.errors.subjectTooShort')
-  if (editForm.content.trim().length < 2) return t('forum.detail.edit.errors.contentTooShort')
-  if (!isTopicEditDirty.value) return t('forum.detail.edit.errors.noChanges')
-  return ''
-})
-const canManageForumTopic = computed(() => hasPermission(Permission.AdminForumTopicManage))
 const canCreateForumReply = computed(() => hasPermission(Permission.ForumReplyCreate))
 const canCreateReply = computed(() => {
   return Boolean(canCreateForumReply.value && topic.value && !topic.value.isLocked && replyContent.value.trim().length >= 2 && !replyCreatePending.value)
@@ -332,45 +308,23 @@ useHead(() => ({
 }))
 
 onMounted(() => {
-  startTopicActivity()
-  loadPage()
-  if (canManageForumTopic.value) loadAdminNodes()
+  void loadPage()
 })
 
-onActivated(startTopicActivity)
-onDeactivated(stopTopicActivity)
-onBeforeUnmount(stopTopicActivity)
-
-function startTopicActivity() {
-  if (currentTimeTimer) return
-  currentTimeMs.value = Date.now()
-  window.addEventListener('beforeunload', handleTopicEditBeforeUnload)
-  currentTimeTimer = setInterval(() => {
-    currentTimeMs.value = Date.now()
-  }, 1000)
-}
-
-function stopTopicActivity() {
-  if (currentTimeTimer) {
-    clearInterval(currentTimeTimer)
-    currentTimeTimer = null
-  }
-  window.removeEventListener('beforeunload', handleTopicEditBeforeUnload)
-}
-
-onBeforeRouteLeave(() => {
-  if (!shouldWarnTopicEditLeave()) return true
-  return window.confirm(t('forum.detail.edit.leaveConfirm'))
+watch(topicId, (nextId, prevId) => {
+  if (nextId === prevId) return
+  closeTopicEdit()
+  closeTopicPanel()
+  activeReplyReportId.value = 0
+  replyReportReason.value = ''
+  replyContent.value = ''
+  replyTarget.value = null
+  replyPage.value = readPositiveIntQuery('page', 1)
+  void loadPage()
 })
 
 watch(() => route.hash, () => {
   void nextTick(scrollToReplyHash)
-})
-
-watch(canManageForumTopic, (canManage) => {
-  if (canManage && adminNodes.value.length === 0 && !adminNodesPending.value) {
-    loadAdminNodes()
-  }
 })
 
 function readFirstQueryValue(key: string) {
@@ -383,25 +337,12 @@ function readPositiveIntQuery(key: string, fallback: number) {
   return Number.isInteger(parsed) && parsed > 0 ? parsed : fallback
 }
 
-function formatTopicEditRemaining(seconds: number) {
-  const safeSeconds = Math.max(0, seconds)
-  const minutes = Math.floor(safeSeconds / 60)
-  const restSeconds = safeSeconds % 60
-  return `${minutes}:${String(restSeconds).padStart(2, '0')}`
-}
-
-function shouldWarnTopicEditLeave() {
-  return Boolean(topicEditOpen.value && isTopicEditDirty.value)
-}
-
-function handleTopicEditBeforeUnload(event: BeforeUnloadEvent) {
-  if (!shouldWarnTopicEditLeave()) return
-  event.preventDefault()
-  event.returnValue = ''
-}
-
 async function loadPage() {
+  const seq = ++pageLoadSeq
   if (!Number.isInteger(topicId.value) || topicId.value <= 0) {
+    topic.value = null
+    replies.value = []
+    replyTotal.value = 0
     pending.value = false
     errorMessage.value = t('forum.detail.invalidId')
     return
@@ -410,116 +351,46 @@ async function loadPage() {
   pending.value = true
   errorMessage.value = ''
   try {
-    await Promise.all([loadTopic(), loadReplies()])
+    await Promise.all([loadTopic(seq), loadReplies(seq)])
   } catch (error) {
+    if (seq !== pageLoadSeq) return
     errorMessage.value = error instanceof ApiError ? error.message : t('common.requestFailed')
   } finally {
-    pending.value = false
+    if (seq === pageLoadSeq) pending.value = false
   }
 }
 
-async function loadTopic() {
-  topic.value = await forum.getTopic(topicId.value)
-  moveNodeId.value = topic.value.nodeId
+async function loadTopic(seq = pageLoadSeq) {
+  const data = await forum.getTopic(topicId.value)
+  if (seq !== pageLoadSeq) return
+  topic.value = data
+  moveNodeId.value = data.nodeId
 }
 
-async function openTopicEdit() {
-  if (!topic.value || !canEditTopic.value) return
-
-  closeTopicPanel()
-  const snapshot: TopicEditSnapshot = {
-    nodeId: String(topic.value.nodeId),
-    subject: topic.value.subject.trim(),
-    content: topic.value.content.trim()
-  }
-  editForm.nodeId = snapshot.nodeId
-  editForm.subject = snapshot.subject
-  editForm.content = snapshot.content
-  editInitialForm.value = snapshot
-  topicEditEditorMode.value = 'write'
-  topicEditOpen.value = true
-  await loadEditNodes()
-}
-
-function closeTopicEdit() {
-  topicEditOpen.value = false
-  editNodesError.value = ''
-  editInitialForm.value = null
-  topicEditEditorMode.value = 'write'
-}
-
-async function loadEditNodes() {
-  editNodesPending.value = true
-  editNodesError.value = ''
-  try {
-    const data = await forum.listNodes({ scope: 'create' })
-    editCategories.value = (data.list || []).filter((category) => category.nodes.length > 0)
-    resolveEditNodeSelection()
-  } catch (error) {
-    editCategories.value = []
-    editSelectedCategoryId.value = 0
-    editForm.nodeId = '0'
-    editNodesError.value = error instanceof ApiError ? error.message : t('common.requestFailed')
-  } finally {
-    editNodesPending.value = false
-  }
-}
-
-function resolveEditNodeSelection() {
-  const flatItems = editCategories.value.flatMap((category) => category.nodes.map((node) => ({ category, node })))
-  const matched = flatItems.find((item) => item.node.id === Number(editForm.nodeId))
-  if (matched) {
-    editSelectedCategoryId.value = matched.category.id
-    return
-  }
-
-  const firstCategory = editCategories.value[0]
-  editSelectedCategoryId.value = firstCategory?.id || 0
-  editForm.nodeId = String(firstCategory?.nodes[0]?.id || 0)
-}
-
-async function handleUpdateTopic() {
-  if (!topic.value || !canSubmitTopicEdit.value) return
-
-  topicActionPending.value = 'update'
-  try {
-    await forum.updateTopic(topic.value.id, {
-      nodeId: Number(editForm.nodeId),
-      subject: editForm.subject.trim(),
-      content: editForm.content.trim()
-    })
-    toast.add({ title: t('forum.detail.edit.success'), color: 'success', icon: 'i-lucide-check-circle' })
-    closeTopicEdit()
-    await loadTopic()
-  } catch (error) {
-    showErrorToast(error)
-  } finally {
-    topicActionPending.value = ''
-  }
-}
-
-async function loadReplies() {
+async function loadReplies(seq = pageLoadSeq) {
   repliesPending.value = true
   repliesError.value = ''
   try {
     const data = await forum.listReplies(topicId.value, replyPage.value, replySize)
+    if (seq !== pageLoadSeq) return
     replies.value = data.list || []
     replyTotal.value = data.total || 0
 
     if (replyPage.value > replyTotalPages.value) {
       replyPage.value = replyTotalPages.value
-      await loadReplies()
+      await loadReplies(seq)
       return
     }
 
     await nextTick(scrollToReplyHash)
   } catch (error) {
+    if (seq !== pageLoadSeq) return
     replies.value = []
     replyTotal.value = 0
     repliesError.value = error instanceof ApiError ? error.message : t('common.requestFailed')
     if (pending.value) throw error
   } finally {
-    repliesPending.value = false
+    if (seq === pageLoadSeq) repliesPending.value = false
   }
 }
 
@@ -529,14 +400,17 @@ function goToReplyPage(nextPage: number) {
     path: route.path,
     query: nextReplyQuery(replyPage.value)
   })
-  loadReplies()
+  void loadReplies()
 }
 
 function nextReplyQuery(page: number) {
-  return {
-    ...route.query,
-    page: String(page)
+  const query = { ...route.query }
+  if (page <= 1) {
+    delete query.page
+  } else {
+    query.page = String(page)
   }
+  return query
 }
 
 function scrollToReplyHash() {
@@ -701,7 +575,7 @@ async function handleReportReply(replyId: number) {
 }
 
 function insertReplyQuote(quote: string, replyId: number) {
-  if (!canCreateForumReply.value) return
+  if (!canCreateForumReply.value || topic.value?.isLocked) return
   replyContent.value = replyContent.value.trim() ? `${replyContent.value.trim()}\n\n${quote}` : quote
   replyTarget.value = { id: replyId, marker: quote.trim() }
   focusReplyComposer()
@@ -724,71 +598,4 @@ function showErrorToast(error: unknown) {
     icon: 'i-lucide-circle-alert'
   })
 }
-
-async function loadAdminNodes() {
-  if (!canManageForumTopic.value) return
-  adminNodesPending.value = true
-  try {
-    const [nodesData, categoriesData] = await Promise.all([
-      adminApi.listForumNodes(),
-      adminApi.listForumCategories()
-    ])
-    adminNodes.value = nodesData.nodes || []
-    adminCategories.value = categoriesData.categories || []
-  } catch {
-    adminNodes.value = []
-    adminCategories.value = []
-  } finally {
-    adminNodesPending.value = false
-  }
-}
-
-async function handleAdminTopicAction(action: 'lock' | 'unlock' | 'pin' | 'unpin') {
-  if (!canManageForumTopic.value || !topic.value) return
-  adminActionPending.value = action === 'lock' || action === 'unlock' ? 'lock' : 'pin'
-  adminError.value = ''
-  try {
-    if (action === 'lock') await adminApi.lockForumTopic(topic.value.id)
-    if (action === 'unlock') await adminApi.unlockForumTopic(topic.value.id)
-    if (action === 'pin') await adminApi.pinForumTopic(topic.value.id)
-    if (action === 'unpin') await adminApi.unpinForumTopic(topic.value.id)
-    toast.add({ title: t('forum.detail.admin.saved'), color: 'success', icon: 'i-lucide-check-circle' })
-    await loadTopic()
-  } catch (error) {
-    adminError.value = error instanceof ApiError ? error.message : t('common.requestFailed')
-  } finally {
-    adminActionPending.value = ''
-  }
-}
-
-async function handleMoveTopic() {
-  if (!canManageForumTopic.value || !topic.value || !moveNodeId.value || moveNodeId.value === topic.value.nodeId) return
-  adminActionPending.value = 'move'
-  adminError.value = ''
-  try {
-    await adminApi.moveForumTopic(topic.value.id, moveNodeId.value)
-    toast.add({ title: t('forum.detail.admin.saved'), color: 'success', icon: 'i-lucide-check-circle' })
-    await loadTopic()
-  } catch (error) {
-    adminError.value = error instanceof ApiError ? error.message : t('common.requestFailed')
-  } finally {
-    adminActionPending.value = ''
-  }
-}
-
-async function handleAdminDeleteTopic() {
-  if (!canManageForumTopic.value || !topic.value) return
-  adminActionPending.value = 'delete'
-  adminError.value = ''
-  try {
-    await adminApi.deleteForumTopic(topic.value.id)
-    toast.add({ title: t('forum.detail.admin.deleted'), color: 'success', icon: 'i-lucide-check-circle' })
-    await navigateTo(localePath('/forum'))
-  } catch (error) {
-    adminError.value = error instanceof ApiError ? error.message : t('common.requestFailed')
-  } finally {
-    adminActionPending.value = ''
-  }
-}
-
 </script>

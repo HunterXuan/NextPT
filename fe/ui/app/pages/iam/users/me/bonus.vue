@@ -1,6 +1,7 @@
 <template>
-  <div class="min-h-[calc(100vh-4rem)] py-5">
-    <div class="w-full px-3 sm:px-4 lg:px-6">
+  <div class="py-5">
+    <div class="w-full space-y-4 px-3 sm:px-4 lg:px-6">
+      <IamUserCenterHeader />
       <IamUserBonusLogs />
     </div>
   </div>
@@ -14,7 +15,7 @@ definePageMeta({
 const { t } = useI18n()
 
 useSeoMeta({
-  title: t('user.bonusLogs.title'),
+  title: () => t('user.bonusLogs.title'),
   robots: 'noindex, nofollow'
 })
 </script>

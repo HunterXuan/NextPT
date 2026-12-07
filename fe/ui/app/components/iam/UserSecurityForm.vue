@@ -1,19 +1,11 @@
 <template>
-  <UCard
-    class="rounded-lg"
-    :ui="{
-      header: 'px-4 py-3 sm:px-5',
-      body: 'p-4 sm:p-5'
-    }"
-  >
-    <template #header>
-      <div>
-        <h2 class="text-sm font-semibold text-neutral-950 dark:text-white">{{ $t('user.security.title') }}</h2>
-        <p class="mt-0.5 text-xs text-neutral-500 dark:text-neutral-400">{{ $t('user.security.subtitle') }}</p>
-      </div>
-    </template>
+  <section class="app-card overflow-hidden">
+    <div class="border-b border-neutral-200/80 px-5 py-3.5 dark:border-neutral-800/80">
+      <h2 class="text-sm font-semibold text-neutral-950 dark:text-white">{{ $t('user.security.title') }}</h2>
+      <p class="mt-0.5 text-xs text-neutral-500 dark:text-neutral-400">{{ $t('user.security.subtitle') }}</p>
+    </div>
 
-    <form class="grid gap-4" @submit.prevent="handlePasswordChange">
+    <form class="grid gap-4 p-5" @submit.prevent="handlePasswordChange">
       <UFormField :label="$t('user.security.oldPassword')" required>
         <UInput
           v-model="passwordForm.oldPassword"
@@ -102,7 +94,7 @@
         </UButton>
       </div>
     </form>
-  </UCard>
+  </section>
 </template>
 
 <script setup lang="ts">

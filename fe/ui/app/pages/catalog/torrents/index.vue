@@ -115,7 +115,7 @@
           </div>
         </div>
 
-        <p v-if="categories.length === 0" class="mt-3 text-sm text-neutral-500 dark:text-neutral-400">
+        <p v-if="!categoriesPending && categories.length === 0" class="mt-3 text-sm text-neutral-500 dark:text-neutral-400">
           {{ $t('catalog.torrents.filters.noCategories') }}
         </p>
 
@@ -132,189 +132,56 @@
 
       <SiteAdvertisement placement="catalog_list" class="mb-3" />
 
-      <section class="app-card overflow-hidden">
-        <div class="hidden grid-cols-[94px_minmax(0,1fr)_88px_48px_48px_56px_96px_110px_34px] items-center gap-2 border-b border-neutral-200/80 bg-neutral-50/80 px-3 py-2 text-xs font-semibold text-neutral-500 lg:grid dark:border-neutral-800 dark:bg-neutral-950/50 dark:text-neutral-400">
-          <span>{{ $t('catalog.torrents.table.category') }}</span>
-          <span>{{ $t('catalog.torrents.table.torrent') }}</span>
-          <span class="text-right">{{ $t('catalog.torrents.table.size') }}</span>
-          <span class="text-right tabular-nums">{{ $t('catalog.torrents.table.seeders') }}</span>
-          <span class="text-right tabular-nums">{{ $t('catalog.torrents.table.leechers') }}</span>
-          <span class="text-right tabular-nums">{{ $t('catalog.torrents.table.completed') }}</span>
-          <span class="text-right">{{ $t('catalog.torrents.table.createdAt') }}</span>
-          <span class="text-center">{{ $t('catalog.torrents.table.uploader') }}</span>
-          <span class="text-center">{{ $t('catalog.torrents.table.actions') }}</span>
-        </div>
+      <CatalogTorrentTable
+        :torrents="torrents"
+        :category-name-map="categoryNameMap"
+        :pending="pending"
+        :error-message="errorMessage"
+        action-col-width="narrow"
+        :empty-title="$t('catalog.torrents.empty.title')"
+        :empty-description="$t('catalog.torrents.empty.description')"
+        @retry="loadTorrents"
+      >
+        <template v-if="hasAnyActiveFilters" #empty-action>
+          <UButton color="neutral" variant="outline" size="sm" icon="i-lucide-rotate-ccw" @click="resetAllFilters">
+            {{ $t('common.resetFilters') }}
+          </UButton>
+        </template>
 
-        <div v-if="pending" class="divide-y divide-neutral-200 dark:divide-neutral-800">
-          <div v-for="index in 8" :key="index" class="grid gap-2 px-2.5 py-2.5 lg:grid-cols-[86px_minmax(0,1fr)_88px_48px_48px_56px_96px_110px_34px] lg:items-center">
-            <div class="h-5 w-16 animate-pulse rounded bg-neutral-100 dark:bg-neutral-800/70" />
-            <div class="space-y-2">
-              <div class="h-4 w-4/5 animate-pulse rounded bg-neutral-200 dark:bg-neutral-800" />
-              <div class="h-3 w-2/5 animate-pulse rounded bg-neutral-100 dark:bg-neutral-800/70" />
-            </div>
-            <div class="h-4 w-16 animate-pulse rounded bg-neutral-100 lg:justify-self-end dark:bg-neutral-800/70" />
-            <div class="h-4 w-8 animate-pulse rounded bg-neutral-100 lg:justify-self-end dark:bg-neutral-800/70" />
-            <div class="h-4 w-8 animate-pulse rounded bg-neutral-100 lg:justify-self-end dark:bg-neutral-800/70" />
-            <div class="h-4 w-8 animate-pulse rounded bg-neutral-100 lg:justify-self-end dark:bg-neutral-800/70" />
-            <div class="h-4 w-24 animate-pulse rounded bg-neutral-100 lg:justify-self-end dark:bg-neutral-800/70" />
-            <div class="h-4 w-20 animate-pulse rounded bg-neutral-100 lg:justify-self-center dark:bg-neutral-800/70" />
-            <div class="h-8 w-8 animate-pulse rounded-md bg-neutral-100 lg:justify-self-center dark:bg-neutral-800/70" />
-          </div>
-        </div>
+        <template #mobile-actions="{ torrent }">
+          <AppPermissionButton
+            :permission="Permission.CatalogTorrentDownload"
+            color="neutral"
+            variant="ghost"
+            size="xs"
+            icon="i-lucide-download"
+            :aria-label="$t('catalog.torrents.detail.actions.download')"
+            :tooltip="$t('catalog.torrents.detail.actions.download')"
+            :loading="downloadPendingId === torrent.id"
+            :disabled="downloadPendingId > 0"
+            @click="handleDownloadTorrent(torrent)"
+          />
+        </template>
 
-        <div v-else-if="errorMessage" class="flex flex-col items-center justify-center px-4 py-16 text-center">
-          <UIcon name="i-lucide-circle-alert" class="size-9 text-red-500" />
-          <p class="mt-3 text-sm font-medium text-neutral-950 dark:text-white">{{ errorMessage }}</p>
-        </div>
-
-        <div v-else-if="torrents.length === 0" class="flex flex-col items-center justify-center px-4 py-16 text-center">
-          <UIcon name="i-lucide-inbox" class="size-9 text-neutral-400" />
-          <p class="mt-3 text-sm font-medium text-neutral-950 dark:text-white">{{ $t('catalog.torrents.empty.title') }}</p>
-          <p class="mt-1 max-w-md text-sm text-neutral-500 dark:text-neutral-400">{{ $t('catalog.torrents.empty.description') }}</p>
-        </div>
-
-        <div v-else class="divide-y divide-neutral-200/80 dark:divide-neutral-800/80">
-          <article
-            v-for="torrent in torrents"
-            :key="torrent.id"
-            class="grid gap-3 px-3 py-3 transition-colors hover:bg-neutral-50/90 lg:grid-cols-[94px_minmax(0,1fr)_88px_48px_48px_56px_96px_110px_34px] lg:items-center lg:gap-2 lg:px-3 lg:py-2.5 dark:hover:bg-neutral-950/60"
-            :class="torrent.isPinned ? 'app-pinned-row' : ''"
-          >
-            <div class="flex flex-wrap items-center gap-2 lg:block">
-              <span class="inline-flex h-6 max-w-full items-center gap-1.5 rounded-full border border-neutral-200/90 bg-neutral-50/90 px-2.5 text-[11px] font-medium text-neutral-600 dark:border-neutral-700/80 dark:bg-neutral-950/70 dark:text-neutral-300">
-                <span class="size-1.5 shrink-0 rounded-full" :class="categoryDotClass(torrent.categoryId)" />
-                <span class="truncate">{{ categoryName(torrent.categoryId) }}</span>
-              </span>
-            </div>
-
-            <div class="min-w-0">
-              <div class="flex min-w-0 items-start justify-between gap-3">
-                <div class="min-w-0">
-                  <h2 class="flex min-w-0 flex-wrap items-center gap-1.5 text-sm font-medium leading-5">
-                    <NuxtLink
-                      :to="localePath(`/catalog/torrents/${torrent.id}`)"
-                      class="min-w-0 truncate text-neutral-950 hover:text-primary-700 dark:text-white dark:hover:text-primary-300"
-                    >
-                      {{ torrent.name || `#${torrent.id}` }}
-                    </NuxtLink>
-                    <span
-                      v-for="badge in torrentStatusBadges(torrent)"
-                      :key="badge.key"
-                      class="inline-flex h-5 shrink-0 items-center rounded-full px-2 text-[10px] font-semibold leading-none"
-                      :class="badge.class"
-                      :title="badge.title"
-                    >
-                      {{ badge.label }}
-                    </span>
-                  </h2>
-                  <p v-if="torrent.subTitle" class="mt-0.5 truncate text-xs text-neutral-500 dark:text-neutral-400">
-                    {{ torrent.subTitle }}
-                  </p>
-                  <div v-if="torrent.tags?.length" class="mt-1 flex min-w-0 flex-wrap gap-1">
-                    <span
-                      v-for="tag in torrent.tags.slice(0, 4)"
-                      :key="tag.id"
-                      class="inline-flex h-5 max-w-28 items-center truncate rounded border px-1.5 text-[10px] font-medium"
-                      :class="tagGroupPillClass(tag.groupId)"
-                    >
-                      {{ tagName(tag) }}
-                    </span>
-                    <span v-if="torrent.tags.length > 4" class="inline-flex h-5 items-center text-[10px] text-neutral-400">+{{ torrent.tags.length - 4 }}</span>
-                  </div>
-                </div>
-                <AppPermissionButton
-                  :permission="Permission.CatalogTorrentDownload"
-                  class="lg:hidden"
-                  color="neutral"
-                  variant="ghost"
-                  size="xs"
-                  icon="i-lucide-download"
-                  :aria-label="$t('catalog.torrents.detail.actions.download')"
-                  :tooltip="$t('catalog.torrents.detail.actions.download')"
-                  :loading="downloadPendingId === torrent.id"
-                  :disabled="downloadPendingId > 0"
-                  @click="handleDownloadTorrent(torrent)"
-                />
-              </div>
-              <div class="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-neutral-500 dark:text-neutral-400">
-                <IamUserPopover
-                  v-if="!torrent.anonymous && torrent.owner?.id"
-                  :user="torrent.owner"
-                  :fallback="torrentOwnerName(torrent)"
-                  class="lg:hidden"
-                />
-                <span v-else class="lg:hidden">{{ torrentOwnerName(torrent) }}</span>
-                <span class="lg:hidden" :title="formatDateTime(torrent.createdAt, locale)">{{ relativeDateTime(torrent.createdAt) }}</span>
-              </div>
-            </div>
-
-            <div class="hidden text-right tabular-nums lg:block">
-              <p class="text-sm font-medium text-neutral-950 dark:text-white">{{ formatBytes(torrent.size) }}</p>
-            </div>
-
-            <div class="hidden text-right text-sm font-semibold tabular-nums text-emerald-600 lg:block dark:text-emerald-400">
-              {{ numberFormatter.format(torrent.seeders) }}
-            </div>
-            <div class="hidden text-right text-sm font-semibold tabular-nums text-sky-600 lg:block dark:text-sky-400">
-              {{ numberFormatter.format(torrent.leechers) }}
-            </div>
-            <div class="hidden text-right text-sm font-semibold tabular-nums text-neutral-700 lg:block dark:text-neutral-200">
-              {{ numberFormatter.format(torrent.snatched) }}
-            </div>
-            <p class="hidden text-right text-sm text-neutral-500 lg:block dark:text-neutral-400" :title="formatDateTime(torrent.createdAt, locale)">
-              {{ relativeDateTime(torrent.createdAt) }}
-            </p>
-            <div class="hidden min-w-0 text-center lg:block" :title="torrentOwnerName(torrent)">
-              <IamUserPopover
-                v-if="!torrent.anonymous && torrent.owner?.id"
-                :user="torrent.owner"
-                :fallback="torrentOwnerPrimary(torrent)"
-                class="truncate text-sm leading-5 text-neutral-600 dark:text-neutral-300"
-              />
-              <p v-else class="truncate text-sm leading-5 text-neutral-600 dark:text-neutral-300">{{ torrentOwnerPrimary(torrent) }}</p>
-              <p v-if="torrentOwnerSecondary(torrent)" class="truncate text-xs leading-4 text-neutral-400 dark:text-neutral-500">
-                {{ torrentOwnerSecondary(torrent) }}
-              </p>
-            </div>
-            <div class="hidden justify-center lg:flex">
-              <AppPermissionButton
-                :permission="Permission.CatalogTorrentDownload"
-                class="text-neutral-400 hover:text-neutral-700 dark:hover:text-neutral-200"
-                color="neutral"
-                variant="ghost"
-                size="xs"
-                icon="i-lucide-download"
-                :aria-label="$t('catalog.torrents.detail.actions.download')"
-                :tooltip="$t('catalog.torrents.detail.actions.download')"
-                :loading="downloadPendingId === torrent.id"
-                :disabled="downloadPendingId > 0"
-                @click="handleDownloadTorrent(torrent)"
-              />
-            </div>
-
-            <div class="grid grid-cols-4 gap-2 rounded-md bg-neutral-50 px-3 py-2 text-xs lg:hidden dark:bg-neutral-950">
-              <div>
-                <p class="text-neutral-500 dark:text-neutral-400">{{ $t('catalog.torrents.table.size') }}</p>
-                <p class="mt-1 font-medium text-neutral-950 dark:text-white">{{ formatBytes(torrent.size) }}</p>
-              </div>
-              <div>
-                <p class="text-neutral-500 dark:text-neutral-400">{{ $t('catalog.torrents.table.seeders') }}</p>
-                <p class="mt-1 font-semibold text-emerald-600 dark:text-emerald-400">{{ numberFormatter.format(torrent.seeders) }}</p>
-              </div>
-              <div>
-                <p class="text-neutral-500 dark:text-neutral-400">{{ $t('catalog.torrents.table.leechers') }}</p>
-                <p class="mt-1 font-semibold text-sky-600 dark:text-sky-400">{{ numberFormatter.format(torrent.leechers) }}</p>
-              </div>
-              <div>
-                <p class="text-neutral-500 dark:text-neutral-400">{{ $t('catalog.torrents.table.completed') }}</p>
-                <p class="mt-1 font-semibold text-neutral-700 dark:text-neutral-200">{{ numberFormatter.format(torrent.snatched) }}</p>
-              </div>
-            </div>
-          </article>
-        </div>
-      </section>
+        <template #desktop-actions="{ torrent }">
+          <AppPermissionButton
+            :permission="Permission.CatalogTorrentDownload"
+            class="text-neutral-400 hover:text-neutral-700 dark:hover:text-neutral-200"
+            color="neutral"
+            variant="ghost"
+            size="xs"
+            icon="i-lucide-download"
+            :aria-label="$t('catalog.torrents.detail.actions.download')"
+            :tooltip="$t('catalog.torrents.detail.actions.download')"
+            :loading="downloadPendingId === torrent.id"
+            :disabled="downloadPendingId > 0"
+            @click="handleDownloadTorrent(torrent)"
+          />
+        </template>
+      </CatalogTorrentTable>
 
       <AppPager
+        v-if="!errorMessage && total > 0"
         class="mt-4"
         :page="page"
         :total="total"
@@ -330,14 +197,10 @@
 
 <script setup lang="ts">
 import { ApiError } from '~/composables/useApi'
-import type { CatalogCategory, CatalogTagGroup, CatalogTagItem, TorrentAdvancedFilters, TorrentListItem } from '~/composables/useCatalogTorrents'
-import {
-  categoryDotClass,
-  tagGroupPillClass,
-  torrentFeaturedBadgeClass,
-  torrentPinnedBadgeClass,
-  torrentPromotionBadgeClass
-} from '~/utils/ptVisual'
+import type { CatalogCategory, CatalogTagGroup, TorrentAdvancedFilters, TorrentListItem } from '~/composables/useCatalogTorrents'
+import { downloadBlob, fallbackTorrentFilename } from '~/utils/download'
+import { localizeI18nName } from '~/utils/format'
+import { categoryDotClass } from '~/utils/ptVisual'
 
 definePageMeta({
   middleware: 'auth'
@@ -352,13 +215,15 @@ const catalogTorrents = useCatalogTorrents()
 const { hasPermission } = useAuth()
 
 const categories = ref<CatalogCategory[]>([])
+const categoriesPending = ref(true)
 const tagGroups = ref<CatalogTagGroup[]>([])
 const torrents = ref<TorrentListItem[]>([])
 const total = ref(0)
-const pending = ref(false)
+const pending = ref(true)
 const errorMessage = ref('')
 const downloadPendingId = ref(0)
 const pageSizes = [20, 50, 100]
+let loadSeq = 0
 
 const page = ref(readPositiveIntQuery('page', 1))
 const keyword = ref(readStringQuery('keyword'))
@@ -368,11 +233,12 @@ const selectedSize = ref(String(readPageSizeQuery()))
 const appliedAdvancedFilters = reactive<TorrentAdvancedFilters>(readAdvancedFilters())
 const advancedOpen = ref(advancedFilterCount(appliedAdvancedFilters) > 0)
 
-const numberFormatter = computed(() => new Intl.NumberFormat(locale.value))
-const relativeTimeFormatter = computed(() => new Intl.RelativeTimeFormat(locale.value, { numeric: 'auto' }))
 const totalPages = computed(() => Math.max(1, Math.ceil(total.value / Number(selectedSize.value || 50))))
 const canDownloadTorrent = computed(() => hasPermission(Permission.CatalogTorrentDownload))
 const activeAdvancedFilterCount = computed(() => advancedFilterCount(appliedAdvancedFilters))
+const hasAnyActiveFilters = computed(() => (
+  Boolean(appliedKeyword.value || selectedCategoryIds.value.length > 0 || activeAdvancedFilterCount.value > 0)
+))
 
 const categoryNameMap = computed(() => {
   const map = new Map<number, string>()
@@ -381,6 +247,10 @@ const categoryNameMap = computed(() => {
   }
   return map
 })
+
+useHead(() => ({
+  title: t('catalog.torrents.metaTitle')
+}))
 
 onMounted(async () => {
   await Promise.all([loadCategories(), loadTagGroups(), loadTorrents()])
@@ -398,6 +268,24 @@ function readStringQuery(key: string) {
 function readBooleanQuery(key: string) {
   const value = readStringQuery(key).toLowerCase()
   return value === 'true' || value === '1'
+}
+
+function defaultAdvancedFilters(): TorrentAdvancedFilters {
+  return {
+    promotion: 'all',
+    seedStatus: 'all',
+    featuredOnly: false,
+    minSize: 0,
+    maxSize: 0,
+    publishedWithin: 0,
+    sort: 'newest',
+    imdbId: '',
+    doubanId: '',
+    bangumiId: '',
+    tmdbId: '',
+    tmdbType: 'all',
+    tagIds: []
+  }
 }
 
 function readAdvancedFilters(): TorrentAdvancedFilters {
@@ -470,11 +358,14 @@ function readIdListQuery(key: string) {
 }
 
 async function loadCategories() {
+  categoriesPending.value = true
   try {
     const data = await catalogTorrents.listCategories()
     categories.value = data.list || []
   } catch {
     categories.value = []
+  } finally {
+    categoriesPending.value = false
   }
 }
 
@@ -488,6 +379,7 @@ async function loadTagGroups() {
 }
 
 async function loadTorrents() {
+  const seq = ++loadSeq
   pending.value = true
   errorMessage.value = ''
   syncQuery()
@@ -512,6 +404,7 @@ async function loadTorrents() {
       tmdbId: appliedAdvancedFilters.tmdbId,
       tmdbType: appliedAdvancedFilters.tmdbType
     })
+    if (seq !== loadSeq) return
     torrents.value = data.list || []
     total.value = data.total || 0
 
@@ -520,24 +413,35 @@ async function loadTorrents() {
       await loadTorrents()
     }
   } catch (error) {
+    if (seq !== loadSeq) return
     torrents.value = []
     total.value = 0
     errorMessage.value = error instanceof ApiError ? error.message : t('common.requestFailed')
   } finally {
-    pending.value = false
+    if (seq === loadSeq) pending.value = false
   }
 }
 
 function handleSearchSubmit() {
   appliedKeyword.value = keyword.value.trim()
   page.value = 1
-  loadTorrents()
+  void loadTorrents()
 }
 
 function applyAdvancedFilters(value: TorrentAdvancedFilters) {
   Object.assign(appliedAdvancedFilters, value)
   page.value = 1
-  loadTorrents()
+  void loadTorrents()
+}
+
+function resetAllFilters() {
+  keyword.value = ''
+  appliedKeyword.value = ''
+  selectedCategoryIds.value = []
+  Object.assign(appliedAdvancedFilters, defaultAdvancedFilters())
+  advancedOpen.value = false
+  page.value = 1
+  void loadTorrents()
 }
 
 function toggleCategory(categoryId: number) {
@@ -546,13 +450,13 @@ function toggleCategory(categoryId: number) {
     : [...selectedCategoryIds.value, categoryId]
   pruneUnavailableTagFilters()
   page.value = 1
-  loadTorrents()
+  void loadTorrents()
 }
 
 function clearCategories() {
   selectedCategoryIds.value = []
   page.value = 1
-  loadTorrents()
+  void loadTorrents()
 }
 
 function pruneUnavailableTagFilters() {
@@ -566,16 +470,17 @@ function pruneUnavailableTagFilters() {
 function handlePageSizeChange(nextSize: number) {
   selectedSize.value = String(nextSize)
   page.value = 1
-  loadTorrents()
+  void loadTorrents()
 }
 
 function goToPage(nextPage: number) {
   page.value = Math.min(Math.max(1, nextPage), totalPages.value)
-  loadTorrents()
+  void loadTorrents()
+  if (import.meta.client) window.scrollTo({ top: 0, behavior: 'smooth' })
 }
 
 function syncQuery() {
-  router.replace({
+  void router.replace({
     query: {
       page: page.value > 1 ? String(page.value) : undefined,
       size: selectedSize.value !== '50' ? selectedSize.value : undefined,
@@ -618,123 +523,5 @@ async function handleDownloadTorrent(torrent: TorrentListItem) {
 
 function categoryDisplayName(category: CatalogCategory) {
   return localizeI18nName(category.name, locale.value, category.slug || `#${category.id}`)
-}
-
-function categoryName(categoryId: number) {
-  return categoryNameMap.value.get(categoryId) || t('catalog.torrents.unknownCategory')
-}
-
-function tagName(tag: CatalogTagItem) {
-  return localizeI18nName(tag.name, locale.value, tag.value)
-}
-
-function torrentOwnerName(torrent: TorrentListItem) {
-  const ownerName = rawTorrentOwnerName(torrent)
-  if (torrent.anonymous) {
-    return torrent.owner?.id > 0 ? t('catalog.torrents.anonymousOwner', { name: ownerName }) : t('catalog.torrents.anonymous')
-  }
-  return torrent.owner?.id > 0 ? ownerName : '-'
-}
-
-function torrentOwnerPrimary(torrent: TorrentListItem) {
-  if (torrent.anonymous) return t('catalog.torrents.anonymous')
-  return torrent.owner?.id > 0 ? rawTorrentOwnerName(torrent) : '-'
-}
-
-function torrentOwnerSecondary(torrent: TorrentListItem) {
-  if (!torrent.anonymous || !torrent.owner?.id) return ''
-  return `(${rawTorrentOwnerName(torrent)})`
-}
-
-function rawTorrentOwnerName(torrent: TorrentListItem) {
-  return torrent.owner?.username || (torrent.owner?.id > 0 ? `#${torrent.owner.id}` : '')
-}
-
-function torrentStatusBadges(torrent: TorrentListItem) {
-  const badges = []
-  if (torrent.isPinned) {
-    badges.push({
-      key: 'pinned',
-      label: t('catalog.torrents.status.pinned'),
-      class: torrentPinnedBadgeClass(),
-      title: t('catalog.torrents.status.pinned')
-    })
-  }
-  if (torrent.isFeatured) {
-    badges.push({
-      key: 'featured',
-      label: t('catalog.torrents.status.featured'),
-      class: torrentFeaturedBadgeClass(),
-      title: t('catalog.torrents.status.featured')
-    })
-  }
-
-  const promotionLabel = torrentPromotionLabel(torrent.spState)
-  if (promotionLabel && isPromotionActive(torrent)) {
-    badges.push({
-      key: `sp-${torrent.spState}`,
-      label: promotionLabel,
-      class: torrentPromotionBadgeClass(torrent.spState),
-      title: torrent.spExpireAt
-        ? t('catalog.torrents.status.expiresAt', { time: formatDateTime(torrent.spExpireAt, locale.value) })
-        : promotionLabel
-    })
-  }
-  return badges
-}
-
-function torrentPromotionLabel(spState?: number | null) {
-  const key = Number(spState || 0)
-  return key >= 1 && key <= 6 ? t(`catalog.torrents.status.promotion.${key}`) : ''
-}
-
-function isPromotionActive(torrent: TorrentListItem) {
-  if (!torrent.spState) return false
-  if (!torrent.spExpireAt) return true
-
-  const expireAt = parseDateTime(torrent.spExpireAt)
-  return !expireAt || expireAt.getTime() > Date.now()
-}
-
-function relativeDateTime(value?: string | null) {
-  const date = parseDateTime(value)
-  if (!date) return '-'
-
-  const diffSeconds = Math.round((date.getTime() - Date.now()) / 1000)
-  const absSeconds = Math.abs(diffSeconds)
-
-  if (absSeconds < 45) return relativeTimeFormatter.value.format(0, 'second')
-  if (absSeconds < 45 * 60) return relativeTimeFormatter.value.format(Math.round(diffSeconds / 60), 'minute')
-  if (absSeconds < 22 * 60 * 60) return relativeTimeFormatter.value.format(Math.round(diffSeconds / 60 / 60), 'hour')
-  if (absSeconds < 26 * 60 * 60) return relativeTimeFormatter.value.format(Math.round(diffSeconds / 60 / 60 / 24), 'day')
-  if (absSeconds < 30 * 24 * 60 * 60) return relativeTimeFormatter.value.format(Math.round(diffSeconds / 60 / 60 / 24), 'day')
-  if (absSeconds < 12 * 30 * 24 * 60 * 60) return relativeTimeFormatter.value.format(Math.round(diffSeconds / 60 / 60 / 24 / 30), 'month')
-  return relativeTimeFormatter.value.format(Math.round(diffSeconds / 60 / 60 / 24 / 365), 'year')
-}
-
-function parseDateTime(value?: string | null) {
-  if (!value) return null
-
-  const date = new Date(value)
-  if (!Number.isNaN(date.getTime())) return date
-
-  const normalizedDate = new Date(value.replace(' ', 'T'))
-  return Number.isNaN(normalizedDate.getTime()) ? null : normalizedDate
-}
-
-function fallbackTorrentFilename(torrent: TorrentListItem) {
-  const name = (torrent.name || `torrent-${torrent.id}`).replace(/[\\/:*?"<>|]+/g, '_').trim()
-  return `${name || `torrent-${torrent.id}`}.torrent`
-}
-
-function downloadBlob(blob: Blob, filename: string) {
-  const href = URL.createObjectURL(blob)
-  const link = document.createElement('a')
-  link.href = href
-  link.download = filename
-  document.body.appendChild(link)
-  link.click()
-  document.body.removeChild(link)
-  URL.revokeObjectURL(href)
 }
 </script>

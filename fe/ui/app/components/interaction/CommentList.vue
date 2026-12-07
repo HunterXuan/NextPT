@@ -12,15 +12,16 @@
     {{ emptyText }}
   </div>
 
-  <div v-else class="divide-y divide-neutral-200 dark:divide-neutral-800">
+  <div v-else class="divide-y divide-neutral-200/80 transition-opacity dark:divide-neutral-800/80" :class="pending ? 'pointer-events-none opacity-60' : ''">
     <article
       v-for="(item, index) in items"
       :id="anchorId(item)"
       :key="item.id"
       class="scroll-mt-24 px-4 py-4 transition-colors target:bg-primary-50/60 dark:target:bg-primary-950/30"
+      :class="highlightedId === item.id ? 'bg-primary-50/60 dark:bg-primary-950/30' : ''"
     >
-      <div class="flex min-w-0 items-start gap-4">
-        <IamUserAvatar :user="item.author" size="lg" />
+      <div class="flex min-w-0 items-start gap-3 sm:gap-4">
+        <IamUserAvatar :user="item.author" size="md" />
 
         <div class="min-w-0 flex-1">
           <div class="flex min-w-0 items-start justify-between gap-3">
@@ -67,6 +68,7 @@
                 @success="$emit('rewardSuccess', item)"
               />
               <UTooltip
+                v-if="canQuote"
                 :text="quoteText"
                 :content="{ side: 'top', sideOffset: 8 }"
                 :delay-duration="120"
@@ -97,7 +99,7 @@
             </UTooltip>
           </div>
 
-          <form v-if="activeReportIdValue === item.id" class="mt-3 grid gap-2 rounded-md bg-neutral-50 p-3 dark:bg-neutral-950" @submit.prevent="$emit('report', item.id)">
+          <form v-if="activeReportIdValue === item.id" class="mt-3 grid gap-2 rounded-lg border border-neutral-200/80 bg-neutral-50/80 p-3 dark:border-neutral-800 dark:bg-neutral-950/60" @submit.prevent="$emit('report', item.id)">
             <UTextarea v-model="reportReasonValue" :rows="2" :placeholder="reportReasonPlaceholder" :disabled="isReportPending(item.id)" />
             <div class="flex justify-end gap-2">
               <UButton color="neutral" variant="ghost" size="xs" type="button" @click="() => { activeReportIdValue = 0 }">{{ t('common.cancel') }}</UButton>
@@ -144,6 +146,7 @@ const props = withDefaults(defineProps<{
   reportSubmitText: string
   pending?: boolean
   error?: string
+  canQuote?: boolean
   likePendingId?: number
   reportPendingId?: number
   reportPending?: boolean
@@ -153,6 +156,7 @@ const props = withDefaults(defineProps<{
 }>(), {
   pending: false,
   error: '',
+  canQuote: true,
   likePendingId: 0,
   reportPendingId: 0,
   reportPending: false
@@ -173,6 +177,7 @@ const route = useRoute()
 
 const numberFormatter = computed(() => new Intl.NumberFormat(locale.value))
 const totalPages = computed(() => Math.max(1, Math.ceil(props.total / props.pageSize)))
+const highlightedId = ref(0)
 
 const activeReportIdValue = computed({
   get: () => props.activeReportId,
@@ -219,6 +224,7 @@ function anchorHref(item: InteractionCommentItem) {
 
 function handleAnchorClick(item: InteractionCommentItem) {
   const href = anchorHref(item)
+  highlightedId.value = item.id
   document.getElementById(anchorId(item))?.scrollIntoView({ behavior: 'smooth', block: 'start' })
   window.history.replaceState(null, '', href)
 }

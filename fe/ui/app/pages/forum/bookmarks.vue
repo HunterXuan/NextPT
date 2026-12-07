@@ -1,58 +1,80 @@
 <template>
-  <div class="min-h-[calc(100vh-4rem)] py-5">
-    <div class="w-full px-3 sm:px-4 lg:px-6">
-      <div class="space-y-3">
-        <div class="grid grid-cols-2 gap-2 sm:flex sm:justify-end">
-          <UButton class="w-full justify-center sm:w-auto" color="neutral" variant="outline" size="sm" icon="i-lucide-message-square" :to="localePath('/forum')">
-            {{ $t('forum.bookmarks.actions.browse') }}
-          </UButton>
-          <UButton class="w-full justify-center sm:w-auto" color="primary" size="sm" icon="i-lucide-square-pen" :to="localePath('/forum/topics/create')">
-            {{ $t('forum.actions.createTopic') }}
-          </UButton>
+  <div class="py-5">
+    <div class="w-full space-y-4 px-3 sm:px-4 lg:px-6">
+      <section class="app-banner flex flex-col gap-3 px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between sm:px-5">
+        <div class="flex items-center gap-3">
+          <span class="app-selected flex size-9 shrink-0 items-center justify-center rounded-lg border border-primary/20">
+            <UIcon name="i-lucide-book-marked" class="size-4.5" />
+          </span>
+          <div>
+            <h1 class="text-sm font-semibold text-neutral-950 dark:text-white">{{ $t('forum.bookmarks.title') }}</h1>
+            <p class="mt-0.5 text-xs text-neutral-500 dark:text-neutral-400">
+              {{ $t('common.pagination.total', { total }) }}
+            </p>
+          </div>
         </div>
 
-        <ForumTopicList
-          :topics="topics"
-          :pending="pending"
-          :error-message="errorMessage"
-          :empty-title="$t('forum.bookmarks.empty.title')"
-          :empty-description="$t('forum.bookmarks.empty.description')"
-          empty-icon="i-lucide-bookmark-x"
-          empty-action-icon="i-lucide-search"
-          :empty-action-label="$t('forum.bookmarks.empty.action')"
-          :empty-action-to="localePath('/forum')"
-        >
-          <template #topic-actions="{ topic }">
-            <UTooltip
-              :text="$t('forum.bookmarks.actions.remove')"
-              :content="{ side: 'top', sideOffset: 8 }"
-              :delay-duration="120"
-            >
-              <UButton
-                class="h-7 min-w-10 justify-center rounded-full px-0"
-                color="warning"
-                variant="soft"
-                size="sm"
-                icon="i-lucide-bookmark-x"
-                :aria-label="$t('forum.bookmarks.actions.remove')"
-                :loading="removingBookmarkId === topic.id"
-                :disabled="removingBookmarkId > 0 || pending"
-                @click="handleRemoveBookmark(topic)"
-              />
-            </UTooltip>
-          </template>
-        </ForumTopicList>
+        <div class="flex flex-wrap items-center gap-2">
+          <UButton color="neutral" variant="outline" size="sm" icon="i-lucide-message-square" :to="localePath('/forum')">
+            {{ $t('forum.bookmarks.actions.browse') }}
+          </UButton>
+          <AppPermissionButton
+            :permission="Permission.ForumTopicCreate"
+            color="primary"
+            size="sm"
+            icon="i-lucide-square-pen"
+            :to="localePath('/forum/topics/create')"
+            :tooltip="$t('forum.actions.createTopic')"
+          >
+            {{ $t('forum.actions.createTopic') }}
+          </AppPermissionButton>
+        </div>
+      </section>
 
-        <AppPager
-          :page="page"
-          :total="total"
-          :page-size="Number(selectedSize)"
-          :page-size-options="pageSizes"
-          :disabled="pending || removingBookmarkId > 0"
-          @page-change="goToPage"
-          @page-size-change="handlePageSizeChange"
-        />
-      </div>
+      <ForumTopicList
+        :topics="topics"
+        :pending="pending"
+        :error-message="errorMessage"
+        show-retry
+        :empty-title="$t('forum.bookmarks.empty.title')"
+        :empty-description="$t('forum.bookmarks.empty.description')"
+        empty-icon="i-lucide-bookmark-x"
+        empty-action-icon="i-lucide-search"
+        :empty-action-label="$t('forum.bookmarks.empty.action')"
+        :empty-action-to="localePath('/forum')"
+        @retry="loadBookmarks"
+      >
+        <template #topic-actions="{ topic }">
+          <UTooltip
+            :text="$t('forum.bookmarks.actions.remove')"
+            :content="{ side: 'top', sideOffset: 8 }"
+            :delay-duration="120"
+          >
+            <UButton
+              color="neutral"
+              variant="ghost"
+              size="xs"
+              icon="i-lucide-bookmark-x"
+              class="hover:text-amber-600 dark:hover:text-amber-300"
+              :aria-label="$t('forum.bookmarks.actions.remove')"
+              :loading="removingBookmarkId === topic.id"
+              :disabled="removingBookmarkId > 0 || pending"
+              @click="handleRemoveBookmark(topic)"
+            />
+          </UTooltip>
+        </template>
+      </ForumTopicList>
+
+      <AppPager
+        v-if="!errorMessage && total > 0"
+        :page="page"
+        :total="total"
+        :page-size="Number(selectedSize)"
+        :page-size-options="pageSizes"
+        :disabled="pending || removingBookmarkId > 0"
+        @page-change="goToPage"
+        @page-size-change="handlePageSizeChange"
+      />
     </div>
   </div>
 </template>
@@ -87,7 +109,9 @@ useHead(() => ({
   title: t('forum.bookmarks.metaTitle')
 }))
 
-onMounted(loadBookmarks)
+onMounted(() => {
+  void loadBookmarks()
+})
 
 function readFirstQueryValue(key: string) {
   const value = route.query[key]
@@ -104,8 +128,8 @@ function readPageSizeQuery() {
   return [20, 50, 100].includes(parsed) ? parsed : 20
 }
 
-async function loadBookmarks() {
-  pending.value = true
+async function loadBookmarks(silent = false) {
+  if (!silent) pending.value = true
   errorMessage.value = ''
   syncQuery()
 
@@ -116,12 +140,14 @@ async function loadBookmarks() {
 
     if (page.value > totalPages.value) {
       page.value = totalPages.value
-      await loadBookmarks()
+      await loadBookmarks(silent)
     }
   } catch (error) {
-    topics.value = []
-    total.value = 0
-    errorMessage.value = error instanceof ApiError ? error.message : t('common.requestFailed')
+    if (!silent) {
+      topics.value = []
+      total.value = 0
+      errorMessage.value = error instanceof ApiError ? error.message : t('common.requestFailed')
+    }
   } finally {
     pending.value = false
   }
@@ -130,12 +156,14 @@ async function loadBookmarks() {
 function handlePageSizeChange(nextSize: number) {
   selectedSize.value = String(nextSize)
   page.value = 1
-  loadBookmarks()
+  void loadBookmarks()
+  if (import.meta.client) window.scrollTo({ top: 0, behavior: 'smooth' })
 }
 
 function goToPage(nextPage: number) {
   page.value = Math.min(Math.max(1, nextPage), totalPages.value)
-  loadBookmarks()
+  void loadBookmarks()
+  if (import.meta.client) window.scrollTo({ top: 0, behavior: 'smooth' })
 }
 
 function syncQuery() {
@@ -153,16 +181,18 @@ async function handleRemoveBookmark(topic: ForumTopicListItem) {
   removingBookmarkId.value = topic.id
   try {
     await forum.unbookmarkTopic(topic.id)
+    topics.value = topics.value.filter(item => item.id !== topic.id)
+    total.value = Math.max(0, total.value - 1)
     toast.add({
       title: t('forum.bookmarks.actions.removed'),
       color: 'success',
       icon: 'i-lucide-bookmark-x'
     })
 
-    if (topics.value.length === 1 && page.value > 1) {
+    if (topics.value.length === 0 && page.value > 1) {
       page.value -= 1
+      await loadBookmarks(true)
     }
-    await loadBookmarks()
   } catch (error) {
     toast.add({
       title: error instanceof ApiError ? error.message : t('common.requestFailed'),

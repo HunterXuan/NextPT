@@ -9,9 +9,12 @@
       <div v-for="item in 2" :key="item" class="h-16 animate-pulse rounded-md bg-neutral-100 dark:bg-neutral-800" />
     </div>
 
-    <div v-else-if="errorMessage" class="flex items-center gap-3 px-4 py-6 text-sm text-red-600 dark:text-red-300">
-      <UIcon name="i-lucide-circle-alert" class="size-5 shrink-0" />
+    <div v-else-if="errorMessage" class="flex flex-col items-center justify-center gap-3 px-4 py-8 text-center text-sm text-red-600 dark:text-red-300">
+      <UIcon name="i-lucide-circle-alert" class="size-7" />
       <span>{{ errorMessage }}</span>
+      <UButton color="neutral" variant="outline" size="xs" icon="i-lucide-refresh-cw" @click="() => { void loadSessions() }">
+        {{ t('common.retry') }}
+      </UButton>
     </div>
 
     <div v-else-if="sessions.length === 0" class="flex flex-col items-center justify-center px-4 py-8 text-center">
@@ -39,6 +42,9 @@
           <UTooltip :text="item.userAgent || '-'" :content="{ side: 'top', sideOffset: 8 }" :delay-duration="600">
             <p class="mt-1 truncate text-xs text-neutral-500 dark:text-neutral-400">{{ item.userAgent || '-' }}</p>
           </UTooltip>
+          <p class="mt-1 text-xs tabular-nums text-neutral-400 sm:hidden dark:text-neutral-500">
+            {{ t('user.sessions.lastSeen') }} · {{ formatDateTime(item.lastSeenAt, locale) }}
+          </p>
         </div>
 
         <div class="hidden shrink-0 text-right sm:block">
@@ -84,10 +90,11 @@ import { formatDateTime } from '~/utils/format'
 
 const { t, locale } = useI18n()
 const localePath = useLocalePath()
+const toast = useToast()
 const { listSessions, deleteSession, clearLocalSession } = useAuth()
 
 const sessions = ref<AuthSessionItem[]>([])
-const pending = ref(false)
+const pending = ref(true)
 const errorMessage = ref('')
 const confirmSessionId = ref('')
 const deletingSessionId = ref('')
@@ -129,8 +136,13 @@ async function removeSession(item: AuthSessionItem, close?: () => void) {
       return
     }
     sessions.value = sessions.value.filter(session => session.id !== item.id)
+    toast.add({ title: t('user.sessions.revoke'), color: 'success', icon: 'i-lucide-circle-check' })
   } catch (error) {
-    errorMessage.value = error instanceof ApiError ? error.message : t('common.requestFailed')
+    toast.add({
+      title: error instanceof ApiError ? error.message : t('common.requestFailed'),
+      color: 'error',
+      icon: 'i-lucide-circle-alert'
+    })
   } finally {
     deletingSessionId.value = ''
   }

@@ -1,62 +1,78 @@
 <template>
-  <div class="min-h-[calc(100vh-4rem)] py-5">
-    <div class="w-full px-3 sm:px-4 lg:px-6">
-      <div v-if="pending" class="grid gap-3 md:grid-cols-2 2xl:grid-cols-3">
-        <div v-for="index in 6" :key="index" class="app-card h-52 animate-pulse" />
-      </div>
-      <div v-else-if="errorMessage" class="border-y border-red-200 bg-red-50 px-4 py-10 text-center text-sm text-red-700 dark:border-red-950 dark:bg-red-950/30 dark:text-red-200">{{ errorMessage }}</div>
-      <div v-else-if="tasks.length === 0" class="flex items-center justify-center gap-2 border-y border-neutral-200 px-4 py-10 text-sm text-neutral-500 dark:border-neutral-800 dark:text-neutral-400">
-        <UIcon name="i-lucide-clipboard-list" class="size-4 text-neutral-400 dark:text-neutral-500" />
-        <p>{{ $t('site.tasks.empty') }}</p>
-      </div>
-      <div v-else class="space-y-4">
-        <section class="app-banner flex flex-col gap-3 px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between sm:px-5">
-          <div class="flex items-center gap-3">
-            <span class="app-selected flex size-9 shrink-0 items-center justify-center rounded-lg border border-primary/20">
-              <UIcon name="i-lucide-list-checks" class="size-4.5" />
-            </span>
-            <div>
-              <h1 class="text-sm font-semibold text-neutral-950 dark:text-white">{{ $t('site.tasks.title') }}</h1>
-              <p class="mt-0.5 text-xs text-neutral-500 dark:text-neutral-400">{{ $t('common.pagination.total', { total: filteredTasks.length }) }}</p>
-            </div>
+  <div class="py-5">
+    <div class="w-full space-y-4 px-3 sm:px-4 lg:px-6">
+      <section class="app-banner flex flex-col gap-3 px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between sm:px-5">
+        <div class="flex items-center gap-3">
+          <span class="app-selected flex size-9 shrink-0 items-center justify-center rounded-lg border border-primary/20">
+            <UIcon name="i-lucide-list-checks" class="size-4.5" />
+          </span>
+          <div>
+            <h1 class="text-sm font-semibold text-neutral-950 dark:text-white">{{ $t('site.tasks.title') }}</h1>
+            <p class="mt-0.5 text-xs text-neutral-500 dark:text-neutral-400">
+              {{ pending ? $t('site.tasks.title') : $t('common.pagination.total', { total: filteredTasks.length }) }}
+            </p>
           </div>
+        </div>
 
-          <nav v-if="taskCategories.length > 2" class="flex flex-wrap items-center gap-1 rounded-lg border border-neutral-200/80 bg-white/80 p-1 dark:border-neutral-800 dark:bg-neutral-950/60">
-            <button
-              v-for="category in taskCategories"
-              :key="category"
-              type="button"
-              class="inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition-colors"
-              :class="activeCategory === category
-                ? 'app-selected'
-                : 'text-neutral-600 hover:bg-neutral-100/80 hover:text-neutral-950 dark:text-neutral-300 dark:hover:bg-neutral-800/70 dark:hover:text-white'"
-              :aria-pressed="activeCategory === category"
-              @click="activeCategory = category"
-            >
-              <UIcon :name="categoryIcon(category)" class="size-3.5 shrink-0" />
-              <span>{{ categoryLabel(category) }}</span>
-            </button>
-          </nav>
-        </section>
-
-        <div class="grid items-start gap-3.5 md:grid-cols-2 xl:grid-cols-3">
-          <article
-            v-for="task in filteredTasks"
-            :key="task.key"
-            class="app-card app-card-interactive p-4"
-            :class="task.userTask?.status === 1 ? 'ring-1 ring-primary/30' : ''"
+        <nav v-if="taskCategories.length > 2" class="flex flex-wrap items-center gap-1 rounded-lg border border-neutral-200/80 bg-white/80 p-1 dark:border-neutral-800 dark:bg-neutral-950/60">
+          <button
+            v-for="category in taskCategories"
+            :key="category"
+            type="button"
+            class="inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition-colors"
+            :class="activeCategory === category
+              ? 'app-selected'
+              : 'text-neutral-600 hover:bg-neutral-100/80 hover:text-neutral-950 dark:text-neutral-300 dark:hover:bg-neutral-800/70 dark:hover:text-white'"
+            :aria-pressed="activeCategory === category"
+            @click="activeCategory = category"
           >
+            <UIcon :name="categoryIcon(category)" class="size-3.5 shrink-0" />
+            <span>{{ categoryLabel(category) }}</span>
+          </button>
+        </nav>
+      </section>
+
+      <div v-if="pending" class="grid gap-3.5 md:grid-cols-2 xl:grid-cols-3">
+        <div v-for="index in 6" :key="index" class="app-card h-48 animate-pulse p-4">
+          <div class="h-3 w-16 rounded bg-neutral-100 dark:bg-neutral-800" />
+          <div class="mt-2.5 h-4 w-2/3 rounded bg-neutral-100 dark:bg-neutral-800" />
+          <div class="mt-2 h-3 w-full rounded bg-neutral-100 dark:bg-neutral-800" />
+          <div class="mt-6 h-1.5 w-full rounded-full bg-neutral-100 dark:bg-neutral-800" />
+        </div>
+      </div>
+
+      <div v-else-if="errorMessage" class="app-card flex flex-col items-center justify-center px-4 py-12 text-center">
+        <UIcon name="i-lucide-circle-alert" class="size-9 text-red-500" />
+        <p class="mt-3 text-sm font-medium text-red-700 dark:text-red-200">{{ errorMessage }}</p>
+        <UButton class="mt-4" color="neutral" variant="outline" size="sm" icon="i-lucide-refresh-cw" @click="() => { void load() }">
+          {{ $t('common.retry') }}
+        </UButton>
+      </div>
+
+      <div v-else-if="filteredTasks.length === 0" class="app-card flex flex-col items-center justify-center px-4 py-12 text-center">
+        <UIcon name="i-lucide-clipboard-list" class="size-9 text-neutral-400 dark:text-neutral-500" />
+        <p class="mt-3 text-sm text-neutral-500 dark:text-neutral-400">{{ $t('site.tasks.empty') }}</p>
+      </div>
+
+      <div v-else class="grid gap-3.5 md:grid-cols-2 xl:grid-cols-3">
+        <article
+          v-for="task in filteredTasks"
+          :key="task.key"
+          class="app-card app-card-interactive flex flex-col justify-between gap-4 p-4"
+          :class="task.userTask?.status === TaskStatus.Completed ? 'ring-1 ring-primary/30' : ''"
+        >
+          <div>
             <div class="flex items-start justify-between gap-3">
-              <div class="min-w-0">
+              <div class="min-w-0 flex-1">
                 <p class="mb-1 text-xs font-medium text-neutral-500 dark:text-neutral-400">{{ categoryLabel(taskCategory(task)) }}</p>
                 <div class="flex flex-wrap items-center gap-2">
-                  <h2 class="truncate text-sm font-semibold text-neutral-950 dark:text-white">{{ taskName(task) }}</h2>
+                  <h2 class="max-w-full truncate text-sm font-semibold text-neutral-950 dark:text-white">{{ taskName(task) }}</h2>
                   <UBadge :color="statusColor(task)" variant="soft" size="sm">{{ statusLabel(task) }}</UBadge>
                 </div>
                 <p v-if="taskDescription(task)" class="mt-1 line-clamp-2 text-xs leading-5 text-neutral-500 dark:text-neutral-400">{{ taskDescription(task) }}</p>
               </div>
               <div class="flex shrink-0 items-center gap-1 rounded-full border border-amber-200/80 bg-amber-50 px-2.5 py-0.5 text-xs font-semibold tabular-nums text-amber-700 dark:border-amber-500/25 dark:bg-amber-500/14 dark:text-amber-300">
-                <UIcon name="i-lucide-coins" class="size-3.5" />
+                <UIcon :name="rewardIcon(task)" class="size-3.5 shrink-0" />
                 <span>{{ rewardsLabel(task) }}</span>
               </div>
             </div>
@@ -71,13 +87,13 @@
               </div>
             </div>
             <div v-else class="mt-4 text-xs text-neutral-500 dark:text-neutral-400">{{ taskRuleLabel(task) }}</div>
+          </div>
 
-            <div v-if="!task.userTask || task.userTask.status === 1" class="mt-4 flex justify-end border-t border-neutral-100 pt-3 dark:border-neutral-800">
-              <UButton v-if="!task.userTask" color="primary" variant="soft" size="sm" icon="i-lucide-hand" :loading="workingKey === task.key" :disabled="!task.enabled || workingKey !== ''" @click="claim(task)">{{ $t('site.tasks.claim') }}</UButton>
-              <UButton v-else color="primary" size="sm" icon="i-lucide-gift" :loading="workingKey === task.key" :disabled="workingKey !== ''" @click="claimReward(task)">{{ $t('site.tasks.claimReward') }}</UButton>
-            </div>
-          </article>
-        </div>
+          <div v-if="!task.userTask || task.userTask.status === TaskStatus.Completed" class="flex justify-end border-t border-neutral-100 pt-3 dark:border-neutral-800">
+            <UButton v-if="!task.userTask" color="primary" variant="soft" size="sm" icon="i-lucide-hand" :loading="workingKey === task.key" :disabled="!task.enabled || workingKey !== ''" @click="claim(task)">{{ $t('site.tasks.claim') }}</UButton>
+            <UButton v-else color="primary" size="sm" icon="i-lucide-gift" :loading="workingKey === task.key" :disabled="workingKey !== ''" @click="claimReward(task)">{{ $t('site.tasks.claimReward') }}</UButton>
+          </div>
+        </article>
       </div>
     </div>
   </div>
@@ -89,14 +105,21 @@ import type { AuthRoleItem } from '~/composables/useAuth'
 import { ApiError } from '~/composables/useApi'
 import { formatBytes, formatDateTime, localizeI18nName } from '~/utils/format'
 
+const TaskStatus = {
+  Active: 0,
+  Completed: 1,
+  Rewarded: 2,
+  Expired: 3
+} as const
+
 definePageMeta({ middleware: 'auth' })
 const { t, locale } = useI18n()
 const toast = useToast()
 const siteApi = useSite()
-const { listRoles } = useAuth()
+const { listRoles, fetchUser } = useAuth()
 const tasks = ref<SiteTask[]>([])
 const roles = ref<AuthRoleItem[]>([])
-const pending = ref(false)
+const pending = ref(true)
 const errorMessage = ref('')
 const workingKey = ref('')
 const activeCategory = ref<TaskCategory>('all')
@@ -114,43 +137,59 @@ const filteredTasks = computed(() => activeCategory.value === 'all'
   ? tasks.value
   : tasks.value.filter(task => taskCategory(task) === activeCategory.value))
 
-useSeoMeta({ title: t('site.tasks.title'), robots: 'noindex, nofollow' })
-onMounted(load)
+useSeoMeta({ title: () => t('site.tasks.title'), robots: 'noindex, nofollow' })
+onMounted(() => {
+  void load()
+})
 
-async function load() {
-  pending.value = true
+async function load(silent = false) {
+  if (!silent) pending.value = true
   errorMessage.value = ''
   try {
     const [taskData, roleData] = await Promise.all([
       siteApi.listTasks(),
-      listRoles().catch(() => ({ roles: [] }))
+      roles.value.length > 0 ? Promise.resolve({ roles: roles.value }) : listRoles().catch(() => ({ roles: [] }))
     ])
     tasks.value = taskData.list || []
     roles.value = roleData.roles || []
     if (!taskCategories.value.includes(activeCategory.value)) activeCategory.value = 'all'
   } catch (error: unknown) {
-    errorMessage.value = error instanceof ApiError ? error.message : t('common.requestFailed')
+    if (!silent) {
+      errorMessage.value = error instanceof ApiError ? error.message : t('common.requestFailed')
+    }
   } finally {
     pending.value = false
   }
 }
+
 async function claim(task: SiteTask) {
+  if (workingKey.value) return
   workingKey.value = task.key
   try {
     await siteApi.claimTask(task.key)
-    toast.add({ title: t('site.tasks.claimed') })
-    await load()
-  } finally { workingKey.value = '' }
+    toast.add({ title: t('site.tasks.claimed'), color: 'success', icon: 'i-lucide-circle-check' })
+    await load(true)
+  } catch (error: unknown) {
+    toast.add({ title: error instanceof ApiError ? error.message : t('common.requestFailed'), color: 'error', icon: 'i-lucide-circle-alert' })
+  } finally {
+    workingKey.value = ''
+  }
 }
+
 async function claimReward(task: SiteTask) {
-  if (!task.userTask) return
+  if (!task.userTask || workingKey.value) return
   workingKey.value = task.key
   try {
     await siteApi.claimTaskReward(task.userTask.id)
-    toast.add({ title: t('site.tasks.rewarded') })
-    await load()
-  } finally { workingKey.value = '' }
+    toast.add({ title: t('site.tasks.rewarded'), color: 'success', icon: 'i-lucide-circle-check' })
+    await Promise.allSettled([load(true), fetchUser()])
+  } catch (error: unknown) {
+    toast.add({ title: error instanceof ApiError ? error.message : t('common.requestFailed'), color: 'error', icon: 'i-lucide-circle-alert' })
+  } finally {
+    workingKey.value = ''
+  }
 }
+
 function taskName(task: SiteTask) { return localizeI18nName(task.nameI18n, locale.value, task.key) }
 function taskDescription(task: SiteTask) {
   const description = localizeI18nName(task.descriptionI18n, locale.value, '')
@@ -162,8 +201,8 @@ function statusLabel(task: SiteTask) {
 }
 function statusColor(task: SiteTask) {
   const status = task.userTask?.status
-  if (status === 1 || status === 2) return 'success'
-  if (status === 3 || !task.enabled) return 'neutral'
+  if (status === TaskStatus.Completed || status === TaskStatus.Rewarded) return 'success'
+  if (status === TaskStatus.Expired || !task.enabled) return 'neutral'
   return 'primary'
 }
 function progressPercent(task: SiteTask) {
@@ -178,6 +217,12 @@ function progressLabel(task: SiteTask) {
   if (task.rule.type === 'tracker.uploaded') return `${formatBytes(item.progress)} / ${formatBytes(item.target)}`
   if (task.rule.type === 'tracker.seed_duration') return `${formatHours(item.progress)} / ${formatHours(item.target)}`
   return `${item.progress} / ${item.target}`
+}
+function rewardIcon(task: SiteTask) {
+  const firstType = task.rewards[0]?.type
+  if (firstType === 'vip') return 'i-lucide-crown'
+  if (firstType === 'invite') return 'i-lucide-ticket-plus'
+  return 'i-lucide-coins'
 }
 function rewardsLabel(task: SiteTask) { return task.rewards.map(reward => t(`site.tasks.rewards.${reward.type}`, { amount: reward.amount })).join(' · ') }
 function taskRuleLabel(task: SiteTask) {

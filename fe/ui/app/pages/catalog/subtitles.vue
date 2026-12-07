@@ -1,8 +1,21 @@
 <template>
   <div class="min-h-[calc(100vh-4rem)] py-5">
-    <div class="w-full px-3 sm:px-4 lg:px-6">
+    <div class="w-full space-y-4 px-3 sm:px-4 lg:px-6">
+      <section class="app-banner flex flex-wrap items-center justify-between gap-3 px-4 py-3.5 sm:px-5">
+        <div class="flex min-w-0 items-center gap-2.5">
+          <h1 class="truncate text-lg font-semibold text-neutral-950 dark:text-white">{{ $t('catalog.subtitles.title') }}</h1>
+          <UBadge v-if="!pending && !errorMessage" color="neutral" variant="soft" size="sm" class="tabular-nums">
+            {{ numberFormatter.format(total) }}
+          </UBadge>
+        </div>
+
+        <UButton color="neutral" variant="outline" size="sm" icon="i-lucide-library" :to="localePath('/catalog/torrents')">
+          {{ $t('catalog.torrents.metaTitle') }}
+        </UButton>
+      </section>
+
       <section class="app-card overflow-hidden">
-        <div class="hidden grid-cols-[minmax(0,1fr)_86px_92px_126px_96px_112px_76px] items-center gap-2 border-b border-neutral-200 bg-neutral-50 px-3 py-2 text-xs font-semibold text-neutral-500 lg:grid dark:border-neutral-800 dark:bg-neutral-950/60 dark:text-neutral-400">
+        <div class="hidden grid-cols-[minmax(0,1fr)_86px_92px_126px_96px_112px_76px] items-center gap-2 border-b border-neutral-200/80 bg-neutral-50/80 px-3 py-2 text-xs font-semibold text-neutral-500 lg:grid dark:border-neutral-800 dark:bg-neutral-950/50 dark:text-neutral-400">
           <span>{{ $t('catalog.subtitles.table.file') }}</span>
           <span class="text-center">{{ $t('catalog.subtitles.table.language') }}</span>
           <span class="text-center">{{ $t('catalog.subtitles.table.torrent') }}</span>
@@ -12,7 +25,7 @@
           <span class="text-center">{{ $t('catalog.subtitles.table.actions') }}</span>
         </div>
 
-        <div v-if="pending" class="divide-y divide-neutral-200 dark:divide-neutral-800">
+        <div v-if="pending && subtitles.length === 0" class="divide-y divide-neutral-200/80 dark:divide-neutral-800/80">
           <div v-for="index in 8" :key="index" class="grid gap-3 px-3 py-3 lg:grid-cols-[minmax(0,1fr)_86px_92px_126px_96px_112px_76px] lg:items-center lg:gap-2">
             <div class="space-y-2">
               <div class="h-4 w-3/4 animate-pulse rounded bg-neutral-200 dark:bg-neutral-800" />
@@ -23,13 +36,16 @@
             <div class="h-4 w-24 animate-pulse rounded bg-neutral-100 dark:bg-neutral-800/70" />
             <div class="h-4 w-16 animate-pulse rounded bg-neutral-100 lg:justify-self-end dark:bg-neutral-800/70" />
             <div class="h-4 w-20 animate-pulse rounded bg-neutral-100 lg:justify-self-end dark:bg-neutral-800/70" />
-            <div class="h-8 w-16 animate-pulse rounded-md bg-neutral-100 lg:justify-self-center dark:bg-neutral-800/70" />
+            <div class="h-7 w-14 animate-pulse rounded-md bg-neutral-100 lg:justify-self-center dark:bg-neutral-800/70" />
           </div>
         </div>
 
         <div v-else-if="errorMessage" class="flex flex-col items-center justify-center px-4 py-16 text-center">
           <UIcon name="i-lucide-circle-alert" class="size-9 text-red-500" />
           <p class="mt-3 text-sm font-medium text-neutral-950 dark:text-white">{{ errorMessage }}</p>
+          <UButton class="mt-4" color="neutral" variant="outline" size="sm" icon="i-lucide-refresh-cw" @click="loadSubtitles">
+            {{ $t('common.retry') }}
+          </UButton>
         </div>
 
         <div v-else-if="subtitles.length === 0" class="flex flex-col items-center justify-center px-4 py-16 text-center">
@@ -38,21 +54,19 @@
           <p class="mt-1 max-w-md text-sm text-neutral-500 dark:text-neutral-400">{{ $t('catalog.subtitles.empty.description') }}</p>
         </div>
 
-        <div v-else class="divide-y divide-neutral-200 dark:divide-neutral-800">
+        <div v-else class="divide-y divide-neutral-200/80 dark:divide-neutral-800/80" :class="pending ? 'opacity-60 transition-opacity' : ''">
           <article
             v-for="subtitle in subtitles"
             :key="subtitle.id"
-            class="grid gap-3 px-3 py-3 transition-colors hover:bg-neutral-50 lg:grid-cols-[minmax(0,1fr)_86px_92px_126px_96px_112px_76px] lg:items-center lg:gap-2 lg:py-2.5 dark:hover:bg-neutral-950/70"
+            class="grid gap-3 px-3 py-3 transition-colors hover:bg-neutral-50/90 lg:grid-cols-[minmax(0,1fr)_86px_92px_126px_96px_112px_76px] lg:items-center lg:gap-2 lg:py-2.5 dark:hover:bg-neutral-950/60"
           >
             <div class="min-w-0">
               <h2 class="truncate text-sm font-medium leading-5 text-neutral-950 dark:text-white" :title="subtitleFileName(subtitle)">
                 {{ subtitleFileName(subtitle) }}
               </h2>
-              <div class="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-neutral-500 lg:hidden dark:text-neutral-400">
-                <span class="inline-flex items-center rounded border border-neutral-200 px-1.5 py-0.5 font-medium text-neutral-600 dark:border-neutral-700 dark:text-neutral-300">
-                  {{ subtitleLanguage(subtitle) }}
-                </span>
-                <span>{{ formatBytes(subtitle.size) }}</span>
+              <div class="mt-1.5 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-neutral-500 lg:hidden dark:text-neutral-400">
+                <UBadge color="neutral" variant="soft" size="sm">{{ subtitleLanguageLabel(subtitle.language) }}</UBadge>
+                <span class="tabular-nums">{{ formatBytes(subtitle.size) }}</span>
                 <span :title="formatDateTime(subtitle.createdAt, locale)">{{ formatDateOnly(subtitle.createdAt, locale) }}</span>
                 <IamUserPopover v-if="!subtitle.anonymous && subtitle.uploader?.id" :user="subtitle.uploader" :fallback="uploaderName(subtitle)" />
                 <span v-else>{{ uploaderName(subtitle) }}</span>
@@ -60,12 +74,12 @@
             </div>
 
             <div class="hidden justify-center lg:flex">
-              <UBadge color="neutral" variant="soft">{{ subtitleLanguage(subtitle) }}</UBadge>
+              <UBadge color="neutral" variant="soft" size="sm">{{ subtitleLanguageLabel(subtitle.language) }}</UBadge>
             </div>
 
             <NuxtLink
               :to="localePath(`/catalog/torrents/${subtitle.torrentId}`)"
-              class="hidden min-w-0 justify-center gap-1 text-sm font-medium text-primary-700 hover:text-primary-800 lg:inline-flex dark:text-primary-300 dark:hover:text-primary-200"
+              class="hidden min-w-0 justify-center gap-1 text-sm font-medium tabular-nums text-primary-700 hover:text-primary-800 lg:inline-flex dark:text-primary-300 dark:hover:text-primary-200"
               :title="$t('catalog.subtitles.actions.openTorrent')"
             >
               <UIcon name="i-lucide-arrow-up-right" class="size-4" />
@@ -80,7 +94,7 @@
             />
             <p v-else class="hidden truncate text-sm text-neutral-600 lg:block dark:text-neutral-300" :title="uploaderName(subtitle)">{{ uploaderName(subtitle) }}</p>
             <p class="hidden text-right text-sm font-medium tabular-nums text-neutral-950 lg:block dark:text-white">{{ formatBytes(subtitle.size) }}</p>
-            <p class="hidden text-right text-sm text-neutral-500 lg:block dark:text-neutral-400" :title="formatDateTime(subtitle.createdAt, locale)">
+            <p class="hidden text-right text-sm tabular-nums text-neutral-500 lg:block dark:text-neutral-400" :title="formatDateTime(subtitle.createdAt, locale)">
               {{ formatDateOnly(subtitle.createdAt, locale) }}
             </p>
 
@@ -137,11 +151,17 @@
 
             <form v-if="activeReportId === subtitle.id" class="grid gap-2 rounded-md border border-neutral-200 bg-neutral-50 p-3 lg:col-span-7 dark:border-neutral-800 dark:bg-neutral-950" @submit.prevent="handleReport(subtitle.id)">
               <UTextarea v-model="reportReason" :rows="2" :placeholder="$t('catalog.subtitles.report.reason')" :disabled="reportPending" />
-              <div class="flex justify-end gap-2">
-                <UButton color="neutral" variant="ghost" size="xs" type="button" @click="() => { activeReportId = 0 }">{{ $t('common.cancel') }}</UButton>
-                <UButton color="error" variant="soft" size="xs" type="submit" :loading="reportPending" :disabled="reportReason.trim().length < 5">
-                  {{ $t('catalog.subtitles.report.submit') }}
-                </UButton>
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <p v-if="reportReason.trim().length > 0 && reportReason.trim().length < 5" class="text-xs text-neutral-500 dark:text-neutral-400">
+                  {{ $t('catalog.subtitles.report.minLengthHint') }}
+                </p>
+                <span v-else />
+                <div class="flex items-center gap-2">
+                  <UButton color="neutral" variant="ghost" size="xs" type="button" @click="() => { activeReportId = 0 }">{{ $t('common.cancel') }}</UButton>
+                  <UButton color="error" variant="soft" size="xs" type="submit" :loading="reportPending" :disabled="reportReason.trim().length < 5">
+                    {{ $t('catalog.subtitles.report.submit') }}
+                  </UButton>
+                </div>
               </div>
             </form>
           </article>
@@ -149,8 +169,7 @@
       </section>
 
       <AppPager
-        v-if="total > 0"
-        class="mt-4"
+        v-if="!errorMessage && total > 0"
         :page="page"
         :total="total"
         :page-size="size"
@@ -166,6 +185,8 @@
 <script setup lang="ts">
 import { ApiError } from '~/composables/useApi'
 import type { SubtitleItem } from '~/composables/useCatalogTorrents'
+import { subtitleLanguageLabel } from '~/utils/catalogPresentation'
+import { downloadBlob } from '~/utils/download'
 import { formatBytes, formatDateOnly, formatDateTime } from '~/utils/format'
 
 definePageMeta({
@@ -184,22 +205,16 @@ const subtitles = ref<SubtitleItem[]>([])
 const total = ref(0)
 const page = ref(readPositiveIntQuery('page', 1))
 const selectedSize = ref(String(readPageSizeQuery()))
-const pending = ref(false)
+const pending = ref(true)
 const errorMessage = ref('')
 const downloadPendingId = ref(0)
 const activeReportId = ref(0)
 const reportPending = ref(false)
 const reportReason = ref('')
 const pageSizes = [20, 50, 100]
-const subtitleLanguageLabels: Record<string, string> = {
-  'zh-CN': '简体中文',
-  'zh-TW': '繁體中文',
-  'en-US': 'English',
-  'ja-JP': '日本語',
-  'ko-KR': '한국어',
-  other: 'Other'
-}
+let loadSeq = 0
 
+const numberFormatter = computed(() => new Intl.NumberFormat(locale.value))
 const size = computed(() => Number(selectedSize.value))
 const totalPages = computed(() => Math.max(1, Math.ceil(total.value / size.value)))
 const canDownloadSubtitle = computed(() => hasPermission(Permission.CatalogSubtitleDownload))
@@ -208,7 +223,9 @@ useHead(() => ({
   title: t('catalog.subtitles.metaTitle')
 }))
 
-onMounted(loadSubtitles)
+onMounted(() => {
+  void loadSubtitles()
+})
 
 function readFirstQueryValue(key: string) {
   const value = route.query[key]
@@ -226,42 +243,47 @@ function readPageSizeQuery() {
 }
 
 async function loadSubtitles() {
+  const seq = ++loadSeq
   pending.value = true
   errorMessage.value = ''
   syncQuery()
 
   try {
     let data = await catalogTorrents.listAllSubtitles(page.value, size.value)
+    if (seq !== loadSeq) return
     const nextTotal = data.total || 0
     const nextTotalPages = Math.max(1, Math.ceil(nextTotal / size.value))
     if (page.value > nextTotalPages) {
       page.value = nextTotalPages
       data = await catalogTorrents.listAllSubtitles(page.value, size.value)
+      if (seq !== loadSeq) return
     }
     subtitles.value = data.list || []
     total.value = data.total || 0
   } catch (error) {
+    if (seq !== loadSeq) return
     subtitles.value = []
     total.value = 0
     errorMessage.value = error instanceof ApiError ? error.message : t('common.requestFailed')
   } finally {
-    pending.value = false
+    if (seq === loadSeq) pending.value = false
   }
 }
 
 function goToPage(nextPage: number) {
   page.value = Math.min(Math.max(1, nextPage), totalPages.value)
-  loadSubtitles()
+  void loadSubtitles()
+  if (import.meta.client) window.scrollTo({ top: 0, behavior: 'smooth' })
 }
 
 function handlePageSizeChange(nextSize: number) {
   selectedSize.value = String(nextSize)
   page.value = 1
-  loadSubtitles()
+  void loadSubtitles()
 }
 
 function syncQuery() {
-  router.replace({
+  void router.replace({
     query: {
       ...route.query,
       page: page.value > 1 ? String(page.value) : undefined,
@@ -272,11 +294,6 @@ function syncQuery() {
 
 function subtitleFileName(subtitle: SubtitleItem) {
   return subtitle.fileName || `subtitle-${subtitle.id}`
-}
-
-function subtitleLanguage(subtitle: SubtitleItem) {
-  if (!subtitle.language) return '-'
-  return subtitleLanguageLabels[subtitle.language] || subtitle.language
 }
 
 function uploaderName(subtitle: SubtitleItem) {
@@ -337,16 +354,5 @@ async function handleReport(subtitleId: number) {
   } finally {
     reportPending.value = false
   }
-}
-
-function downloadBlob(blob: Blob, filename: string) {
-  const href = URL.createObjectURL(blob)
-  const link = document.createElement('a')
-  link.href = href
-  link.download = filename
-  document.body.appendChild(link)
-  link.click()
-  link.remove()
-  URL.revokeObjectURL(href)
 }
 </script>

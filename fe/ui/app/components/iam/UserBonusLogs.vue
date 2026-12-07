@@ -1,27 +1,26 @@
 <template>
-  <UCard class="rounded-lg">
-    <template #header>
-      <div>
-        <h2 class="text-base font-semibold text-neutral-950 dark:text-white">{{ $t('user.bonusLogs.title') }}</h2>
-        <p class="mt-1 text-sm text-neutral-500 dark:text-neutral-400">
-          {{ $t('user.bonusLogs.description') }}
-        </p>
-      </div>
-    </template>
+  <section class="app-card overflow-hidden">
+    <div class="border-b border-neutral-200/80 px-5 py-4 dark:border-neutral-800/80">
+      <h2 class="text-base font-semibold text-neutral-950 dark:text-white">{{ $t('user.bonusLogs.title') }}</h2>
+      <p class="mt-1 text-sm text-neutral-500 dark:text-neutral-400">
+        {{ $t('user.bonusLogs.description') }}
+      </p>
+    </div>
 
-    <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
-      <div class="rounded-md border border-neutral-200 bg-neutral-50 px-4 py-3 dark:border-neutral-800 dark:bg-neutral-950/50">
-        <div class="flex items-center justify-between gap-3">
-          <p class="text-xs text-neutral-500 dark:text-neutral-400">{{ $t('user.bonusLogs.balance') }}</p>
-          <UIcon name="i-lucide-wallet-cards" class="size-4 text-neutral-400" />
+    <div class="p-5">
+      <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <div class="rounded-lg border border-neutral-200/80 bg-neutral-50/70 px-4 py-3 dark:border-neutral-800/80 dark:bg-neutral-950/50">
+          <div class="flex items-center justify-between gap-3">
+            <p class="text-xs text-neutral-500 dark:text-neutral-400">{{ $t('user.bonusLogs.balance') }}</p>
+            <UIcon name="i-lucide-wallet-cards" class="size-4 text-amber-500" />
+          </div>
+          <p class="mt-1.5 text-xl font-semibold tabular-nums text-amber-700 dark:text-amber-300">{{ formatBonus(user?.stat.bonus || 0) }}</p>
         </div>
-        <p class="mt-1.5 text-xl font-semibold tabular-nums text-neutral-950 dark:text-white">{{ formatBonus(user?.stat.bonus || 0) }}</p>
-      </div>
-      <div class="rounded-md border border-neutral-200 bg-neutral-50 px-4 py-3 dark:border-neutral-800 dark:bg-neutral-950/50">
-        <div class="flex items-center justify-between gap-3">
-          <div class="flex items-center gap-1.5">
-            <p class="text-xs text-neutral-500 dark:text-neutral-400">{{ $t('user.bonusLogs.hourly') }}</p>
-            <UPopover :content="{ side: 'top', align: 'start', sideOffset: 8 }" :ui="{ content: 'w-80 p-4' }">
+        <div class="rounded-lg border border-neutral-200/80 bg-neutral-50/70 px-4 py-3 dark:border-neutral-800/80 dark:bg-neutral-950/50">
+          <div class="flex items-center justify-between gap-3">
+            <div class="flex items-center gap-1.5">
+              <p class="text-xs text-neutral-500 dark:text-neutral-400">{{ $t('user.bonusLogs.hourly') }}</p>
+              <UPopover :content="{ side: 'top', align: 'start', sideOffset: 8 }" :ui="{ content: 'w-80 max-w-[calc(100vw-2rem)] p-4' }">
               <UButton
                 color="neutral"
                 variant="ghost"
@@ -64,9 +63,12 @@
         </div>
       </div>
 
-      <div v-if="bonusLogsError" class="mt-4 flex flex-col items-center justify-center rounded-md border border-red-200 bg-red-50 px-4 py-8 text-center dark:border-red-900 dark:bg-red-950">
+      <div v-if="bonusLogsError" class="mt-4 flex flex-col items-center justify-center rounded-lg border border-red-200/80 bg-red-50/75 px-4 py-8 text-center dark:border-red-900/60 dark:bg-red-950/35">
         <UIcon name="i-lucide-circle-alert" class="size-8 text-red-500" />
         <p class="mt-3 text-sm font-medium text-red-700 dark:text-red-200">{{ bonusLogsError }}</p>
+        <UButton class="mt-4" color="neutral" variant="outline" size="xs" icon="i-lucide-refresh-cw" @click="() => { void loadBonusLogs() }">
+          {{ $t('common.retry') }}
+        </UButton>
       </div>
       <div v-else-if="bonusLogsPending && bonusLogs.length === 0" class="mt-4 space-y-3">
         <div v-for="item in 6" :key="item" class="h-14 animate-pulse rounded-md bg-neutral-100 dark:bg-neutral-800" />
@@ -96,19 +98,14 @@
               {{ log.amount >= 0 ? '+' : '' }}{{ formatBonus(log.amount) }}
             </p>
             <p class="mt-1 text-xs text-neutral-500 dark:text-neutral-400">{{ $t('user.bonusLogs.after', { balance: formatBonus(log.balanceAfter) }) }}</p>
-            <UTooltip
-              :text="formatDateTime(log.createdAt, locale)"
-              :content="{ side: 'top', sideOffset: 8 }"
-              :delay-duration="120"
-            >
-              <p class="mt-1 text-xs text-neutral-500 dark:text-neutral-400">{{ formatDateOnly(log.createdAt, locale) }}</p>
-            </UTooltip>
+            <p class="mt-1 text-xs tabular-nums text-neutral-400 dark:text-neutral-500">{{ formatDateTime(log.createdAt, locale) }}</p>
           </div>
         </article>
       </div>
 
       <AppPager
-        class="mt-4 border-t border-neutral-200 pt-4 dark:border-neutral-800"
+        v-if="!bonusLogsError && bonusLogTotal > 0"
+        class="mt-4 border-t border-neutral-200/80 pt-4 dark:border-neutral-800"
         size="sm"
         :page="bonusLogPage"
         :total="bonusLogTotal"
@@ -117,13 +114,14 @@
         @page-change="goToBonusLogPage"
       />
     </div>
-  </UCard>
+    </div>
+  </section>
 </template>
 
 <script setup lang="ts">
 import { ApiError } from '~/composables/useApi'
 import { useEconomy, type BonusLogItem } from '~/composables/useEconomy'
-import { formatDateOnly, formatDateTime } from '~/utils/format'
+import { formatDateTime } from '~/utils/format'
 
 const { t, locale } = useI18n()
 const { user, fetchUser } = useAuth()
@@ -141,7 +139,7 @@ const numberFormatter = computed(() => new Intl.NumberFormat(locale.value))
 const bonusLogTotalPages = computed(() => Math.max(1, Math.ceil(bonusLogTotal.value / bonusLogSize)))
 
 onMounted(async () => {
-  await Promise.all([
+  await Promise.allSettled([
     fetchUser(),
     loadHourlyBonus(),
     loadBonusLogs()

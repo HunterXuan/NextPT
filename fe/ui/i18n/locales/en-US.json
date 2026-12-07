@@ -54,12 +54,15 @@
     }
   },
   "common": {
+    "back": "Back",
     "cancel": "Cancel",
     "confirm": "Confirm",
     "copy": "Copy",
+    "copied": "Copied",
     "delete": "Delete",
     "clear": "Clear",
     "close": "Close",
+    "resetFilters": "Reset filters",
     "next": "Next",
     "previous": "Previous",
     "refresh": "Refresh",
@@ -161,6 +164,7 @@
       "empty": "No messages",
       "markRead": "Mark as read",
       "markAllRead": "Mark all read",
+      "markedAllRead": "All messages marked as read",
       "openTarget": "Open related item",
       "selectHint": "Select a message to read it",
       "noContent": "No message body",
@@ -190,11 +194,40 @@
       "liveHint": "Live"
     },
     "tasks": {
-      "title": "Tasks", "empty": "No tasks are available right now", "claim": "Claim", "claimed": "Task claimed", "claimReward": "Claim reward", "rewarded": "Reward claimed", "endsAt": "Ends {time}", "hours": "{value} hours",
-      "status": { "available": "Available", "disabled": "Unavailable", "active": "In progress", "completed": "Reward ready", "rewarded": "Completed", "expired": "Expired" },
-      "rewards": { "bonus": "{amount} bonus", "vip": "{amount} days VIP", "invite": "{amount} invites" },
-      "rules": { "torrents": "Publish {value} torrents", "seedHours": "Seed for {value} hours", "uploaded": "Upload {value} GiB", "roleLevel": "Reach {value}", "roleLevelFallback": "Reach the target user role" },
-      "categories": { "all": "All", "publishing": "Publishing", "sharing": "Sharing", "growth": "Growth" }
+      "title": "Tasks",
+      "empty": "No tasks are available right now",
+      "claim": "Claim",
+      "claimed": "Task claimed",
+      "claimReward": "Claim reward",
+      "rewarded": "Reward claimed",
+      "endsAt": "Ends {time}",
+      "hours": "{value} hours",
+      "status": {
+        "available": "Available",
+        "disabled": "Unavailable",
+        "active": "In progress",
+        "completed": "Reward ready",
+        "rewarded": "Completed",
+        "expired": "Expired"
+      },
+      "rewards": {
+        "bonus": "{amount} bonus",
+        "vip": "{amount} days VIP",
+        "invite": "{amount} invites"
+      },
+      "rules": {
+        "torrents": "Publish {value} torrents",
+        "seedHours": "Seed for {value} hours",
+        "uploaded": "Upload {value} GiB",
+        "roleLevel": "Reach {value}",
+        "roleLevelFallback": "Reach the target user role"
+      },
+      "categories": {
+        "all": "All",
+        "publishing": "Publishing",
+        "sharing": "Sharing",
+        "growth": "Growth"
+      }
     }
   },
   "mod": {
@@ -202,10 +235,22 @@
       "title": "Staff mailbox",
       "description": "Send a message to staff and follow its handling status here.",
       "empty": "No messages yet",
-      "actions": { "create": "New message" },
-      "filters": { "all": "All" },
-      "status": { "pending": "Pending", "processed": "Processed" },
-      "detail": { "message": "Message", "reply": "Staff reply", "waiting": "Your message was sent and is waiting for staff review.", "processedNoReply": "Staff processed this message." },
+      "actions": {
+        "create": "New message"
+      },
+      "filters": {
+        "all": "All"
+      },
+      "status": {
+        "pending": "Pending",
+        "processed": "Processed"
+      },
+      "detail": {
+        "message": "Message",
+        "reply": "Staff reply",
+        "waiting": "Your message was sent and is waiting for staff review.",
+        "processedNoReply": "Staff processed this message."
+      },
       "compose": {
         "title": "Message staff",
         "description": "Describe the issue or request. Staff will review it from the admin panel.",
@@ -307,8 +352,8 @@
           "passkey": {
             "question": "Can I share download links with others?",
             "answer": "You should not share personal download links or torrent files outside the site. Private trackers rely on account-based activity, and leaking links can affect your account and sharing data."
-        },
-        "forum": {
+          },
+          "forum": {
             "question": "Can I request resources or report issues?",
             "answer": "Yes. The forum is a good place for requests, resource feedback, subtitle notes, and rule discussion. Good feedback helps resources stay useful longer."
           }
@@ -671,7 +716,8 @@
           "adminDelete": "Delete torrent",
           "confirmAdminDelete": "Delete this torrent?",
           "deleteWarning": "This cannot be undone.",
-          "adminDeleted": "Torrent deleted"
+          "adminDeleted": "Torrent deleted",
+          "reseedDisabledHint": "Active seeders already exist"
         },
         "admin": {
           "inactive": "Inactive",
@@ -823,7 +869,8 @@
           "file": "File",
           "category": "Category",
           "title": "Title",
-          "description": "Description"
+          "description": "Description",
+          "releaseFields": "Release fields"
         },
         "preview": {
           "write": "Edit",
@@ -937,7 +984,9 @@
           "search": "Search the site for the same resource before posting.",
           "confirm": "Clearly describe version, quality, and file requirements.",
           "reward": "The selected bonus reward is held until the request is resolved."
-        }
+        },
+        "insufficientBalance": "Insufficient bonus balance",
+        "targetHasSeeders": "This torrent still has active seeders and cannot be requested for reseed."
       },
       "detail": {
         "metaTitle": "Request details",
@@ -964,7 +1013,9 @@
         "cancelConfirm": "Cancel this request?",
         "cancelHint": "The held bonus will be refunded to the requester.",
         "cancelReason": "Optional cancellation reason",
-        "cancelled": "Request cancelled"
+        "cancelled": "Request cancelled",
+        "abandonConfirm": "Abandon this claim?",
+        "abandonHint": "The request will reopen so another member can claim it."
       }
     },
     "bookmarks": {
@@ -1013,7 +1064,8 @@
       "report": {
         "reason": "Describe the issue",
         "submit": "Submit report",
-        "success": "Report submitted"
+        "success": "Report submitted",
+        "minLengthHint": "Enter at least 5 characters"
       }
     }
   },
@@ -1295,10 +1347,25 @@
         "rejectSuccess": "Torrent rejected",
         "commentPlaceholder": "Approval note is optional; rejection reason is required",
         "commentRequired": "Enter a rejection reason",
-        "status": { "all": "All statuses", "pending": "Pending", "published": "Published", "rejected": "Rejected" },
-        "filters": { "keyword": "Search title", "allCategories": "All categories" },
-        "table": { "torrent": "Torrent", "status": "Status", "uploader": "Uploader", "submittedAt": "Submitted" },
-        "fields": { "comment": "Review note" }
+        "status": {
+          "all": "All statuses",
+          "pending": "Pending",
+          "published": "Published",
+          "rejected": "Rejected"
+        },
+        "filters": {
+          "keyword": "Search title",
+          "allCategories": "All categories"
+        },
+        "table": {
+          "torrent": "Torrent",
+          "status": "Status",
+          "uploader": "Uploader",
+          "submittedAt": "Submitted"
+        },
+        "fields": {
+          "comment": "Review note"
+        }
       },
       "categories": {
         "title": "Torrent Categories",
@@ -1888,13 +1955,45 @@
         },
         "tasks": {
           "hint": "Users claim tasks themselves. Scheduled settlement calculates progress from current business data.",
-          "add": "Add task", "empty": "No tasks yet", "expand": "Expand", "collapse": "Collapse", "ruleType": "Completion condition", "cycle": "Cycle", "name": "Name", "description": "Description", "rewards": "Completion rewards", "addReward": "Add reward", "rewardType": "Reward type",
+          "add": "Add task",
+          "empty": "No tasks yet",
+          "expand": "Expand",
+          "collapse": "Collapse",
+          "ruleType": "Completion condition",
+          "cycle": "Cycle",
+          "name": "Name",
+          "description": "Description",
+          "rewards": "Completion rewards",
+          "addReward": "Add reward",
+          "rewardType": "Reward type",
           "invalid": "Provide a Simplified Chinese name and valid rewards for every task.",
-          "rules": { "torrentPublished": "Publish torrents", "seedDuration": "Raw seed time", "uploaded": "Raw uploaded traffic", "roleLevel": "Reach user role" },
-          "cycles": { "once": "Once", "weekly": "Weekly", "monthly": "Monthly" },
-          "targets": { "torrents": "Torrent count", "hours": "Seed time (hours)", "gib": "Uploaded traffic (GiB)", "role": "Target role" },
-          "rewardTypes": { "bonus": "Bonus", "vip": "VIP", "invite": "Invite" },
-          "amounts": { "bonus": "Bonus amount", "vip": "Days", "invite": "Amount" }
+          "rules": {
+            "torrentPublished": "Publish torrents",
+            "seedDuration": "Raw seed time",
+            "uploaded": "Raw uploaded traffic",
+            "roleLevel": "Reach user role"
+          },
+          "cycles": {
+            "once": "Once",
+            "weekly": "Weekly",
+            "monthly": "Monthly"
+          },
+          "targets": {
+            "torrents": "Torrent count",
+            "hours": "Seed time (hours)",
+            "gib": "Uploaded traffic (GiB)",
+            "role": "Target role"
+          },
+          "rewardTypes": {
+            "bonus": "Bonus",
+            "vip": "VIP",
+            "invite": "Invite"
+          },
+          "amounts": {
+            "bonus": "Bonus amount",
+            "vip": "Days",
+            "invite": "Amount"
+          }
         },
         "types": {
           "string": "Text",
@@ -2271,10 +2370,23 @@
         "select": "Select a message",
         "selectHint": "Select a message on the left to read and process it.",
         "updated": "Message updated",
-        "filters": { "senderId": "User ID" },
-        "status": { "all": "All statuses", "pending": "Pending", "processed": "Processed" },
-        "table": { "message": "Message", "sender": "Sender", "status": "Status", "time": "Time" },
-        "actions": { "process": "Mark processed" },
+        "filters": {
+          "senderId": "User ID"
+        },
+        "status": {
+          "all": "All statuses",
+          "pending": "Pending",
+          "processed": "Processed"
+        },
+        "table": {
+          "message": "Message",
+          "sender": "Sender",
+          "status": "Status",
+          "time": "Time"
+        },
+        "actions": {
+          "process": "Mark processed"
+        },
         "detail": {
           "current": "Current message",
           "message": "Message",
@@ -2405,6 +2517,7 @@
         "time": "Redeemed at"
       },
       "status": {
+        "pending": "Pending",
         "completed": "Completed"
       },
       "products": {

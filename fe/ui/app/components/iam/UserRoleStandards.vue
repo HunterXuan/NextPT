@@ -99,11 +99,12 @@
         >
           <button
             type="button"
-            class="h-2.5 rounded-full transition"
-            :class="roleDotClass(role, index)"
+            class="flex h-6 items-center justify-center px-1"
             :aria-label="$t('user.roleStandards.viewRole', { role: role.name })"
             @click="goTo(index)"
-          />
+          >
+            <span class="block h-2 rounded-full transition-all" :class="roleDotClass(role, index)" />
+          </button>
         </UTooltip>
       </div>
     </div>
@@ -200,14 +201,13 @@ function goTo(index: number) {
 }
 
 function roleDotClass(role: AuthRoleItem, index: number) {
-  const classes = []
+  const classes: string[] = []
   if (index === activeIndex.value) {
-    classes.push('w-8 bg-primary-500 dark:bg-primary-400')
+    classes.push('w-7 bg-primary')
+  } else if (role.id === props.user?.role.id) {
+    classes.push('w-3 bg-primary/45')
   } else {
-    classes.push('w-2.5 bg-neutral-300 hover:bg-neutral-400 dark:bg-neutral-700 dark:hover:bg-neutral-600')
-  }
-  if (role.id === props.user?.role.id && index !== activeIndex.value) {
-    classes.push('bg-primary-300 dark:bg-primary-700')
+    classes.push('w-2 bg-neutral-300 hover:bg-neutral-400 dark:bg-neutral-700 dark:hover:bg-neutral-600')
   }
   if (role.isStaff) {
     classes.push('opacity-70')

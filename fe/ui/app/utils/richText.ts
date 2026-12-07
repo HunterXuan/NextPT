@@ -41,6 +41,20 @@ export function renderUserMarkdown(input: string) {
   return markdown.render(source)
 }
 
+export function extractPlainTextExcerpt(input: string) {
+  const html = renderUserMarkdown(input || '')
+  return html
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/&nbsp;/gi, ' ')
+    .replace(/&amp;/gi, '&')
+    .replace(/&lt;/gi, '<')
+    .replace(/&gt;/gi, '>')
+    .replace(/&quot;/gi, '"')
+    .replace(/&#39;/gi, '\'')
+    .replace(/\s+/g, ' ')
+    .trim()
+}
+
 export function normalizeBBCodeToMarkdown(input: string) {
   const source = String(input || '')
   if (!hasSupportedBBCode(source)) return source

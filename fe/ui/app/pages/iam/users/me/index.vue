@@ -1,14 +1,20 @@
 <template>
-  <div class="min-h-[calc(100vh-4rem)] py-5">
-    <div class="w-full px-3 sm:px-4 lg:px-6">
+  <div class="py-5">
+    <div class="w-full space-y-4 px-3 sm:px-4 lg:px-6">
+      <IamUserCenterHeader />
+
       <div v-if="loading" class="space-y-4">
         <div class="app-card h-32 animate-pulse" />
-        <div class="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-4">
-          <div v-for="item in 4" :key="item" class="app-card h-28 animate-pulse" />
-        </div>
-        <div class="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
-          <div v-for="item in 6" :key="item" class="app-card h-28 animate-pulse" />
-        </div>
+        <div class="app-card h-28 animate-pulse" />
+        <div class="app-card h-44 animate-pulse" />
+      </div>
+
+      <div v-else-if="loadError" class="app-card flex flex-col items-center justify-center px-4 py-12 text-center">
+        <UIcon name="i-lucide-circle-alert" class="size-9 text-red-500" />
+        <p class="mt-3 text-sm font-medium text-red-700 dark:text-red-200">{{ loadError }}</p>
+        <UButton class="mt-4" color="neutral" variant="outline" size="sm" icon="i-lucide-refresh-cw" @click="() => { void loadOverview() }">
+          {{ $t('common.retry') }}
+        </UButton>
       </div>
 
       <div v-else class="space-y-4">
@@ -36,23 +42,33 @@ const { user, fetchUser, listRoles } = useAuth()
 const accounting = useAccounting()
 
 const loading = ref(true)
+const loadError = ref('')
 const traffic = ref<TrafficSummary | null>(null)
 const roles = ref<AuthRoleItem[]>([])
 const rolesPending = ref(false)
 const rolesError = ref('')
 
-onMounted(async () => {
+onMounted(() => {
+  void loadOverview()
+})
+
+async function loadOverview() {
   loading.value = true
+  loadError.value = ''
 
   try {
     await fetchUser()
     await Promise.all([loadTraffic(), loadRoles()])
-  } catch {
-    await navigateTo(localePath('/login'))
+  } catch (error) {
+    if (error instanceof ApiError && error.status === 401) {
+      await navigateTo(localePath('/login'))
+      return
+    }
+    loadError.value = error instanceof ApiError ? error.message : t('common.requestFailed')
   } finally {
     loading.value = false
   }
-})
+}
 
 async function loadTraffic() {
   try {
@@ -77,7 +93,7 @@ async function loadRoles() {
 }
 
 useSeoMeta({
-  title: t('user.metaTitle'),
+  title: () => t('user.metaTitle'),
   robots: 'noindex, nofollow'
 })
 </script>

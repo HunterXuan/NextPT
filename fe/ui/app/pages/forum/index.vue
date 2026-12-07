@@ -9,6 +9,9 @@
       <div v-else-if="nodesError" class="app-card flex flex-col items-center justify-center px-4 py-16 text-center">
         <UIcon name="i-lucide-circle-alert" class="size-9 text-red-500" />
         <p class="mt-3 text-sm font-medium text-neutral-950 dark:text-white">{{ nodesError }}</p>
+        <UButton class="mt-4" color="neutral" variant="outline" size="sm" icon="i-lucide-refresh-cw" @click="() => { void loadForumHome() }">
+          {{ $t('common.retry') }}
+        </UButton>
       </div>
 
       <div v-else-if="categories.length === 0" class="app-card flex flex-col items-center justify-center px-4 py-16 text-center">
@@ -20,23 +23,37 @@
       <div v-else class="grid gap-4 xl:grid-cols-[minmax(0,1fr)_300px] xl:items-start">
         <main class="min-w-0 space-y-3">
           <section class="app-card px-3.5 py-3">
-            <div class="-mx-1 flex min-w-0 items-center gap-1.5 overflow-x-auto px-1">
-              <button
-                v-for="category in categories"
-                :key="category.id"
-                type="button"
-                class="inline-flex h-8 shrink-0 items-center rounded-lg px-3 text-sm font-medium transition-colors"
-                :class="selectedCategoryId === category.id
-                  ? 'app-selected ring-1 ring-primary/20'
-                  : 'text-neutral-500 hover:bg-neutral-100/70 hover:text-neutral-950 dark:text-neutral-400 dark:hover:bg-neutral-800/70 dark:hover:text-white'"
-                @click="selectCategory(category)"
-              >
-                {{ categoryDisplayName(category) }}
-              </button>
+            <div class="flex items-center justify-between gap-2">
+              <div class="-mx-1 flex min-w-0 flex-1 items-center gap-1.5 overflow-x-auto px-1 py-0.5">
+                <button
+                  v-for="category in categories"
+                  :key="category.id"
+                  type="button"
+                  class="inline-flex h-8 shrink-0 items-center rounded-lg px-3 text-sm font-medium transition-colors"
+                  :class="selectedCategoryId === category.id
+                    ? 'app-selected ring-1 ring-primary/20'
+                    : 'text-neutral-500 hover:bg-neutral-100/70 hover:text-neutral-950 dark:text-neutral-400 dark:hover:bg-neutral-800/70 dark:hover:text-white'"
+                  @click="selectCategory(category)"
+                >
+                  {{ categoryDisplayName(category) }}
+                </button>
+              </div>
+              <div class="flex shrink-0 items-center gap-1.5 xl:hidden">
+                <AppPermissionButton
+                  :permission="Permission.ForumTopicCreate"
+                  color="primary"
+                  size="xs"
+                  icon="i-lucide-square-pen"
+                  :to="createTopicPath"
+                  :tooltip="$t('forum.actions.createTopic')"
+                >
+                  {{ $t('forum.actions.createTopic') }}
+                </AppPermissionButton>
+              </div>
             </div>
 
             <div v-if="selectedCategoryNodes.length > 0" class="mt-2.5 flex items-center gap-2 border-t border-neutral-100 pt-2.5 dark:border-neutral-800">
-              <div class="-mx-1 flex min-w-0 flex-1 items-center gap-1.5 overflow-x-auto px-1">
+              <div class="-mx-1 flex min-w-0 flex-1 items-center gap-1.5 overflow-x-auto px-1 py-0.5">
                 <button
                   v-for="node in selectedCategoryNodes"
                   :key="node.id"
@@ -64,16 +81,18 @@
             :topics="topics"
             :pending="topicsPending"
             :error-message="topicsError"
+            show-retry
             :empty-title="$t('forum.topicList.empty.title')"
             :empty-description="$t('forum.topicList.empty.description')"
             :empty-action-label="$t('forum.actions.createTopic')"
             :empty-action-to="createTopicPath"
             :empty-action-disabled="!canCreateTopic"
             :empty-action-disabled-text="$t('common.noPermission')"
+            @retry="loadTopics"
           />
 
           <AppPager
-            v-if="selectedNodeSlug"
+            v-if="selectedNodeSlug && !topicsError && total > 0"
             class="mt-4"
             :page="page"
             :total="total"
@@ -86,7 +105,7 @@
         </main>
 
         <aside class="app-sticky-offset space-y-3 xl:sticky">
-          <section class="app-card p-3.5">
+          <section class="app-card space-y-2 p-3.5">
             <AppPermissionButton
               :permission="Permission.ForumTopicCreate"
               color="primary"
@@ -97,6 +116,16 @@
             >
               {{ $t('forum.actions.createTopic') }}
             </AppPermissionButton>
+            <UButton
+              color="neutral"
+              variant="outline"
+              size="sm"
+              icon="i-lucide-bookmark"
+              block
+              :to="localePath('/forum/bookmarks')"
+            >
+              {{ $t('forum.sidebar.bookmarks') }}
+            </UButton>
           </section>
 
           <section v-if="selectedNode" class="app-card p-3.5">
@@ -347,6 +376,8 @@ function rememberSelection() {
   }
 }
 
+let topicsLoadSeq = 0
+
 async function loadTopics() {
   if (!selectedNodeSlug.value) {
     topics.value = []
@@ -354,6 +385,7 @@ async function loadTopics() {
     return
   }
 
+  const seq = ++topicsLoadSeq
   topicsPending.value = true
   topicsError.value = ''
   rememberSelection()
@@ -364,6 +396,7 @@ async function loadTopics() {
       page: page.value,
       size: Number(selectedSize.value)
     })
+    if (seq !== topicsLoadSeq) return
     topics.value = data.list || []
     total.value = data.total || 0
 
@@ -372,11 +405,12 @@ async function loadTopics() {
       await loadTopics()
     }
   } catch (error) {
+    if (seq !== topicsLoadSeq) return
     topics.value = []
     total.value = 0
     topicsError.value = error instanceof ApiError ? error.message : t('common.requestFailed')
   } finally {
-    topicsPending.value = false
+    if (seq === topicsLoadSeq) topicsPending.value = false
   }
 }
 
@@ -400,12 +434,14 @@ function selectNode(node: ForumNode) {
 function handlePageSizeChange(nextSize: number) {
   selectedSize.value = String(nextSize)
   page.value = 1
-  loadTopics()
+  void loadTopics()
+  if (import.meta.client) window.scrollTo({ top: 0, behavior: 'smooth' })
 }
 
 function goToPage(nextPage: number) {
   page.value = Math.min(Math.max(1, nextPage), totalPages.value)
-  loadTopics()
+  void loadTopics()
+  if (import.meta.client) window.scrollTo({ top: 0, behavior: 'smooth' })
 }
 
 function syncQuery() {

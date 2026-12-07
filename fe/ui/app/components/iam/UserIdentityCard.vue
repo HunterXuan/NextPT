@@ -26,10 +26,10 @@
         </div>
       </div>
 
-      <dl class="grid gap-2 text-sm sm:grid-cols-2 lg:w-[min(380px,36vw)]">
-        <div v-for="item in identityItems" :key="item.label" class="rounded-lg border border-neutral-200/75 bg-neutral-50/75 px-3 py-2 dark:border-neutral-800 dark:bg-neutral-950/60">
+      <dl class="grid gap-2 text-sm sm:grid-cols-2 lg:shrink-0">
+        <div v-for="item in identityItems" :key="item.label" class="min-w-28 rounded-lg border border-neutral-200/75 bg-neutral-50/75 px-3 py-2 dark:border-neutral-800 dark:bg-neutral-950/60">
           <dt class="text-xs text-neutral-500 dark:text-neutral-400">{{ item.label }}</dt>
-          <dd class="mt-1 truncate font-medium text-neutral-950 dark:text-white">{{ item.value }}</dd>
+          <dd class="mt-1 whitespace-nowrap font-medium tabular-nums text-neutral-950 dark:text-white">{{ item.value }}</dd>
         </div>
       </dl>
     </div>

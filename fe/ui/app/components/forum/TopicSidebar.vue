@@ -1,29 +1,33 @@
 <template>
-  <aside class="app-sticky-offset space-y-6 lg:sticky">
-    <UCard class="rounded-lg">
-      <template #header>
-        <h2 class="text-base font-semibold text-neutral-950 dark:text-white">{{ t('forum.detail.info.title') }}</h2>
-      </template>
+  <aside class="app-sticky-offset space-y-4 lg:sticky lg:max-h-[calc(100vh-var(--app-sticky-top,5rem)-1rem)] lg:overflow-y-auto">
+    <section class="app-card overflow-hidden">
+      <div class="border-b border-neutral-200/80 px-4 py-3 dark:border-neutral-800/80">
+        <h2 class="text-sm font-semibold text-neutral-950 dark:text-white">{{ t('forum.detail.info.title') }}</h2>
+      </div>
 
-      <dl class="space-y-3 text-sm">
+      <dl class="space-y-2.5 p-4 text-sm">
         <div class="flex items-center justify-between gap-3">
           <dt class="text-neutral-500 dark:text-neutral-400">{{ t('forum.detail.info.topic') }}</dt>
-          <dd class="font-medium text-neutral-950 dark:text-white">#{{ topic.id }}</dd>
+          <dd class="font-medium tabular-nums text-neutral-950 dark:text-white">#{{ topic.id }}</dd>
         </div>
         <div class="flex items-center justify-between gap-3">
           <dt class="text-neutral-500 dark:text-neutral-400">{{ t('forum.detail.info.views') }}</dt>
-          <dd class="font-medium text-neutral-950 dark:text-white">{{ numberFormatter.format(topic.views) }}</dd>
+          <dd class="font-medium tabular-nums text-neutral-950 dark:text-white">{{ numberFormatter.format(topic.views) }}</dd>
         </div>
         <div class="flex items-center justify-between gap-3">
           <dt class="text-neutral-500 dark:text-neutral-400">{{ t('forum.detail.info.replies') }}</dt>
-          <dd class="font-medium text-neutral-950 dark:text-white">{{ numberFormatter.format(topic.replyCount) }}</dd>
+          <dd class="font-medium tabular-nums text-neutral-950 dark:text-white">{{ numberFormatter.format(topic.replyCount) }}</dd>
         </div>
         <div class="flex items-center justify-between gap-3">
           <dt class="text-neutral-500 dark:text-neutral-400">{{ t('forum.detail.info.status') }}</dt>
-          <dd class="font-medium text-neutral-950 dark:text-white">{{ topicStatusText }}</dd>
+          <dd class="flex flex-wrap justify-end gap-1">
+            <UBadge v-if="topic.isSticky" color="warning" variant="soft" size="xs">{{ t('forum.detail.info.statusSticky') }}</UBadge>
+            <UBadge v-if="topic.isLocked" color="neutral" variant="soft" size="xs">{{ t('forum.detail.info.statusLocked') }}</UBadge>
+            <UBadge v-if="!topic.isSticky && !topic.isLocked" color="success" variant="soft" size="xs">{{ t('forum.detail.info.statusNormal') }}</UBadge>
+          </dd>
         </div>
       </dl>
-    </UCard>
+    </section>
 
     <RewardPanel
       :title="t('forum.detail.reward.title')"
@@ -33,82 +37,93 @@
       :submit-reward="submitReward"
     />
 
-    <UCard v-if="canManageTopic" class="rounded-lg">
-      <template #header>
-        <h2 class="text-base font-semibold text-neutral-950 dark:text-white">{{ t('forum.detail.admin.title') }}</h2>
-      </template>
-
-      <div class="grid grid-cols-2 gap-2">
-        <UButton
-          color="neutral"
-          variant="outline"
-          class="justify-center"
-          :icon="topic.isLocked ? 'i-lucide-lock-open' : 'i-lucide-lock'"
-          :loading="adminActionPending === 'lock'"
-          @click="$emit('adminAction', topic.isLocked ? 'unlock' : 'lock')"
-        >
-          {{ topic.isLocked ? t('forum.detail.admin.unlock') : t('forum.detail.admin.lock') }}
-        </UButton>
-        <UButton
-          color="neutral"
-          variant="outline"
-          class="justify-center"
-          :icon="topic.isSticky ? 'i-lucide-pin-off' : 'i-lucide-pin'"
-          :loading="adminActionPending === 'pin'"
-          @click="$emit('adminAction', topic.isSticky ? 'unpin' : 'pin')"
-        >
-          {{ topic.isSticky ? t('forum.detail.admin.unpin') : t('forum.detail.admin.pin') }}
-        </UButton>
+    <section v-if="canManageTopic" class="app-card overflow-hidden">
+      <div class="border-b border-neutral-200/80 px-4 py-3 dark:border-neutral-800/80">
+        <h2 class="text-sm font-semibold text-neutral-950 dark:text-white">{{ t('forum.detail.admin.title') }}</h2>
       </div>
 
-      <form class="mt-4 grid gap-2 border-t border-neutral-200 pt-4 dark:border-neutral-800" @submit.prevent="$emit('move')">
-        <UFormField :label="t('forum.detail.admin.moveTo')">
-          <USelect
-            :model-value="moveNodeIdValue"
-            class="w-full"
-            size="lg"
-            :ui="{ base: 'h-10 w-full' }"
-            :items="adminNodeOptions"
-            value-key="value"
-            :disabled="adminNodesPending || adminActionPending === 'move'"
-            @update:model-value="moveNodeIdValue = Number($event || 0)"
-          />
-        </UFormField>
-        <UButton type="submit" color="primary" variant="soft" icon="i-lucide-move-right" :loading="adminActionPending === 'move'" :disabled="!moveNodeIdValue || moveNodeIdValue === topic.nodeId">
-          {{ t('forum.detail.admin.move') }}
-        </UButton>
-        <p v-if="adminError" class="text-sm text-red-600 dark:text-red-300">{{ adminError }}</p>
-      </form>
-
-      <div class="mt-4 border-t border-neutral-200 pt-4 dark:border-neutral-800">
-        <UPopover
-          :open="deleteConfirmOpen"
-          :content="{ side: 'top', align: 'center', sideOffset: 8 }"
-          :ui="{ content: 'w-72 p-3' }"
-          @update:open="setDeleteConfirmOpen"
-        >
-          <UButton color="error" variant="soft" icon="i-lucide-trash-2" block :loading="adminActionPending === 'delete'" :disabled="adminActionPending === 'delete'">
-            {{ t('forum.detail.admin.delete') }}
+      <div class="space-y-4 p-4">
+        <div class="grid grid-cols-2 gap-2">
+          <UButton
+            color="neutral"
+            variant="outline"
+            size="sm"
+            class="justify-center"
+            :icon="topic.isLocked ? 'i-lucide-lock-open' : 'i-lucide-lock'"
+            :loading="adminActionPending === 'lock'"
+            :disabled="Boolean(adminActionPending)"
+            @click="$emit('adminAction', topic.isLocked ? 'unlock' : 'lock')"
+          >
+            {{ topic.isLocked ? t('forum.detail.admin.unlock') : t('forum.detail.admin.lock') }}
           </UButton>
+          <UButton
+            color="neutral"
+            variant="outline"
+            size="sm"
+            class="justify-center"
+            :icon="topic.isSticky ? 'i-lucide-pin-off' : 'i-lucide-pin'"
+            :loading="adminActionPending === 'pin'"
+            :disabled="Boolean(adminActionPending)"
+            @click="$emit('adminAction', topic.isSticky ? 'unpin' : 'pin')"
+          >
+            {{ topic.isSticky ? t('forum.detail.admin.unpin') : t('forum.detail.admin.pin') }}
+          </UButton>
+        </div>
 
-          <template #content="{ close }">
-            <div class="space-y-3">
-              <p class="text-sm font-medium text-neutral-950 dark:text-white">
-                {{ t('forum.detail.admin.confirmDelete') }}
-              </p>
-              <div class="flex justify-end gap-2">
-                <UButton color="neutral" variant="ghost" size="xs" type="button" @click="closeDeletePopover(close)">
-                  {{ t('common.cancel') }}
-                </UButton>
-                <UButton color="error" size="xs" type="button" icon="i-lucide-trash-2" :loading="adminActionPending === 'delete'" :disabled="adminActionPending === 'delete'" @click="confirmDelete(close)">
-                  {{ t('forum.detail.admin.delete') }}
-                </UButton>
+        <form class="grid gap-2 border-t border-neutral-200/80 pt-4 dark:border-neutral-800/80" @submit.prevent="$emit('move')">
+          <UFormField :label="t('forum.detail.admin.moveTo')">
+            <USelect
+              :model-value="moveNodeIdValue"
+              class="w-full"
+              :items="adminNodeOptions"
+              value-key="value"
+              :disabled="adminNodesPending || Boolean(adminActionPending)"
+              @update:model-value="moveNodeIdValue = Number($event || 0)"
+            />
+          </UFormField>
+          <UButton type="submit" color="primary" variant="soft" size="sm" icon="i-lucide-move-right" :loading="adminActionPending === 'move'" :disabled="Boolean(adminActionPending) || !moveNodeIdValue || moveNodeIdValue === topic.nodeId">
+            {{ t('forum.detail.admin.move') }}
+          </UButton>
+        </form>
+
+        <UAlert
+          v-if="adminError"
+          color="error"
+          variant="soft"
+          icon="i-lucide-circle-alert"
+          :title="adminError"
+        />
+
+        <div class="border-t border-neutral-200/80 pt-4 dark:border-neutral-800/80">
+          <UPopover
+            :open="deleteConfirmOpen"
+            :content="{ side: 'top', align: 'center', sideOffset: 8 }"
+            :ui="{ content: 'w-72 p-3' }"
+            @update:open="setDeleteConfirmOpen"
+          >
+            <UButton color="error" variant="soft" size="sm" icon="i-lucide-trash-2" block :loading="adminActionPending === 'delete'" :disabled="Boolean(adminActionPending)">
+              {{ t('forum.detail.admin.delete') }}
+            </UButton>
+
+            <template #content="{ close }">
+              <div class="space-y-3">
+                <p class="text-sm font-medium text-neutral-950 dark:text-white">
+                  {{ t('forum.detail.admin.confirmDelete') }}
+                </p>
+                <div class="flex justify-end gap-2">
+                  <UButton color="neutral" variant="ghost" size="xs" type="button" :disabled="adminActionPending === 'delete'" @click="closeDeletePopover(close)">
+                    {{ t('common.cancel') }}
+                  </UButton>
+                  <UButton color="error" size="xs" type="button" icon="i-lucide-trash-2" :loading="adminActionPending === 'delete'" :disabled="adminActionPending === 'delete'" @click="$emit('delete')">
+                    {{ t('forum.detail.admin.delete') }}
+                  </UButton>
+                </div>
               </div>
-            </div>
-          </template>
-        </UPopover>
+            </template>
+          </UPopover>
+        </div>
       </div>
-    </UCard>
+    </section>
   </aside>
 </template>
 
@@ -154,11 +169,13 @@ const moveNodeIdValue = computed({
   get: () => props.moveNodeId,
   set: (value) => emit('update:moveNodeId', value)
 })
-const topicStatusText = computed(() => {
-  if (props.topic.isLocked) return t('forum.detail.info.statusLocked')
-  if (props.topic.isSticky) return t('forum.detail.info.statusSticky')
-  return t('forum.detail.info.statusNormal')
+
+watch(() => props.adminActionPending, (pending, prev) => {
+  if (prev === 'delete' && !pending && !props.adminError) {
+    deleteConfirmOpen.value = false
+  }
 })
+
 const adminNodeGroups = computed(() => {
   const nodesByCategory = new Map<number, AdminForumNode[]>()
   for (const node of props.adminNodes) {
@@ -193,11 +210,11 @@ const adminNodeOptions = computed(() => adminNodeGroups.value.flatMap(group => g
 }))))
 
 function forumNodeName(node: AdminForumNode) {
-  return localizeI18nName(node.nameI18N as any, locale.value, node.slug || `#${node.id}`)
+  return localizeI18nName(node.nameI18N as Record<string, string>, locale.value, node.slug || `#${node.id}`)
 }
 
 function adminCategoryName(category: AdminForumCategory) {
-  return localizeI18nName(category.nameI18N as any, locale.value, t('forum.fallback.category'))
+  return localizeI18nName(category.nameI18N as Record<string, string>, locale.value, t('forum.fallback.category'))
 }
 
 function setDeleteConfirmOpen(value: boolean) {
@@ -208,10 +225,5 @@ function setDeleteConfirmOpen(value: boolean) {
 function closeDeletePopover(close?: () => void) {
   deleteConfirmOpen.value = false
   close?.()
-}
-
-function confirmDelete(close?: () => void) {
-  emit('delete')
-  closeDeletePopover(close)
 }
 </script>

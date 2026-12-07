@@ -2,17 +2,35 @@
   <div class="min-h-[calc(100vh-4rem)] py-5">
     <div class="w-full px-3 sm:px-4 lg:px-6">
       <div v-if="pending && !request" class="grid gap-4 lg:grid-cols-[minmax(0,1fr)_300px]">
-        <div class="h-80 animate-pulse rounded-lg bg-white dark:bg-neutral-900" />
-        <div class="h-64 animate-pulse rounded-lg bg-white dark:bg-neutral-900" />
+        <div class="app-card h-80 animate-pulse" />
+        <div class="app-card h-64 animate-pulse" />
       </div>
 
-      <section v-else-if="errorMessage && !request" class="rounded-lg border border-red-200 bg-red-50 p-5 text-sm text-red-700 dark:border-red-900 dark:bg-red-950 dark:text-red-200">
-        <p>{{ errorMessage }}</p>
-        <UButton class="mt-3" color="error" variant="soft" icon="i-lucide-rotate-cw" @click="loadRequest">{{ $t('common.retry') }}</UButton>
+      <section v-else-if="errorMessage && !request" class="app-card flex flex-col items-center justify-center px-4 py-16 text-center">
+        <UIcon name="i-lucide-circle-alert" class="size-9 text-red-500" />
+        <p class="mt-3 text-sm font-medium text-neutral-950 dark:text-white">{{ errorMessage }}</p>
+        <div class="mt-4 flex flex-wrap items-center justify-center gap-2">
+          <UButton color="neutral" variant="outline" size="sm" icon="i-lucide-refresh-cw" @click="() => { void loadRequest() }">
+            {{ $t('common.retry') }}
+          </UButton>
+          <UButton color="neutral" variant="ghost" size="sm" icon="i-lucide-arrow-left" :to="localePath('/catalog/requests')">
+            {{ $t('common.back') }}
+          </UButton>
+        </div>
       </section>
 
       <div v-else-if="request" class="grid gap-4 lg:grid-cols-[minmax(0,1fr)_300px] lg:items-start">
         <main class="min-w-0 space-y-3">
+          <nav class="flex items-center text-xs text-neutral-500 dark:text-neutral-400">
+            <NuxtLink
+              :to="localePath('/catalog/requests')"
+              class="inline-flex items-center gap-1 font-medium transition-colors hover:text-primary dark:hover:text-primary"
+            >
+              <UIcon name="i-lucide-arrow-left" class="size-3.5" />
+              <span>{{ $t('catalog.requests.title') }}</span>
+            </NuxtLink>
+          </nav>
+
           <section class="app-card overflow-hidden">
             <div class="p-4">
               <div class="flex flex-wrap items-center gap-2">
@@ -24,12 +42,14 @@
               <div class="mt-2 flex flex-wrap items-center gap-x-2 text-xs text-neutral-500 dark:text-neutral-400">
                 <IamUserPopover :user="request.requester" class="font-medium text-neutral-600 dark:text-neutral-300" />
                 <span>/</span>
-                <UTooltip :text="formatDateTime(request.createdAt, locale)" :delay-duration="600"><span>{{ formatRelativeDateTime(request.createdAt, locale) }}</span></UTooltip>
+                <UTooltip :text="formatDateTime(request.createdAt, locale)" :delay-duration="600">
+                  <span>{{ formatRelativeDateTime(request.createdAt, locale) }}</span>
+                </UTooltip>
               </div>
             </div>
-            <div class="border-t border-neutral-200 px-4 py-4 dark:border-neutral-800">
+            <div v-if="renderedDescription" class="border-t border-neutral-200 px-4 py-4 dark:border-neutral-800">
               <h2 class="text-sm font-semibold text-neutral-950 dark:text-white">{{ $t('catalog.requests.fields.description') }}</h2>
-              <div v-if="renderedDescription" class="rich-text mt-3" v-html="renderedDescription" />
+              <div class="rich-text mt-3" v-html="renderedDescription" />
             </div>
           </section>
 
@@ -69,7 +89,13 @@
             </div>
             <div class="p-4">
               <dl class="divide-y divide-neutral-100 text-sm dark:divide-neutral-800">
-                <div class="flex items-center justify-between gap-3 pb-2.5"><dt class="text-neutral-500 dark:text-neutral-400">{{ $t('catalog.requests.fields.reward') }}</dt><dd class="inline-flex items-center gap-1 font-semibold text-amber-600 dark:text-amber-400"><UIcon name="i-lucide-coins" class="size-4" />{{ numberFormatter.format(request.rewardAmount) }}</dd></div>
+                <div class="flex items-center justify-between gap-3 pb-2.5">
+                  <dt class="text-neutral-500 dark:text-neutral-400">{{ $t('catalog.requests.fields.reward') }}</dt>
+                  <dd class="inline-flex items-center gap-1 font-semibold tabular-nums text-amber-600 dark:text-amber-400">
+                    <UIcon name="i-lucide-coins" class="size-4" />
+                    {{ numberFormatter.format(request.rewardAmount) }}
+                  </dd>
+                </div>
                 <div class="grid grid-cols-[80px_minmax(0,1fr)] gap-3 py-2.5">
                   <dt class="text-neutral-500 dark:text-neutral-400">{{ $t('catalog.requests.fields.claimer') }}</dt>
                   <dd class="truncate text-right font-medium">
@@ -81,7 +107,10 @@
                     <span v-else class="text-neutral-400">-</span>
                   </dd>
                 </div>
-                <div v-if="request.claimExpiresAt" class="grid grid-cols-[80px_minmax(0,1fr)] gap-3 pt-2.5"><dt class="text-neutral-500 dark:text-neutral-400">{{ $t('catalog.requests.fields.claimExpiresAt') }}</dt><dd class="text-right font-medium text-neutral-950 dark:text-white">{{ formatDateTime(request.claimExpiresAt, locale) }}</dd></div>
+                <div v-if="request.claimExpiresAt" class="grid grid-cols-[80px_minmax(0,1fr)] gap-3 pt-2.5">
+                  <dt class="text-neutral-500 dark:text-neutral-400">{{ $t('catalog.requests.fields.claimExpiresAt') }}</dt>
+                  <dd class="text-right font-medium tabular-nums text-neutral-950 dark:text-white">{{ formatDateTime(request.claimExpiresAt, locale) }}</dd>
+                </div>
               </dl>
 
               <div v-if="request.status === CatalogRequestStatus.Cancelled && request.cancelReason" class="mt-3 border-t border-red-100 pt-3 text-sm dark:border-red-950">
@@ -93,39 +122,122 @@
 
           <section v-if="hasActions" class="app-card p-3">
             <div class="grid gap-2">
-              <UButton v-if="request.actions.canClaim" color="primary" icon="i-lucide-hand" block :loading="actionPending === 'claim'" @click="handleClaim">{{ $t('catalog.requests.actions.claim') }}</UButton>
-              <UButton v-if="request.actions.canAbandon" color="neutral" variant="outline" icon="i-lucide-log-out" block :loading="actionPending === 'abandon'" @click="handleAbandon">{{ $t('catalog.requests.actions.abandon') }}</UButton>
+              <UButton
+                v-if="request.actions.canClaim"
+                color="primary"
+                icon="i-lucide-hand"
+                block
+                :loading="actionPending === 'claim'"
+                :disabled="Boolean(actionPending)"
+                @click="handleClaim"
+              >
+                {{ $t('catalog.requests.actions.claim') }}
+              </UButton>
+
+              <UPopover v-if="request.actions.canAbandon" :content="{ side: 'bottom', align: 'end', sideOffset: 8 }" :ui="{ content: 'w-64 p-3' }">
+                <UButton
+                  color="neutral"
+                  variant="outline"
+                  icon="i-lucide-log-out"
+                  block
+                  :loading="actionPending === 'abandon'"
+                  :disabled="Boolean(actionPending)"
+                >
+                  {{ $t('catalog.requests.actions.abandon') }}
+                </UButton>
+                <template #content="{ close }">
+                  <p class="text-sm font-medium text-neutral-950 dark:text-white">{{ $t('catalog.requests.actions.abandonConfirm') }}</p>
+                  <p class="mt-1 text-xs leading-5 text-neutral-500 dark:text-neutral-400">{{ $t('catalog.requests.actions.abandonHint') }}</p>
+                  <div class="mt-3 flex justify-end gap-2">
+                    <UButton color="neutral" variant="ghost" size="xs" :disabled="actionPending === 'abandon'" @click="close">{{ $t('common.cancel') }}</UButton>
+                    <UButton color="warning" size="xs" :loading="actionPending === 'abandon'" @click="handleAbandon(close)">{{ $t('common.confirm') }}</UButton>
+                  </div>
+                </template>
+              </UPopover>
 
               <div v-if="request.actions.canSubmit && request.requestType === CatalogRequestType.Torrent" class="rounded-md border border-neutral-200 p-3 dark:border-neutral-800">
                 <UFormField :label="$t('catalog.requests.fields.resultTorrent')">
-                  <UInput v-model.number="resultTorrentId" type="number" min="1" :placeholder="$t('catalog.requests.detail.resultTorrentPlaceholder')" />
+                  <UInput
+                    v-model="resultTorrentId"
+                    class="w-full"
+                    type="number"
+                    min="1"
+                    inputmode="numeric"
+                    :disabled="Boolean(actionPending)"
+                    :placeholder="$t('catalog.requests.detail.resultTorrentPlaceholder')"
+                  />
                 </UFormField>
-                <UButton class="mt-2" color="primary" variant="soft" icon="i-lucide-send" block :loading="actionPending === 'submit'" :disabled="resultTorrentId <= 0" @click="handleSubmitResult">{{ $t('catalog.requests.actions.submit') }}</UButton>
+                <UButton
+                  class="mt-2"
+                  color="primary"
+                  variant="soft"
+                  icon="i-lucide-send"
+                  block
+                  :loading="actionPending === 'submit'"
+                  :disabled="parsedResultTorrentId <= 0 || Boolean(actionPending)"
+                  @click="handleSubmitResult"
+                >
+                  {{ $t('catalog.requests.actions.submit') }}
+                </UButton>
               </div>
-              <UButton v-else-if="request.actions.canSubmit" color="primary" variant="soft" icon="i-lucide-send" block :loading="actionPending === 'submit'" @click="handleSubmitResult">{{ $t('catalog.requests.actions.submitReseed') }}</UButton>
+              <UButton
+                v-else-if="request.actions.canSubmit"
+                color="primary"
+                variant="soft"
+                icon="i-lucide-send"
+                block
+                :loading="actionPending === 'submit'"
+                :disabled="Boolean(actionPending)"
+                @click="handleSubmitResult"
+              >
+                {{ $t('catalog.requests.actions.submitReseed') }}
+              </UButton>
 
               <UPopover v-if="request.actions.canComplete" :content="{ side: 'bottom', align: 'end', sideOffset: 8 }" :ui="{ content: 'w-64 p-3' }">
-                <UButton color="success" icon="i-lucide-circle-check" block :loading="actionPending === 'complete'">{{ $t('catalog.requests.actions.complete') }}</UButton>
+                <UButton
+                  color="success"
+                  icon="i-lucide-circle-check"
+                  block
+                  :loading="actionPending === 'complete'"
+                  :disabled="Boolean(actionPending)"
+                >
+                  {{ $t('catalog.requests.actions.complete') }}
+                </UButton>
                 <template #content="{ close }">
                   <p class="text-sm font-medium text-neutral-950 dark:text-white">{{ $t('catalog.requests.actions.completeConfirm') }}</p>
                   <p class="mt-1 text-xs leading-5 text-neutral-500 dark:text-neutral-400">{{ $t('catalog.requests.actions.completeHint') }}</p>
-                  <div class="mt-3 flex justify-end gap-2"><UButton color="neutral" variant="ghost" size="xs" @click="close">{{ $t('common.cancel') }}</UButton><UButton color="success" size="xs" :loading="actionPending === 'complete'" @click="handleComplete(close)">{{ $t('common.confirm') }}</UButton></div>
+                  <div class="mt-3 flex justify-end gap-2">
+                    <UButton color="neutral" variant="ghost" size="xs" :disabled="actionPending === 'complete'" @click="close">{{ $t('common.cancel') }}</UButton>
+                    <UButton color="success" size="xs" :loading="actionPending === 'complete'" @click="handleComplete(close)">{{ $t('common.confirm') }}</UButton>
+                  </div>
                 </template>
               </UPopover>
 
               <UPopover v-if="request.actions.canCancel" :content="{ side: 'bottom', align: 'end', sideOffset: 8 }" :ui="{ content: 'w-72 p-3' }">
-                <UButton color="error" variant="soft" icon="i-lucide-x-circle" block :loading="actionPending === 'cancel'">{{ $t('catalog.requests.actions.cancel') }}</UButton>
+                <UButton
+                  color="error"
+                  variant="soft"
+                  icon="i-lucide-x-circle"
+                  block
+                  :loading="actionPending === 'cancel'"
+                  :disabled="Boolean(actionPending)"
+                >
+                  {{ $t('catalog.requests.actions.cancel') }}
+                </UButton>
                 <template #content="{ close }">
                   <p class="text-sm font-medium text-neutral-950 dark:text-white">{{ $t('catalog.requests.actions.cancelConfirm') }}</p>
                   <p class="mt-1 text-xs leading-5 text-neutral-500 dark:text-neutral-400">{{ $t('catalog.requests.actions.cancelHint') }}</p>
-                  <UTextarea v-model="cancelReason" class="mt-3 w-full" :rows="2" :placeholder="$t('catalog.requests.actions.cancelReason')" />
-                  <div class="mt-3 flex justify-end gap-2"><UButton color="neutral" variant="ghost" size="xs" @click="close">{{ $t('common.cancel') }}</UButton><UButton color="error" size="xs" :loading="actionPending === 'cancel'" @click="handleCancel(close)">{{ $t('common.confirm') }}</UButton></div>
+                  <UTextarea v-model="cancelReason" class="mt-3 w-full" :rows="2" :disabled="actionPending === 'cancel'" :placeholder="$t('catalog.requests.actions.cancelReason')" />
+                  <div class="mt-3 flex justify-end gap-2">
+                    <UButton color="neutral" variant="ghost" size="xs" :disabled="actionPending === 'cancel'" @click="close">{{ $t('common.cancel') }}</UButton>
+                    <UButton color="error" size="xs" :loading="actionPending === 'cancel'" @click="handleCancel(close)">{{ $t('common.confirm') }}</UButton>
+                  </div>
                 </template>
               </UPopover>
             </div>
           </section>
 
-          <section v-if="errorMessage" class="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700 dark:border-red-900 dark:bg-red-950 dark:text-red-200">{{ errorMessage }}</section>
+          <UAlert v-if="errorMessage" color="error" variant="soft" icon="i-lucide-circle-alert" :title="errorMessage" />
         </aside>
 
         <CatalogCommentSection
@@ -150,7 +262,7 @@
           @submit="handleCommentSubmit"
           @page-change="goToCommentPage"
           @toggle-like="handleCommentLike"
-          @reward-success="loadComments"
+          @reward-success="() => { void loadComments() }"
           @report="handleCommentReport"
         />
       </div>
@@ -182,7 +294,7 @@ const categories = ref<CatalogCategory[]>([])
 const pending = ref(true)
 const errorMessage = ref('')
 const actionPending = ref('')
-const resultTorrentId = ref(0)
+const resultTorrentId = ref('')
 const cancelReason = ref('')
 const comments = ref<CommentItem[]>([])
 const commentTotal = ref(0)
@@ -197,9 +309,14 @@ const commentLikePendingId = ref(0)
 const activeCommentReportId = ref(0)
 const commentReportReason = ref('')
 const commentReportPending = ref(false)
-const numberFormatter = computed(() => new Intl.NumberFormat(locale.value, { maximumFractionDigits: 1 }))
+let pageLoadSeq = 0
 
+const numberFormatter = computed(() => new Intl.NumberFormat(locale.value, { maximumFractionDigits: 1 }))
 const requestId = computed(() => Number(route.params.id))
+const parsedResultTorrentId = computed(() => {
+  const n = Number(resultTorrentId.value)
+  return Number.isInteger(n) && n > 0 ? n : 0
+})
 const renderedDescription = computed(() => renderUserMarkdown(request.value?.description || '').trim())
 const canCreateCatalogComment = computed(() => hasPermission(Permission.CatalogCommentCreate))
 const requestTypeLabel = computed(() => request.value?.requestType === CatalogRequestType.Reseed ? t('catalog.requests.types.reseed') : t('catalog.requests.types.torrent'))
@@ -213,17 +330,41 @@ const hasActions = computed(() => request.value ? Object.values(request.value.ac
 
 useHead(() => ({ title: request.value?.title || t('catalog.requests.detail.metaTitle') }))
 
-onMounted(async () => {
-  await Promise.all([loadCategories(), loadRequest()])
-  await loadComments()
+onMounted(() => {
+  void loadPage()
 })
 
-async function loadCategories() {
-  try { categories.value = (await catalogApi.listCategories()).list || [] } catch { categories.value = [] }
+watch(requestId, (nextId, prevId) => {
+  if (nextId === prevId) return
+  resultTorrentId.value = ''
+  cancelReason.value = ''
+  commentPage.value = 1
+  commentContent.value = ''
+  activeCommentReportId.value = 0
+  commentReportReason.value = ''
+  void loadPage()
+})
+
+async function loadPage() {
+  const seq = ++pageLoadSeq
+  await Promise.all([loadCategories(), loadRequest(seq)])
+  if (seq === pageLoadSeq && request.value) {
+    await loadComments(seq)
+  }
 }
 
-async function loadRequest() {
+async function loadCategories() {
+  if (categories.value.length > 0) return
+  try {
+    categories.value = (await catalogApi.listCategories()).list || []
+  } catch {
+    categories.value = []
+  }
+}
+
+async function loadRequest(seq = ++pageLoadSeq) {
   if (!Number.isInteger(requestId.value) || requestId.value <= 0) {
+    request.value = null
     errorMessage.value = t('catalog.requests.detail.invalidId')
     pending.value = false
     return
@@ -231,17 +372,20 @@ async function loadRequest() {
   pending.value = true
   errorMessage.value = ''
   try {
-    request.value = await requestApi.getRequest(requestId.value)
+    const data = await requestApi.getRequest(requestId.value)
+    if (seq !== pageLoadSeq) return
+    request.value = data
   } catch (error) {
+    if (seq !== pageLoadSeq) return
     request.value = null
     errorMessage.value = apiErrorMessage(error)
   } finally {
-    pending.value = false
+    if (seq === pageLoadSeq) pending.value = false
   }
 }
 
-async function runAction(name: string, action: () => Promise<void>, successKey: string, refreshUser = false) {
-  if (actionPending.value) return
+async function runAction(name: string, action: () => Promise<void>, successKey: string, refreshUser = false): Promise<boolean> {
+  if (actionPending.value) return false
   actionPending.value = name
   errorMessage.value = ''
   try {
@@ -249,44 +393,59 @@ async function runAction(name: string, action: () => Promise<void>, successKey: 
     if (refreshUser) await fetchUser()
     toast.add({ title: t(successKey), color: 'success', icon: 'i-lucide-circle-check' })
     await loadRequest()
+    return true
   } catch (error) {
     errorMessage.value = apiErrorMessage(error)
+    return false
   } finally {
     actionPending.value = ''
   }
 }
 
-function handleClaim() { return runAction('claim', () => requestApi.claimRequest(requestId.value), 'catalog.requests.actions.claimed') }
-function handleAbandon() { return runAction('abandon', () => requestApi.abandonRequest(requestId.value), 'catalog.requests.actions.abandoned') }
-function handleSubmitResult() { return runAction('submit', () => requestApi.submitRequest(requestId.value, resultTorrentId.value), 'catalog.requests.actions.submitted') }
+async function handleClaim() {
+  await runAction('claim', () => requestApi.claimRequest(requestId.value), 'catalog.requests.actions.claimed')
+}
+
+async function handleAbandon(close: () => void) {
+  const ok = await runAction('abandon', () => requestApi.abandonRequest(requestId.value), 'catalog.requests.actions.abandoned')
+  if (ok) close()
+}
+
+async function handleSubmitResult() {
+  const resultId = request.value?.requestType === CatalogRequestType.Torrent ? parsedResultTorrentId.value : 0
+  await runAction('submit', () => requestApi.submitRequest(requestId.value, resultId), 'catalog.requests.actions.submitted')
+}
+
 async function handleComplete(close: () => void) {
   const action = hasPermission(Permission.AdminCatalogRequestManage)
     ? () => requestApi.completeRequestByAdmin(requestId.value)
     : () => requestApi.completeRequest(requestId.value)
-  await runAction('complete', action, 'catalog.requests.actions.completed', true)
-  close()
+  const ok = await runAction('complete', action, 'catalog.requests.actions.completed', true)
+  if (ok) close()
 }
 
 async function handleCancel(close: () => void) {
   const action = hasPermission(Permission.AdminCatalogRequestManage)
     ? () => requestApi.cancelRequestByAdmin(requestId.value, cancelReason.value)
     : () => requestApi.cancelRequest(requestId.value, cancelReason.value)
-  await runAction('cancel', action, 'catalog.requests.actions.cancelled', true)
-  close()
+  const ok = await runAction('cancel', action, 'catalog.requests.actions.cancelled', true)
+  if (ok) close()
 }
 
-async function loadComments() {
+async function loadComments(seq = pageLoadSeq) {
   if (!request.value) return
   commentsPending.value = true
   commentsError.value = ''
   try {
     const data = await requestApi.listComments(requestId.value, commentPage.value, commentPageSize)
+    if (seq !== pageLoadSeq) return
     comments.value = data.list || []
     commentTotal.value = data.total || 0
   } catch (error) {
+    if (seq !== pageLoadSeq) return
     commentsError.value = apiErrorMessage(error)
   } finally {
-    commentsPending.value = false
+    if (seq === pageLoadSeq) commentsPending.value = false
   }
 }
 
@@ -309,7 +468,7 @@ async function handleCommentSubmit() {
     await nextTick()
     document.getElementById(`comment-${created.id}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
   } catch (error) {
-    commentsError.value = apiErrorMessage(error)
+    toast.add({ title: apiErrorMessage(error), color: 'error', icon: 'i-lucide-circle-alert' })
   } finally {
     commentSubmitPending.value = false
   }
@@ -323,7 +482,7 @@ async function handleCommentLike(comment: CommentItem) {
     comment.isLiked = data.isLiked
     comment.likeCount += data.isLiked ? 1 : -1
   } catch (error) {
-    commentsError.value = apiErrorMessage(error)
+    toast.add({ title: apiErrorMessage(error), color: 'error', icon: 'i-lucide-circle-alert' })
   } finally {
     commentLikePendingId.value = 0
   }
@@ -344,7 +503,7 @@ async function handleCommentReport(commentId: number) {
     activeCommentReportId.value = 0
     commentReportReason.value = ''
   } catch (error) {
-    commentsError.value = apiErrorMessage(error)
+    toast.add({ title: apiErrorMessage(error), color: 'error', icon: 'i-lucide-circle-alert' })
   } finally {
     commentReportPending.value = false
   }
@@ -352,10 +511,13 @@ async function handleCommentReport(commentId: number) {
 
 function goToCommentPage(value: number) {
   commentPage.value = value
-  loadComments()
+  void loadComments()
 }
 
-function requestStatusLabel(value: number) { return t(`catalog.requests.status.${value}`) }
+function requestStatusLabel(value: number) {
+  return t(`catalog.requests.status.${value}`)
+}
+
 function requestStatusColor(value: number): 'neutral' | 'primary' | 'warning' | 'success' | 'error' {
   if (value === CatalogRequestStatus.Open) return 'primary'
   if (value === CatalogRequestStatus.Claimed || value === CatalogRequestStatus.Submitted) return 'warning'
@@ -364,5 +526,7 @@ function requestStatusColor(value: number): 'neutral' | 'primary' | 'warning' | 
   return 'neutral'
 }
 
-function apiErrorMessage(error: unknown) { return error instanceof ApiError ? error.message : t('common.requestFailed') }
+function apiErrorMessage(error: unknown) {
+  return error instanceof ApiError ? error.message : t('common.requestFailed')
+}
 </script>

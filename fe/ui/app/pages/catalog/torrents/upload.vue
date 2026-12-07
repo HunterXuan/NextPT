@@ -1,6 +1,20 @@
 <template>
   <div class="min-h-[calc(100vh-4rem)] py-5">
-    <div class="w-full px-3 sm:px-4 lg:px-6">
+    <div class="w-full space-y-4 px-3 sm:px-4 lg:px-6">
+      <section class="app-banner flex flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-5">
+        <div class="flex min-w-0 items-center gap-2.5">
+          <UButton
+            color="neutral"
+            variant="ghost"
+            size="xs"
+            icon="i-lucide-arrow-left"
+            :to="localePath('/catalog/torrents')"
+            :aria-label="$t('common.back')"
+          />
+          <h1 class="truncate text-lg font-semibold text-neutral-950 dark:text-white">{{ $t('catalog.torrents.upload.metaTitle') }}</h1>
+        </div>
+      </section>
+
       <form class="grid min-w-0 grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start" @submit.prevent="handleSubmit">
         <main class="min-w-0 space-y-4">
           <section id="upload-file" class="app-card overflow-hidden">
@@ -14,8 +28,13 @@
             <div class="p-4">
               <div
                 v-if="selectedFile"
-                class="grid gap-3 rounded-md border border-primary-200 bg-primary-50 p-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center dark:border-primary-800 dark:bg-primary-950/40"
-                @dragover.prevent
+                class="grid gap-3 rounded-md border p-3 transition-colors sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center"
+                :class="isDraggingFile
+                  ? 'border-primary-400 bg-primary-50/90 ring-2 ring-primary-200 dark:border-primary-600 dark:bg-primary-950/60 dark:ring-primary-900'
+                  : 'border-primary-200 bg-primary-50 dark:border-primary-800 dark:bg-primary-950/40'"
+                @dragenter.prevent="isDraggingFile = true"
+                @dragover.prevent="isDraggingFile = true"
+                @dragleave.prevent="isDraggingFile = false"
                 @drop.prevent="handleDrop"
               >
                 <div class="flex min-w-0 items-center gap-3">
@@ -24,7 +43,7 @@
                   </span>
                   <div class="min-w-0">
                     <p class="truncate text-sm font-semibold text-neutral-950 dark:text-white">{{ selectedFile.name }}</p>
-                    <p class="mt-1 text-xs text-neutral-500 dark:text-neutral-400">{{ formatBytes(selectedFile.size) }}</p>
+                    <p class="mt-1 text-xs tabular-nums text-neutral-500 dark:text-neutral-400">{{ formatBytes(selectedFile.size) }}</p>
                   </div>
                 </div>
 
@@ -48,8 +67,15 @@
 
               <label
                 v-else
-                class="flex min-h-36 cursor-pointer flex-col items-center justify-center rounded-md border border-dashed border-neutral-300 bg-neutral-50 px-4 py-8 text-center transition hover:border-neutral-400 dark:border-neutral-700 dark:bg-neutral-950 dark:hover:border-neutral-600"
-                @dragover.prevent
+                class="flex min-h-36 cursor-pointer flex-col items-center justify-center rounded-md border border-dashed px-4 py-8 text-center transition"
+                :class="isDraggingFile
+                  ? 'border-primary-400 bg-primary-50/60 dark:border-primary-600 dark:bg-primary-950/30'
+                  : submitAttempted && !selectedFile
+                    ? 'border-red-300 bg-red-50/40 hover:border-red-400 dark:border-red-800 dark:bg-red-950/20'
+                    : 'border-neutral-300 bg-neutral-50 hover:border-neutral-400 dark:border-neutral-700 dark:bg-neutral-950 dark:hover:border-neutral-600'"
+                @dragenter.prevent="isDraggingFile = true"
+                @dragover.prevent="isDraggingFile = true"
+                @dragleave.prevent="isDraggingFile = false"
                 @drop.prevent="handleDrop"
               >
                 <input
@@ -60,7 +86,7 @@
                   :disabled="pending"
                   @change="handleFileChange"
                 >
-                <UIcon name="i-lucide-file-up" class="size-9 text-neutral-400" />
+                <UIcon name="i-lucide-file-up" class="size-9" :class="isDraggingFile ? 'text-primary-500' : 'text-neutral-400'" />
                 <span class="mt-3 text-sm font-medium text-neutral-950 dark:text-white">
                   {{ $t('catalog.torrents.upload.file.choose') }}
                 </span>
@@ -86,8 +112,11 @@
                 />
               </UFormField>
 
-              <div v-if="categoriesError" class="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700 dark:border-red-900 dark:bg-red-950 dark:text-red-200">
-                {{ categoriesError }}
+              <div v-if="categoriesError" class="flex items-center justify-between gap-3 rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700 dark:border-red-900/70 dark:bg-red-950/40 dark:text-red-200">
+                <span>{{ categoriesError }}</span>
+                <UButton type="button" color="error" variant="ghost" size="xs" icon="i-lucide-refresh-cw" @click="loadCategories">
+                  {{ $t('common.retry') }}
+                </UButton>
               </div>
 
               <CatalogTorrentReleaseFieldsForm
@@ -136,15 +165,10 @@
             <h2 class="text-sm font-semibold text-neutral-950 dark:text-white">{{ $t('catalog.torrents.upload.sections.publish') }}</h2>
 
             <div class="mt-3 space-y-4">
-              <label class="flex items-center justify-between gap-4 rounded-md border border-neutral-200 px-3 py-2 dark:border-neutral-800">
+              <div class="flex items-center justify-between gap-4 rounded-md border border-neutral-200 px-3 py-2 dark:border-neutral-800">
                 <span class="text-sm font-medium text-neutral-700 dark:text-neutral-200">{{ $t('catalog.torrents.upload.fields.anonymous') }}</span>
-                <input
-                  v-model="form.anonymous"
-                  type="checkbox"
-                  class="size-4 rounded border-neutral-300 text-primary-600 focus:ring-primary-500 dark:border-neutral-600"
-                  :disabled="pending"
-                >
-              </label>
+                <USwitch v-model="form.anonymous" :disabled="pending" />
+              </div>
 
               <div class="divide-y divide-neutral-100 rounded-md border border-neutral-200 dark:divide-neutral-800 dark:border-neutral-800">
                 <div
@@ -156,11 +180,11 @@
                     <UIcon :name="check.passed ? 'i-lucide-circle-check' : 'i-lucide-circle'" :class="check.passed ? 'text-emerald-500' : 'text-neutral-300 dark:text-neutral-600'" class="size-4 shrink-0" />
                     <span class="text-neutral-600 dark:text-neutral-300">{{ check.label }}</span>
                   </div>
-                  <span class="min-w-0 truncate text-right text-xs font-medium text-neutral-500 dark:text-neutral-400">{{ check.value }}</span>
+                  <span class="min-w-0 truncate text-right text-xs font-medium tabular-nums text-neutral-500 dark:text-neutral-400">{{ check.value }}</span>
                 </div>
               </div>
 
-              <div v-if="submitAttempted && submitError" class="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700 dark:border-red-900 dark:bg-red-950 dark:text-red-200">
+              <div v-if="submitAttempted && submitError" class="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700 dark:border-red-900/70 dark:bg-red-950/40 dark:text-red-200">
                 {{ submitError }}
               </div>
 
@@ -176,7 +200,7 @@
                   block
                   :tooltip="$t('catalog.torrents.upload.submit')"
                   :loading="pending"
-                  :disabled="!canSubmit"
+                  :disabled="pending || categoriesPending"
                 >
                   {{ $t('catalog.torrents.upload.submit') }}
                 </AppPermissionButton>
@@ -192,7 +216,7 @@
 <script setup lang="ts">
 import { ApiError } from '~/composables/useApi'
 import { TorrentStatus, type CatalogCategory, type CatalogTagGroup, type ReleaseFieldsState, type ReleaseFieldValue, type TorrentMetadataBinding } from '~/composables/useCatalogTorrents'
-import { localizeI18nName } from '~/utils/format'
+import { formatBytes, localizeI18nName } from '~/utils/format'
 
 definePageMeta({
   middleware: 'auth'
@@ -211,6 +235,7 @@ const categoriesPending = ref(true)
 const tagGroupsPending = ref(false)
 const categoriesError = ref('')
 const selectedFile = ref<File | null>(null)
+const isDraggingFile = ref(false)
 const fileInputKey = ref(0)
 const titleManuallyEdited = ref(false)
 const submitAttempted = ref(false)
@@ -260,6 +285,9 @@ const showManualTitleInput = computed(() => !isGeneratedTitleMode.value || Boole
 const manualTitleLabel = computed(() => isGeneratedTitleMode.value ? t('catalog.torrents.upload.fields.titleOverride') : t('catalog.torrents.upload.fields.name'))
 const generatedTitle = computed(() => releaseState.value.generatedTitle)
 const releaseFieldsValid = computed(() => releaseState.value.valid)
+const hasReleaseFieldsCheck = computed(() => (
+  Boolean(selectedCategory.value && (!releaseFieldsValid.value || Object.keys(releaseState.value.output).length > 0))
+))
 
 const effectiveTitle = computed(() => {
   const manualTitle = form.name.trim()
@@ -290,36 +318,54 @@ const finalTitleCardClass = computed(() => [
     ? 'border-red-200 dark:border-red-900'
     : 'border-neutral-200 dark:border-neutral-800'
 ].join(' '))
-const publishChecks = computed(() => [
-  {
-    key: 'file',
-    label: t('catalog.torrents.upload.checks.file'),
-    value: selectedFile.value ? formatBytes(selectedFile.value.size) : '-',
-    passed: Boolean(selectedFile.value)
-  },
-  {
-    key: 'category',
-    label: t('catalog.torrents.upload.checks.category'),
-    value: selectedCategoryName.value,
-    passed: Boolean(selectedCategory.value)
-  },
-  {
-    key: 'title',
-    label: t('catalog.torrents.upload.checks.title'),
-    value: numberFormatter.value.format(effectiveTitle.value === '-' ? 0 : effectiveTitle.value.length),
-    passed: effectiveTitle.value !== '-'
-  },
-  {
-    key: 'description',
-    label: t('catalog.torrents.upload.checks.description'),
-    value: numberFormatter.value.format(form.description.trim().length),
-    passed: form.description.trim().length > 0
+
+const publishChecks = computed(() => {
+  const checks = [
+    {
+      key: 'file',
+      label: t('catalog.torrents.upload.checks.file'),
+      value: selectedFile.value ? formatBytes(selectedFile.value.size) : '-',
+      passed: Boolean(selectedFile.value)
+    },
+    {
+      key: 'category',
+      label: t('catalog.torrents.upload.checks.category'),
+      value: selectedCategoryName.value,
+      passed: Boolean(selectedCategory.value)
+    }
+  ]
+
+  if (hasReleaseFieldsCheck.value) {
+    checks.push({
+      key: 'releaseFields',
+      label: t('catalog.torrents.upload.checks.releaseFields'),
+      value: releaseFieldsValid.value
+        ? 'OK'
+        : releaseState.value.missingLabels.slice(0, 2).join(', ') || '-',
+      passed: releaseFieldsValid.value
+    })
   }
-])
+
+  checks.push(
+    {
+      key: 'title',
+      label: t('catalog.torrents.upload.checks.title'),
+      value: numberFormatter.value.format(effectiveTitle.value === '-' ? 0 : effectiveTitle.value.length),
+      passed: effectiveTitle.value !== '-'
+    },
+    {
+      key: 'description',
+      label: t('catalog.torrents.upload.checks.description'),
+      value: numberFormatter.value.format(form.description.trim().length),
+      passed: form.description.trim().length > 0
+    }
+  )
+  return checks
+})
 
 onMounted(loadCategories)
 
-watch(selectedCategory, (category) => {
+watch(selectedCategory, () => {
   if (isGeneratedTitleMode.value && !titleManuallyEdited.value) {
     form.name = ''
   }
@@ -375,6 +421,7 @@ function handleFileChange(event: Event) {
 }
 
 function handleDrop(event: DragEvent) {
+  isDraggingFile.value = false
   setFile(event.dataTransfer?.files?.[0] || null)
 }
 
@@ -472,7 +519,7 @@ function scrollToUploadIssue() {
 }
 
 useSeoMeta({
-  title: t('catalog.torrents.upload.metaTitle'),
+  title: () => t('catalog.torrents.upload.metaTitle'),
   robots: 'noindex, nofollow'
 })
 </script>
