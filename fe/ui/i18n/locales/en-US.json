@@ -51,6 +51,19 @@
       "light": "Light",
       "dark": "Dark",
       "system": "System"
+    },
+    "background": {
+      "title": "Site background",
+      "description": "Display the site background wallpaper on logged-in pages and choose your preferred foreground surface.",
+      "enable": "Show site background",
+      "siteDefault": "Use site default · {name}",
+      "surface": "Foreground surface",
+      "surfaces": {
+        "solid": "Solid",
+        "soft": "Light",
+        "balanced": "Medium",
+        "glass": "Clear"
+      }
     }
   },
   "common": {
@@ -1919,6 +1932,27 @@
             "aspectRatio": "{placement} display ratio must use width:height, for example 8:1"
           }
         },
+        "background": {
+          "hint": "The background wallpaper is shown only on logged-in community pages, leaving guest landing, auth pages, and the admin console clean. Members can toggle it or adjust foreground opacity in Appearance settings.",
+          "enabled": "Enable site background",
+          "enabledHint": "When disabled, no background is rendered for logged-in members and the background section is hidden in Appearance settings.",
+          "image": "Background image URL",
+          "imageHint": "Supports an internal path (e.g. /api/public/bg.jpg) or an http(s) URL. Required when enabled.",
+          "darkImage": "Dark mode image URL (optional)",
+          "darkImageHint": "Leave blank to reuse the main image with automatic dimming in dark mode, or provide a dedicated dark wallpaper.",
+          "defaultSurface": "Default foreground surface",
+          "defaultSurfaceHint": "Solid is recommended so cards and text remain crisp by default; members can override this locally.",
+          "previewLight": "Light preview",
+          "previewDark": "Dark preview",
+          "imagePlaceholder": "Enter a background image URL to preview",
+          "darkImagePlaceholder": "No background or dark image URL entered",
+          "errors": {
+            "imageRequired": "Background image URL is required when site background is enabled",
+            "image": "Background image must be an internal path or http(s) URL",
+            "darkImage": "Dark mode image must be an internal path or http(s) URL",
+            "defaultSurface": "Select a valid foreground surface mode"
+          }
+        },
         "shop": {
           "editMode": "Edit mode",
           "editModeHint": "Use the form for routine changes and JSON for structural changes.",
@@ -2036,6 +2070,7 @@
             "maintenance_enabled": "Maintenance mode",
             "maintenance_message": "Maintenance message",
             "advertisements": "Advertisement banners",
+            "background": "Site background",
             "tasks": "User tasks"
           }
         },
@@ -2068,6 +2103,7 @@
             "maintenance_enabled": "When enabled, regular users cannot access site APIs. Staff and Tracker services remain available.",
             "maintenance_message": "Message displayed to users during maintenance. The system default is used when empty.",
             "advertisements": "Configure banner advertisements for the home, torrent list, and forum list.",
+            "background": "Configure the full-viewport background wallpaper, optional dark image, and default foreground surface for logged-in pages.",
             "tasks": "Configure claimable user tasks, their cycles, completion conditions, and rewards."
           }
         }

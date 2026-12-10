@@ -1,5 +1,11 @@
 <template>
-  <div class="app-community-canvas flex min-h-screen flex-col text-neutral-950 antialiased dark:text-white" style="--app-sticky-top: 5rem;">
+  <div
+    class="app-community-canvas relative flex min-h-screen flex-col text-neutral-950 antialiased dark:text-white"
+    :class="{ 'app-has-bg': hasBackground }"
+    :data-site-bg-surface="hasBackground ? siteBgSurface : undefined"
+    style="--app-sticky-top: 5rem;"
+  >
+    <AppSiteBackground />
     <!-- Mobile Drawer Backdrop -->
     <div
       v-if="mobileMenuOpen"
@@ -107,7 +113,10 @@
     </aside>
 
     <!-- Top Community Navigation Bar -->
-    <header class="sticky top-0 z-30 border-b border-neutral-200/80 bg-white/85 backdrop-blur-md dark:border-neutral-800/85 dark:bg-neutral-950/82">
+    <header
+      class="app-glass-header sticky top-0 z-30 border-b border-neutral-200/80 dark:border-neutral-800/85"
+      :class="hasBackground ? '' : 'bg-white/85 backdrop-blur-md dark:bg-neutral-950/82'"
+    >
       <div class="mx-auto flex h-15 w-full max-w-[1440px] items-center justify-between gap-3 px-3 sm:px-4 lg:px-6">
         <!-- Left: Brand + Primary Community Nav -->
         <div class="flex min-w-0 items-center gap-2 lg:gap-3">
@@ -387,11 +396,11 @@
     </header>
 
     <!-- Main Centered Community Content -->
-    <main class="app-community-main mx-auto w-full max-w-[1440px] min-w-0 flex-1">
+    <main class="app-community-main relative z-10 mx-auto w-full max-w-[1440px] min-w-0 flex-1">
       <slot />
     </main>
 
-    <AppFooter compact />
+    <AppFooter compact class="relative z-10" />
 
     <SiteChatPanel
       v-if="hasPermission(Permission.SiteChatMessageRead)"
@@ -420,6 +429,7 @@ const localePath = useLocalePath()
 const route = useRoute()
 const { user, isStaff, hasPermission, logout } = useAuth()
 const { siteName } = useSiteBranding()
+const { hasBackground, surface: siteBgSurface, restore: restoreSiteBackground, loadSiteBackground, resetSiteBackgroundState } = useSiteBackground()
 const siteApi = useSite()
 
 const mobileMenuOpen = ref(false)
@@ -483,6 +493,8 @@ const userStatTiles = computed(() => [
 ])
 
 onMounted(() => {
+  restoreSiteBackground()
+  void loadSiteBackground()
   void loadUnreadMessageCount()
   if (import.meta.client) {
     window.addEventListener('nextpt:messages-read', handleMessagesRead)
@@ -578,6 +590,7 @@ async function handleLogout() {
   loggingOut.value = true
   try {
     await logout()
+    resetSiteBackgroundState()
     await navigateTo(localePath('/'))
   } finally {
     loggingOut.value = false

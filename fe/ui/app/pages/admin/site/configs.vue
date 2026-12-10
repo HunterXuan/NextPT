@@ -149,6 +149,13 @@
               :disabled="saving"
             />
 
+            <AdminSiteBackgroundConfigEditor
+              v-else-if="selectedUsesBackgroundEditor"
+              ref="backgroundEditorRef"
+              v-model="backgroundFormValue"
+              :disabled="saving"
+            />
+
             <AdminSitePromotionConfigEditor
               v-else-if="selectedUsesPromotionEditor"
               ref="promotionEditorRef"
@@ -290,6 +297,10 @@ interface AdvertisementsConfigEditorExpose {
   validate: () => PromotionValidationResult
 }
 
+interface BackgroundConfigEditorExpose {
+  validate: () => PromotionValidationResult
+}
+
 interface TasksConfigEditorExpose {
   validate: () => PromotionValidationResult
 }
@@ -299,6 +310,7 @@ definePageMeta({ layout: 'admin', middleware: 'admin' })
 const { t, locale } = useI18n()
 const toast = useToast()
 const adminApi = useAdmin()
+const { loadSiteBackground } = useSiteBackground()
 
 useHead({ title: t('admin.site.configs.title') })
 
@@ -327,6 +339,8 @@ const shopFormValue = ref<unknown>(null)
 const shopEditorRef = ref<ShopProductsConfigEditorExpose | null>(null)
 const advertisementsFormValue = ref<unknown>(null)
 const advertisementsEditorRef = ref<AdvertisementsConfigEditorExpose | null>(null)
+const backgroundFormValue = ref<unknown>(null)
+const backgroundEditorRef = ref<BackgroundConfigEditorExpose | null>(null)
 const tasksFormValue = ref<unknown>(null)
 const tasksEditorRef = ref<TasksConfigEditorExpose | null>(null)
 
@@ -344,6 +358,7 @@ const selectedConfigLabel = computed(() => selectedConfig.value ? displayConfigL
 const selectedConfigPath = computed(() => selectedConfig.value ? `${selectedConfig.value.group}.${selectedConfig.value.key}` : '')
 const selectedDescription = computed(() => selectedConfig.value ? displayConfigDescription(selectedConfig.value) : '')
 const selectedUsesAdvertisementEditor = computed(() => selectedConfigPath.value === 'site.advertisements')
+const selectedUsesBackgroundEditor = computed(() => selectedConfigPath.value === 'site.background')
 const selectedUsesPromotionEditor = computed(() => selectedConfigPath.value === 'catalog.global_promotion' || selectedConfigPath.value === 'catalog.new_torrent_promotion')
 const selectedUsesShopEditor = computed(() => selectedConfigPath.value === 'economy.shop_products')
 const selectedUsesTaskEditor = computed(() => selectedConfigPath.value === 'site.tasks')
@@ -446,6 +461,10 @@ function resetFormFromSelected(updateSnapshot = false) {
     advertisementsFormValue.value = cloneConfigValue(value)
     form.textValue = ''
     form.booleanValue = false
+  } else if (selectedUsesBackgroundEditor.value) {
+    backgroundFormValue.value = cloneConfigValue(value)
+    form.textValue = ''
+    form.booleanValue = false
   } else if (selectedUsesPromotionEditor.value) {
     promotionFormValue.value = cloneConfigValue(value)
     form.textValue = ''
@@ -527,6 +546,12 @@ function formSnapshot() {
       value: advertisementsFormValue.value
     })
   }
+  if (selectedUsesBackgroundEditor.value) {
+    return JSON.stringify({
+      kind: 'background',
+      value: backgroundFormValue.value
+    })
+  }
   if (selectedUsesPromotionEditor.value) {
     return JSON.stringify({
       kind: 'promotion',
@@ -557,6 +582,9 @@ function buildSubmitValue() {
   if (selectedUsesAdvertisementEditor.value) {
     return getAdvertisementsSubmitValue()
   }
+  if (selectedUsesBackgroundEditor.value) {
+    return getBackgroundSubmitValue()
+  }
   if (selectedUsesPromotionEditor.value) {
     return getPromotionSubmitValue()
   }
@@ -577,6 +605,15 @@ function validateFormValue() {
   if (selectedUsesAdvertisementEditor.value) {
     try {
       getAdvertisementsSubmitValue()
+      return true
+    } catch (error: unknown) {
+      formError.value = error instanceof Error ? error.message : t('admin.site.configs.form.jsonInvalid')
+      return false
+    }
+  }
+  if (selectedUsesBackgroundEditor.value) {
+    try {
+      getBackgroundSubmitValue()
       return true
     } catch (error: unknown) {
       formError.value = error instanceof Error ? error.message : t('admin.site.configs.form.jsonInvalid')
@@ -650,6 +687,14 @@ function getAdvertisementsSubmitValue() {
   return result.value
 }
 
+function getBackgroundSubmitValue() {
+  const result = backgroundEditorRef.value?.validate()
+  if (!result?.valid) {
+    throw new Error(result?.message || t('admin.site.configs.form.jsonInvalid'))
+  }
+  return result.value
+}
+
 function getShopSubmitValue() {
   const result = shopEditorRef.value?.validate()
   if (!result?.valid) {
@@ -683,6 +728,9 @@ async function saveConfig() {
   saving.value = true
   try {
     await adminApi.updateSiteConfig(group, key, value)
+    if (group === 'site' && key === 'background') {
+      await loadSiteBackground(true)
+    }
     toast.add({ title: t('admin.site.configs.saved') })
     await loadConfigs()
   } catch (error: unknown) {

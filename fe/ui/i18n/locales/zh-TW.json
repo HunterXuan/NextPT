@@ -51,6 +51,19 @@
       "light": "淺色",
       "dark": "深色",
       "system": "跟隨系統"
+    },
+    "background": {
+      "title": "站點背景圖",
+      "description": "開啟後在登入後的前台頁面展示站點背景圖，並可依個人偏好調整前景通透度。",
+      "enable": "顯示站點背景圖",
+      "siteDefault": "使用站點預設 · {name}",
+      "surface": "前景通透度",
+      "surfaces": {
+        "solid": "實底",
+        "soft": "微透",
+        "balanced": "半透",
+        "glass": "通透"
+      }
     }
   },
   "common": {
@@ -1919,6 +1932,27 @@
             "aspectRatio": "{placement}的展示比例應為寬:高格式，例如 8:1"
           }
         },
+        "background": {
+          "hint": "背景圖僅在登入後的前台頁面展示，不影響未登入首頁、登入頁與管理後台；使用者可在「帳號設定 → 外觀」中自行關閉或調整前景通透度。",
+          "enabled": "啟用站點背景圖",
+          "enabledHint": "關閉後所有已登入使用者皆不顯示背景圖，且外觀設定中會隱藏背景圖選項。",
+          "image": "主背景圖地址",
+          "imageHint": "支援站內相對路徑（如 /api/public/bg.jpg）或 http(s) 圖片地址；啟用時必填。",
+          "darkImage": "深色模式背景圖（可選）",
+          "darkImageHint": "留空時深色模式自動沿用主背景圖並適度壓暗；也可單獨填寫適合深色介面的背景圖。",
+          "defaultSurface": "預設前景通透度",
+          "defaultSurfaceHint": "推薦「實底」以維持前景卡片與文字完全清晰，使用者可依個人偏好覆蓋。",
+          "previewLight": "淺色預覽",
+          "previewDark": "深色預覽",
+          "imagePlaceholder": "輸入主背景圖地址後在此預覽",
+          "darkImagePlaceholder": "未填寫主背景圖或深色背景圖",
+          "errors": {
+            "imageRequired": "啟用站點背景圖時必須填寫主背景圖地址",
+            "image": "主背景圖需要填寫站內路徑或 http(s) 圖片地址",
+            "darkImage": "深色模式背景圖需要填寫站內路徑或 http(s) 圖片地址",
+            "defaultSurface": "請選擇有效的前景通透度模式"
+          }
+        },
         "shop": {
           "editMode": "編輯方式",
           "editModeHint": "表單用於日常調整，JSON 用於修改商品結構。",
@@ -2036,6 +2070,7 @@
             "maintenance_enabled": "維護模式",
             "maintenance_message": "維護提示",
             "advertisements": "廣告橫幅",
+            "background": "站點背景圖",
             "tasks": "使用者任務"
           }
         },
@@ -2068,6 +2103,7 @@
             "maintenance_enabled": "啟用後，一般使用者暫時無法存取站點 API；工作人員和 Tracker 服務不受影響。",
             "maintenance_message": "維護期間向使用者展示的提示內容；留空時使用系統預設提示。",
             "advertisements": "配置首頁、種子列表和論壇列表的橫幅廣告。",
+            "background": "設定登入後前台頁面的全螢幕背景圖、深色備用圖與預設前景通透度。",
             "tasks": "設定使用者可認領的任務、週期條件與獎勵。"
           }
         }

@@ -90,12 +90,45 @@ func (ads SiteAdvertisements) Validate() error {
 		if advertisement.Title == "" || len(advertisement.Title) > 120 {
 			return gerror.New("advertisement title is required and must not exceed 120 characters")
 		}
-		if !isSiteAdvertisementURL(advertisement.Image) {
+		if !isSiteAssetURL(advertisement.Image) {
 			return gerror.New("advertisement image must be an internal path or http(s) URL")
 		}
-		if !isSiteAdvertisementURL(advertisement.URL) {
+		if !isSiteAssetURL(advertisement.URL) {
 			return gerror.New("advertisement URL must be an internal path or http(s) URL")
 		}
+	}
+	return nil
+}
+
+type SiteBackgroundConfig struct {
+	Enabled        bool   `json:"enabled"`
+	Image          string `json:"image"`
+	DarkImage      string `json:"darkImage"`
+	DefaultSurface string `json:"defaultSurface"`
+}
+
+func (bg SiteBackgroundConfig) Normalized() SiteBackgroundConfig {
+	bg.Image = strings.TrimSpace(bg.Image)
+	bg.DarkImage = strings.TrimSpace(bg.DarkImage)
+	bg.DefaultSurface = strings.TrimSpace(bg.DefaultSurface)
+	if bg.DefaultSurface == "" {
+		bg.DefaultSurface = consts.SiteBackgroundSurfaceSolid
+	}
+	return bg
+}
+
+func (bg SiteBackgroundConfig) Validate() error {
+	if bg.DefaultSurface != "" && !slices.Contains(consts.SiteBackgroundSurfaces, bg.DefaultSurface) {
+		return gerror.New("unsupported background surface mode")
+	}
+	if bg.Image != "" && !isSiteAssetURL(bg.Image) {
+		return gerror.New("background image must be an internal path or http(s) URL")
+	}
+	if bg.DarkImage != "" && !isSiteAssetURL(bg.DarkImage) {
+		return gerror.New("dark background image must be an internal path or http(s) URL")
+	}
+	if bg.Enabled && bg.Image == "" {
+		return gerror.New("background image is required when site background is enabled")
 	}
 	return nil
 }
@@ -118,7 +151,7 @@ func isSiteAdvertisementAspectRatio(value string) bool {
 	return widthErr == nil && heightErr == nil && width > 0 && height > 0 && width <= 100 && height <= 100
 }
 
-func isSiteAdvertisementURL(value string) bool {
+func isSiteAssetURL(value string) bool {
 	if strings.HasPrefix(value, "/") {
 		return !strings.HasPrefix(value, "//")
 	}

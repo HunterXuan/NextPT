@@ -46,6 +46,9 @@ type (
 	ISiteAuditUsecase interface {
 		Record(ctx context.Context, actor *model.Actor, in sitein.AuditRecordInp)
 	}
+	ISiteBackgroundUsecase interface {
+		Get(ctx context.Context) (*siteout.BackgroundGetOut, error)
+	}
 	ISiteChatMessageDomain interface {
 		ListRecent(ctx context.Context, size int) ([]entity.SiteChatMessage, error)
 		Create(ctx context.Context, userId uint64, content string) (*entity.SiteChatMessage, error)
@@ -105,6 +108,7 @@ var (
 	localSiteAnnouncementUsecase  ISiteAnnouncementUsecase
 	localSiteAuditDomain          ISiteAuditDomain
 	localSiteAuditUsecase         ISiteAuditUsecase
+	localSiteBackgroundUsecase    ISiteBackgroundUsecase
 	localSiteChatMessageDomain    ISiteChatMessageDomain
 	localSiteChatMessageUsecase   ISiteChatMessageUsecase
 	localSiteConfigDomain         ISiteConfigDomain
@@ -167,6 +171,17 @@ func SiteAuditUsecase() ISiteAuditUsecase {
 
 func RegisterSiteAuditUsecase(i ISiteAuditUsecase) {
 	localSiteAuditUsecase = i
+}
+
+func SiteBackgroundUsecase() ISiteBackgroundUsecase {
+	if localSiteBackgroundUsecase == nil {
+		panic("implement not found for interface ISiteBackgroundUsecase, forgot register?")
+	}
+	return localSiteBackgroundUsecase
+}
+
+func RegisterSiteBackgroundUsecase(i ISiteBackgroundUsecase) {
+	localSiteBackgroundUsecase = i
 }
 
 func SiteChatMessageDomain() ISiteChatMessageDomain {

@@ -4,12 +4,14 @@ import (
 	"context"
 	"math"
 	"regexp"
+	"sort"
 	"strconv"
 	"strings"
 
 	"server/internal/consts"
 	"server/internal/dao"
 	"server/internal/model"
+	"server/internal/model/do"
 	"server/internal/model/entity"
 	"server/internal/model/in/sitein"
 	"server/internal/model/out/siteout"
@@ -99,11 +101,37 @@ func (s *sSiteConfigDomain) AdminListConfigs(ctx context.Context, in sitein.Site
 	}
 
 	items := make([]*siteout.SiteConfigItem, 0, len(configs))
+	existing := make(map[string]struct{}, len(configs))
 	for _, cfg := range configs {
 		if cfg == nil {
 			continue
 		}
+		existing[cfg.Group+"."+cfg.Key] = struct{}{}
 		items = append(items, s.buildSiteConfigItem(cfg))
+	}
+	defaultPaths := make([]string, 0, len(consts.SiteConfigDefaults))
+	for path := range consts.SiteConfigDefaults {
+		defaultPaths = append(defaultPaths, path)
+	}
+	sort.Strings(defaultPaths)
+	for _, path := range defaultPaths {
+		if _, ok := existing[path]; ok {
+			continue
+		}
+		parts := strings.SplitN(path, ".", 2)
+		if len(parts) != 2 {
+			continue
+		}
+		if in.Group != "" && parts[0] != in.Group {
+			continue
+		}
+		items = append(items, &siteout.SiteConfigItem{
+			Id:        0,
+			Group:     parts[0],
+			Key:       parts[1],
+			Value:     consts.SiteConfigDefaults[path],
+			ValueType: string(s.getConfigValueType(parts[0], parts[1])),
+		})
 	}
 	return &siteout.SiteConfigListOut{Configs: items}, nil
 }
@@ -131,15 +159,35 @@ func (s *sSiteConfigDomain) AdminUpdateConfig(ctx context.Context, in sitein.Sit
 		}
 	}
 	valueJson := s.encodeConfigValue(normalizedValue)
-	_, err = dao.SiteConfig.Ctx(ctx).
-		Data(dao.SiteConfig.Columns().Value, valueJson).
+	fullKey := in.Group + "." + in.Key
+	count, err := dao.SiteConfig.Ctx(ctx).
 		Where(dao.SiteConfig.Columns().Group, in.Group).
 		Where(dao.SiteConfig.Columns().Key, in.Key).
-		Update()
+		Count()
 	if err != nil {
 		return err
 	}
-	cacheKey := service.SysCache().KeySiteConfigFullPath(ctx, in.Group+"."+in.Key)
+	if count == 0 {
+		if _, isDefault := consts.SiteConfigDefaults[fullKey]; isDefault {
+			_, err = dao.SiteConfig.Ctx(ctx).
+				Data(do.SiteConfig{
+					Group: in.Group,
+					Key:   in.Key,
+					Value: gjson.New(valueJson),
+				}).
+				Insert()
+		}
+	} else {
+		_, err = dao.SiteConfig.Ctx(ctx).
+			Data(dao.SiteConfig.Columns().Value, valueJson).
+			Where(dao.SiteConfig.Columns().Group, in.Group).
+			Where(dao.SiteConfig.Columns().Key, in.Key).
+			Update()
+	}
+	if err != nil {
+		return err
+	}
+	cacheKey := service.SysCache().KeySiteConfigFullPath(ctx, fullKey)
 	_, _ = gcache.Remove(ctx, cacheKey)
 	_ = service.SysCache().PublishInvalidate(ctx, cacheKey)
 	return nil
@@ -209,6 +257,18 @@ func (s *sSiteConfigDomain) normalizeConfigValue(group, key string, value any) (
 			return nil, err
 		}
 		return advertisements, nil
+	}
+
+	if fullKey == consts.SiteConfigSiteBackground {
+		var background model.SiteBackgroundConfig
+		if err := gvar.New(value).Scan(&background); err != nil {
+			return nil, gerror.New("invalid site background config")
+		}
+		background = background.Normalized()
+		if err := background.Validate(); err != nil {
+			return nil, err
+		}
+		return background, nil
 	}
 
 	switch s.getConfigValueType(group, key) {

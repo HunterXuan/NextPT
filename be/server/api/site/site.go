@@ -14,6 +14,7 @@ type ISiteV1 interface {
 	AdvertisementList(ctx context.Context, req *v1.AdvertisementListReq) (res *v1.AdvertisementListRes, err error)
 	AnnouncementList(ctx context.Context, req *v1.AnnouncementListReq) (res *v1.AnnouncementListRes, err error)
 	AnnouncementRead(ctx context.Context, req *v1.AnnouncementReadReq) (res *v1.AnnouncementReadRes, err error)
+	BackgroundGet(ctx context.Context, req *v1.BackgroundGetReq) (res *v1.BackgroundGetRes, err error)
 	MessageList(ctx context.Context, req *v1.MessageListReq) (res *v1.MessageListRes, err error)
 	MessageRead(ctx context.Context, req *v1.MessageReadReq) (res *v1.MessageReadRes, err error)
 	MessageReadAll(ctx context.Context, req *v1.MessageReadAllReq) (res *v1.MessageReadAllRes, err error)

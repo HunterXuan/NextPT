@@ -25,6 +25,13 @@ export interface SiteAdvertisementListOut {
   placements: Partial<Record<SiteAdvertisementPlacement, SiteAdvertisement>>
 }
 
+export interface SiteBackgroundConfigOut {
+  enabled: boolean
+  image: string
+  darkImage: string
+  defaultSurface: string
+}
+
 export type SiteTaskCycle = 'once' | 'weekly' | 'monthly'
 export type SiteTaskRuleType = 'catalog.torrent_published' | 'tracker.seed_duration' | 'tracker.uploaded' | 'iam.role_level_reached'
 export type SiteTaskRewardType = 'bonus' | 'vip' | 'invite'
@@ -137,6 +144,10 @@ export function useSite() {
     return await fetchApi<SiteAdvertisementListOut>('/api/site/advertisements')
   }
 
+  async function getBackground() {
+    return await fetchApi<SiteBackgroundConfigOut>('/api/site/background')
+  }
+
   async function listTasks() {
     return await fetchApi<SiteTaskListOut>('/api/site/tasks')
   }
@@ -199,6 +210,7 @@ export function useSite() {
 
   return {
     listAdvertisements,
+    getBackground,
     listTasks,
     claimTask,
     claimTaskReward,

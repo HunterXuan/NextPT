@@ -3,12 +3,15 @@
     <slot />
   </AppCommunityShell>
 
-  <div v-else class="app-community-canvas flex min-h-screen flex-col text-neutral-950 antialiased dark:text-white">
+  <div
+    v-else
+    class="app-community-canvas relative flex min-h-screen flex-col text-neutral-950 antialiased dark:text-white"
+  >
     <AppHeader />
-    <main class="flex-1">
+    <main class="relative z-10 flex-1">
       <slot />
     </main>
-    <AppFooter />
+    <AppFooter class="relative z-10" />
   </div>
 </template>
 

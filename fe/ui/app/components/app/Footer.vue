@@ -1,7 +1,10 @@
 <template>
   <footer
-    class="w-full border-t border-neutral-200/75 dark:border-neutral-800/80 dark:bg-neutral-950/65"
-    :class="compact ? 'mt-4 bg-white/60' : 'bg-neutral-50/70'"
+    class="app-glass-footer w-full border-t border-neutral-200/75 dark:border-neutral-800/80"
+    :class="[
+      compact ? 'mt-4' : '',
+      hasBackground ? '' : (compact ? 'bg-white/60 dark:bg-neutral-950/65' : 'bg-neutral-50/70 dark:bg-neutral-950/65')
+    ]"
   >
     <div
       class="mx-auto flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"
@@ -42,5 +45,6 @@ defineProps<{
 
 const localePath = useLocalePath()
 const { siteName } = useSiteBranding()
+const { hasBackground } = useSiteBackground()
 const year = new Date().getFullYear()
 </script>

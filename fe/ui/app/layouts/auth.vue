@@ -1,6 +1,6 @@
 <template>
-  <div class="app-community-canvas flex min-h-screen flex-col text-neutral-950 antialiased dark:text-white">
-    <header class="w-full">
+  <div class="app-community-canvas relative flex min-h-screen flex-col text-neutral-950 antialiased dark:text-white">
+    <header class="relative z-10 w-full">
       <div class="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
         <NuxtLink
           :to="localePath('/')"
@@ -19,12 +19,12 @@
       </div>
     </header>
 
-    <main class="flex flex-1 items-center justify-center px-4 py-6 sm:px-6 lg:py-10">
+    <main class="relative z-10 flex flex-1 items-center justify-center px-4 py-6 sm:px-6 lg:py-10">
       <slot />
     </main>
 
-    <footer class="w-full py-5">
-      <p class="text-center text-xs text-neutral-400 tabular-nums dark:text-neutral-500">
+    <footer class="relative z-10 w-full py-5">
+      <p class="text-center text-xs text-neutral-500 tabular-nums dark:text-neutral-400">
         © {{ year }} {{ siteName }}
       </p>
     </footer>

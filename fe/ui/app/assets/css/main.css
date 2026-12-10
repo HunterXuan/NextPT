@@ -36,37 +36,37 @@ h6 {
   letter-spacing: 0;
 }
 
-.app-surface {
-  border: 1px solid var(--ui-color-neutral-200);
-  background: rgb(255 255 255 / 0.94);
-  box-shadow: 0 16px 40px rgb(15 23 42 / 0.06);
-}
-
-.dark .app-surface {
-  border-color: var(--ui-color-neutral-700);
-  background: color-mix(in srgb, var(--ui-color-neutral-900) 72%, transparent);
-  box-shadow: 0 16px 40px rgb(0 0 0 / 0.26);
-}
-
-.app-community-canvas {
-  background-color: color-mix(in oklab, var(--ui-primary) 4%, #f7fafa);
-  background-image:
-    radial-gradient(720px 340px at 14% 56px, var(--app-glow-1, transparent), transparent 72%),
-    radial-gradient(620px 300px at 86% 40px, var(--app-glow-2, transparent), transparent 72%);
-  background-repeat: no-repeat;
-}
-
-.dark .app-community-canvas {
-  background-color: color-mix(in oklab, var(--ui-primary) 4.5%, var(--ui-color-neutral-950));
-}
-
-.app-community-main > div,
-.app-community-main > section {
-  background-color: transparent !important;
-  min-height: 0 !important;
-}
-
 @layer components {
+  .app-surface {
+    border: 1px solid var(--ui-color-neutral-200);
+    background: rgb(255 255 255 / 0.94);
+    box-shadow: 0 16px 40px rgb(15 23 42 / 0.06);
+  }
+
+  .dark .app-surface {
+    border-color: var(--ui-color-neutral-700);
+    background: color-mix(in srgb, var(--ui-color-neutral-900) 72%, transparent);
+    box-shadow: 0 16px 40px rgb(0 0 0 / 0.26);
+  }
+
+  .app-community-canvas {
+    background-color: color-mix(in oklab, var(--ui-primary) 4%, #f7fafa);
+    background-image:
+      radial-gradient(720px 340px at 14% 56px, var(--app-glow-1, transparent), transparent 72%),
+      radial-gradient(620px 300px at 86% 40px, var(--app-glow-2, transparent), transparent 72%);
+    background-repeat: no-repeat;
+  }
+
+  .dark .app-community-canvas {
+    background-color: color-mix(in oklab, var(--ui-primary) 4.5%, var(--ui-color-neutral-950));
+  }
+
+  .app-community-main > div,
+  .app-community-main > section {
+    background-color: transparent !important;
+    min-height: 0 !important;
+  }
+
   .app-card {
     border-radius: 0.75rem;
     border: 1px solid color-mix(in oklab, var(--ui-color-neutral-200) 84%, var(--ui-primary) 16%);
@@ -127,6 +127,151 @@ h6 {
 
   .dark .app-pinned-row {
     background-color: rgb(245 158 11 / 0.065);
+  }
+
+  /* Full-viewport site background with crisp solid (default) or zero-blur translucent foreground */
+  .app-has-bg.app-community-canvas {
+    background-color: transparent;
+    background-image: none;
+  }
+
+  /* Solid mode: keep all foreground cards, banners, header & footer completely crisp and opaque */
+  .app-has-bg[data-site-bg-surface='solid'] .app-card {
+    background-color: #ffffff;
+    box-shadow:
+      0 1px 2px rgb(15 23 42 / 0.06),
+      0 8px 24px rgb(15 23 42 / 0.1);
+  }
+
+  .dark .app-has-bg[data-site-bg-surface='solid'] .app-card {
+    background-color: var(--ui-color-neutral-900);
+    box-shadow:
+      0 2px 6px rgb(0 0 0 / 0.34),
+      0 10px 28px rgb(0 0 0 / 0.28);
+  }
+
+  .app-has-bg[data-site-bg-surface='solid'] .app-banner {
+    background: linear-gradient(
+      120deg,
+      var(--app-banner-start, #ffffff) 0%,
+      var(--app-banner-mid, #ffffff) 58%,
+      #ffffff 100%
+    );
+    box-shadow:
+      0 1px 2px rgb(15 23 42 / 0.06),
+      0 8px 24px rgb(15 23 42 / 0.1);
+  }
+
+  .dark .app-has-bg[data-site-bg-surface='solid'] .app-banner {
+    background: linear-gradient(
+      120deg,
+      var(--app-banner-start, var(--ui-color-neutral-900)) 0%,
+      var(--app-banner-mid, var(--ui-color-neutral-900)) 58%,
+      var(--ui-color-neutral-900) 100%
+    );
+  }
+
+  .app-has-bg[data-site-bg-surface='solid'] .app-surface {
+    background: #ffffff;
+  }
+
+  .dark .app-has-bg[data-site-bg-surface='solid'] .app-surface {
+    background: var(--ui-color-neutral-900);
+  }
+
+  .app-has-bg[data-site-bg-surface='solid'] .app-glass-header,
+  .app-has-bg[data-site-bg-surface='solid'] .app-glass-footer {
+    background-color: #ffffff;
+  }
+
+  .dark .app-has-bg[data-site-bg-surface='solid'] .app-glass-header,
+  .dark .app-has-bg[data-site-bg-surface='solid'] .app-glass-footer {
+    background-color: var(--ui-color-neutral-950);
+  }
+
+  /* Translucent modes (zero blur): soft / balanced / glass */
+  .app-has-bg[data-site-bg-surface='soft'] {
+    --app-glass-card: 0.94;
+    --app-glass-card-dark: 0.92;
+    --app-glass-banner: 0.92;
+    --app-glass-banner-dark: 0.90;
+    --app-glass-chrome: 0.95;
+    --app-glass-chrome-dark: 0.93;
+  }
+
+  .app-has-bg[data-site-bg-surface='balanced'] {
+    --app-glass-card: 0.88;
+    --app-glass-card-dark: 0.85;
+    --app-glass-banner: 0.86;
+    --app-glass-banner-dark: 0.83;
+    --app-glass-chrome: 0.92;
+    --app-glass-chrome-dark: 0.90;
+  }
+
+  .app-has-bg[data-site-bg-surface='glass'] {
+    --app-glass-card: 0.80;
+    --app-glass-card-dark: 0.78;
+    --app-glass-banner: 0.78;
+    --app-glass-banner-dark: 0.76;
+    --app-glass-chrome: 0.88;
+    --app-glass-chrome-dark: 0.86;
+  }
+
+  .app-has-bg:not([data-site-bg-surface='solid']) .app-card {
+    background-color: rgb(255 255 255 / var(--app-glass-card, 0.88));
+    border-color: color-mix(in oklab, var(--ui-color-neutral-200) 80%, white);
+    box-shadow:
+      0 1px 2px rgb(15 23 42 / 0.05),
+      0 8px 22px rgb(15 23 42 / 0.08);
+  }
+
+  .dark .app-has-bg:not([data-site-bg-surface='solid']) .app-card {
+    background-color: rgb(15 23 42 / var(--app-glass-card-dark, 0.85));
+    border-color: color-mix(in oklab, var(--ui-color-neutral-800) 85%, white 10%);
+    box-shadow:
+      0 2px 6px rgb(0 0 0 / 0.28),
+      0 10px 26px rgb(0 0 0 / 0.24);
+  }
+
+  .app-has-bg:not([data-site-bg-surface='solid']) .app-banner {
+    background: linear-gradient(
+      120deg,
+      color-mix(in oklab, var(--app-banner-start, #ffffff) 88%, transparent) 0%,
+      color-mix(in oklab, var(--app-banner-mid, #ffffff) 86%, transparent) 58%,
+      rgb(255 255 255 / var(--app-glass-banner, 0.86)) 100%
+    );
+    border-color: color-mix(in oklab, var(--app-banner-border, var(--ui-color-neutral-200)) 80%, white);
+    box-shadow:
+      0 1px 2px rgb(15 23 42 / 0.05),
+      0 8px 22px rgb(15 23 42 / 0.08);
+  }
+
+  .dark .app-has-bg:not([data-site-bg-surface='solid']) .app-banner {
+    background: linear-gradient(
+      120deg,
+      color-mix(in oklab, var(--app-banner-start, var(--ui-color-neutral-900)) 86%, transparent) 0%,
+      color-mix(in oklab, var(--app-banner-mid, var(--ui-color-neutral-900)) 84%, transparent) 58%,
+      rgb(15 23 42 / var(--app-glass-banner-dark, 0.83)) 100%
+    );
+    border-color: color-mix(in oklab, var(--ui-color-neutral-800) 85%, white 10%);
+  }
+
+  .app-has-bg:not([data-site-bg-surface='solid']) .app-surface {
+    background: rgb(255 255 255 / var(--app-glass-card, 0.88));
+  }
+
+  .dark .app-has-bg:not([data-site-bg-surface='solid']) .app-surface {
+    background: rgb(15 23 42 / var(--app-glass-card-dark, 0.85));
+  }
+
+  .app-has-bg:not([data-site-bg-surface='solid']) .app-glass-header,
+  .app-has-bg:not([data-site-bg-surface='solid']) .app-glass-footer {
+    background-color: rgb(255 255 255 / var(--app-glass-chrome, 0.92));
+  }
+
+  .dark .app-has-bg:not([data-site-bg-surface='solid']) .app-glass-header,
+  .dark .app-has-bg:not([data-site-bg-surface='solid']) .app-glass-footer {
+    background-color: rgb(9 13 22 / var(--app-glass-chrome-dark, 0.90));
   }
 }
 

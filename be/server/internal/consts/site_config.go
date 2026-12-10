@@ -81,8 +81,23 @@ const (
 	SiteConfigSiteMaintenanceEnabled = "site.maintenance_enabled"
 	SiteConfigSiteMaintenanceMessage = "site.maintenance_message"
 	SiteConfigSiteAdvertisements     = "site.advertisements"
+	SiteConfigSiteBackground         = "site.background"
 	SiteConfigSiteTasks              = "site.tasks"
 )
+
+const (
+	SiteBackgroundSurfaceSolid    = "solid"
+	SiteBackgroundSurfaceSoft     = "soft"
+	SiteBackgroundSurfaceBalanced = "balanced"
+	SiteBackgroundSurfaceGlass    = "glass"
+)
+
+var SiteBackgroundSurfaces = []string{
+	SiteBackgroundSurfaceSolid,
+	SiteBackgroundSurfaceSoft,
+	SiteBackgroundSurfaceBalanced,
+	SiteBackgroundSurfaceGlass,
+}
 
 const (
 	SiteAdvertisementPlacementHome        = "home"
@@ -125,7 +140,13 @@ var SiteConfigDefaults = map[string]any{
 	SiteConfigIamInviteBypassEmailPattern: "",
 	SiteConfigSiteMaintenanceEnabled:      false,
 	SiteConfigSiteMaintenanceMessage:      "",
-	SiteConfigSiteTasks:                   []map[string]any{},
+	SiteConfigSiteTasks: []map[string]any{},
+	SiteConfigSiteBackground: map[string]any{
+		"enabled":        false,
+		"image":          "",
+		"darkImage":      "",
+		"defaultSurface": SiteBackgroundSurfaceSolid,
+	},
 	SiteConfigSiteAdvertisements: map[string]any{
 		SiteAdvertisementPlacementHome: map[string]any{
 			"enabled":     false,

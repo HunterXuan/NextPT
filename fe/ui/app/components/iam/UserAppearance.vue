@@ -1,15 +1,35 @@
 <script setup lang="ts">
+import type { SiteBackgroundSurface } from '~/composables/useSiteBackground'
 import { SEGMENTED_TRACK_CLASS, segmentedItemClass } from '~/utils/segmented'
 import { siteThemes } from '~/utils/siteTheme'
 
 const { t } = useI18n()
 const { preference, defaultTheme, setTheme } = useSiteTheme()
+const {
+  isSiteConfigured: bgConfigured,
+  defaultSurface: bgDefaultSurface,
+  enabled: bgEnabled,
+  surface: bgSurface,
+  isUsingSiteDefault: bgUsingSiteDefault,
+  activeUrl: bgActiveUrl,
+  shouldDimInDark: bgShouldDimInDark,
+  setEnabled: setBgEnabled,
+  setSurface: setBgSurface,
+  resetToSiteDefault: resetBgToSiteDefault
+} = useSiteBackground()
 const colorMode = useColorMode()
+
 const activeThemeId = computed(() => preference.value === 'default' ? defaultTheme.value : preference.value)
 const modes = [
   { value: 'light', icon: 'i-lucide-sun' },
   { value: 'dark', icon: 'i-lucide-moon' },
   { value: 'system', icon: 'i-lucide-monitor' }
+]
+const bgSurfaces: Array<{ value: SiteBackgroundSurface; icon: string }> = [
+  { value: 'solid', icon: 'i-lucide-square' },
+  { value: 'soft', icon: 'i-lucide-cloud' },
+  { value: 'balanced', icon: 'i-lucide-layers' },
+  { value: 'glass', icon: 'i-lucide-sparkles' }
 ]
 </script>
 
@@ -70,6 +90,61 @@ const modes = [
           <template #fallback><div class="h-10" /></template>
         </ClientOnly>
       </div>
+
+      <ClientOnly>
+        <div v-if="bgConfigured" class="mt-6 border-t border-neutral-200/80 pt-5 dark:border-neutral-800/80">
+          <div class="flex flex-wrap items-start justify-between gap-3">
+            <div class="min-w-0">
+              <h3 class="text-sm font-medium text-neutral-900 dark:text-neutral-100">{{ t('appearance.background.title') }}</h3>
+              <p class="mt-1 text-xs leading-5 text-neutral-500 dark:text-neutral-400">{{ t('appearance.background.description') }}</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-3">
+              <UButton
+                icon="i-lucide-rotate-ccw"
+                color="neutral"
+                variant="ghost"
+                size="sm"
+                :disabled="bgUsingSiteDefault"
+                @click="resetBgToSiteDefault"
+              >{{ t('appearance.background.siteDefault', { name: t(`appearance.background.surfaces.${bgDefaultSurface}`) }) }}</UButton>
+              <div class="flex items-center gap-2">
+                <span class="text-xs font-medium text-neutral-600 dark:text-neutral-300">{{ t('appearance.background.enable') }}</span>
+                <USwitch :model-value="bgEnabled" @update:model-value="setBgEnabled" />
+              </div>
+            </div>
+          </div>
+
+          <div v-if="bgEnabled" class="mt-4 grid gap-4 lg:grid-cols-[minmax(0,1fr)_220px] lg:items-center">
+            <div>
+              <p class="mb-2 text-xs font-medium text-neutral-600 dark:text-neutral-300">{{ t('appearance.background.surface') }}</p>
+              <div :class="[SEGMENTED_TRACK_CLASS, 'flex-wrap']" role="group" :aria-label="t('appearance.background.surface')">
+                <button
+                  v-for="item in bgSurfaces"
+                  :key="item.value"
+                  type="button"
+                  :class="segmentedItemClass(bgSurface === item.value)"
+                  :aria-pressed="bgSurface === item.value"
+                  @click="setBgSurface(item.value)"
+                >
+                  <UIcon :name="item.icon" class="size-3.5 shrink-0" />
+                  {{ t(`appearance.background.surfaces.${item.value}`) }}
+                </button>
+              </div>
+            </div>
+
+            <div class="overflow-hidden rounded-lg border border-neutral-200/80 bg-neutral-100/70 dark:border-neutral-800 dark:bg-neutral-950/60">
+              <img
+                v-if="bgActiveUrl"
+                :src="bgActiveUrl"
+                alt=""
+                referrerpolicy="no-referrer"
+                class="aspect-[16/10] w-full object-cover object-center"
+                :class="{ 'brightness-[0.72]': bgShouldDimInDark }"
+              >
+            </div>
+          </div>
+        </div>
+      </ClientOnly>
     </div>
   </section>
 </template>

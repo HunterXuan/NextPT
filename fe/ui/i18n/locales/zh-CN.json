@@ -51,6 +51,19 @@
       "light": "浅色",
       "dark": "深色",
       "system": "跟随系统"
+    },
+    "background": {
+      "title": "站点背景图",
+      "description": "开启后在登录后的前台页面展示站点背景图，并可按个人偏好调节前景通透度。",
+      "enable": "显示站点背景图",
+      "siteDefault": "使用站点默认 · {name}",
+      "surface": "前景通透度",
+      "surfaces": {
+        "solid": "实底",
+        "soft": "微透",
+        "balanced": "半透",
+        "glass": "通透"
+      }
     }
   },
   "common": {
@@ -1919,6 +1932,27 @@
             "aspectRatio": "{placement}的展示比例应为宽:高格式，例如 8:1"
           }
         },
+        "background": {
+          "hint": "背景图仅在登录后的前台页面展示，不影响未登录首页、登录页和管理后台；用户可在「账号设置 → 外观」中自行关闭或调整前景通透度。",
+          "enabled": "启用站点背景图",
+          "enabledHint": "关闭后所有已登录用户均不显示背景图，且用户外观设置中会隐藏背景图选项。",
+          "image": "主背景图地址",
+          "imageHint": "支持站内相对路径（如 /api/public/bg.jpg）或 http(s) 图片地址；启用时必填。",
+          "darkImage": "深色模式背景图（可选）",
+          "darkImageHint": "留空时深色模式自动复用主背景图并适度压暗；也可单独填写适合深色界面的背景图。",
+          "defaultSurface": "默认前景通透度",
+          "defaultSurfaceHint": "推荐「实底」以保持前景卡片和文字完全清晰，用户可按个人偏好覆盖。",
+          "previewLight": "浅色预览",
+          "previewDark": "深色预览",
+          "imagePlaceholder": "输入主背景图地址后在此预览",
+          "darkImagePlaceholder": "未填写主背景图或深色背景图",
+          "errors": {
+            "imageRequired": "启用站点背景图时必须填写主背景图地址",
+            "image": "主背景图需要填写站内路径或 http(s) 图片地址",
+            "darkImage": "深色模式背景图需要填写站内路径或 http(s) 图片地址",
+            "defaultSurface": "请选择有效的前景通透度模式"
+          }
+        },
         "shop": {
           "editMode": "编辑方式",
           "editModeHint": "表单用于日常调整，JSON 用于修改商品结构。",
@@ -2036,6 +2070,7 @@
             "maintenance_enabled": "维护模式",
             "maintenance_message": "维护提示",
             "advertisements": "广告横幅",
+            "background": "站点背景图",
             "tasks": "用户任务"
           }
         },
@@ -2068,6 +2103,7 @@
             "maintenance_enabled": "启用后，普通用户暂时无法访问站点 API；工作人员和 Tracker 服务不受影响。",
             "maintenance_message": "维护期间向用户展示的提示内容；留空时使用系统默认提示。",
             "advertisements": "配置首页、种子列表和论坛列表的横幅广告。",
+            "background": "配置登录后前台页面的全屏背景图、深色备用图与默认前景通透度。",
             "tasks": "配置用户可认领的任务、周期条件与奖励。"
           }
         }

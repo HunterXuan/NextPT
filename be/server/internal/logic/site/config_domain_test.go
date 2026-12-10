@@ -212,6 +212,90 @@ func TestNormalizeSiteAdvertisements(t *testing.T) {
 	}
 }
 
+func TestNormalizeSiteBackground(t *testing.T) {
+	s := NewSiteConfigDomain()
+	group, key := splitSiteConfigPathForTest(consts.SiteConfigSiteBackground)
+
+	t.Run("normalizes enabled config and defaults surface", func(t *testing.T) {
+		value, err := s.normalizeConfigValue(group, key, map[string]any{
+			"enabled":   true,
+			"image":     " https://cdn.example.com/bg.jpg ",
+			"darkImage": " /api/public/bg-dark.jpg ",
+		})
+		if err != nil {
+			t.Fatalf("normalizeConfigValue() error = %v", err)
+		}
+		background, ok := value.(model.SiteBackgroundConfig)
+		if !ok {
+			t.Fatalf("normalized value type = %T, want model.SiteBackgroundConfig", value)
+		}
+		if !background.Enabled {
+			t.Fatal("background.Enabled = false, want true")
+		}
+		if background.Image != "https://cdn.example.com/bg.jpg" {
+			t.Fatalf("background.Image = %q, want trimmed url", background.Image)
+		}
+		if background.DarkImage != "/api/public/bg-dark.jpg" {
+			t.Fatalf("background.DarkImage = %q, want trimmed path", background.DarkImage)
+		}
+		if background.DefaultSurface != consts.SiteBackgroundSurfaceSolid {
+			t.Fatalf("background.DefaultSurface = %q, want %q", background.DefaultSurface, consts.SiteBackgroundSurfaceSolid)
+		}
+	})
+
+	t.Run("accepts disabled config with empty image", func(t *testing.T) {
+		value, err := s.normalizeConfigValue(group, key, map[string]any{
+			"enabled":        false,
+			"image":          "",
+			"darkImage":      "",
+			"defaultSurface": consts.SiteBackgroundSurfaceBalanced,
+		})
+		if err != nil {
+			t.Fatalf("normalizeConfigValue() error = %v", err)
+		}
+		background := value.(model.SiteBackgroundConfig)
+		if background.DefaultSurface != consts.SiteBackgroundSurfaceBalanced {
+			t.Fatalf("background.DefaultSurface = %q, want %q", background.DefaultSurface, consts.SiteBackgroundSurfaceBalanced)
+		}
+	})
+
+	t.Run("rejects enabled config without image", func(t *testing.T) {
+		if _, err := s.normalizeConfigValue(group, key, map[string]any{
+			"enabled": true,
+			"image":   "   ",
+		}); err == nil {
+			t.Fatal("normalizeConfigValue() error = nil, want error")
+		}
+	})
+
+	t.Run("rejects invalid image url", func(t *testing.T) {
+		if _, err := s.normalizeConfigValue(group, key, map[string]any{
+			"enabled": true,
+			"image":   "javascript:alert(1)",
+		}); err == nil {
+			t.Fatal("normalizeConfigValue() error = nil, want error")
+		}
+	})
+
+	t.Run("rejects invalid dark image url", func(t *testing.T) {
+		if _, err := s.normalizeConfigValue(group, key, map[string]any{
+			"enabled":   false,
+			"darkImage": "//evil.example/bg.jpg",
+		}); err == nil {
+			t.Fatal("normalizeConfigValue() error = nil, want error")
+		}
+	})
+
+	t.Run("rejects unsupported surface mode", func(t *testing.T) {
+		if _, err := s.normalizeConfigValue(group, key, map[string]any{
+			"enabled":        false,
+			"defaultSurface": "blur",
+		}); err == nil {
+			t.Fatal("normalizeConfigValue() error = nil, want error")
+		}
+	})
+}
+
 func TestDecodeConfigValueUnwrapsStoredValue(t *testing.T) {
 	s := NewSiteConfigDomain()
 	tests := []struct {

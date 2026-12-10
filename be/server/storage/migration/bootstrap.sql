@@ -228,6 +228,12 @@ VALUES
     ('site', 'maintenance_enabled', '{"val":false}', NOW(), NOW()),
     ('site', 'maintenance_message', '{"val":""}', NOW(), NOW()),
     ('site', 'tasks', JSON_OBJECT('val', JSON_ARRAY()), NOW(), NOW()),
+    ('site', 'background', JSON_OBJECT('val', JSON_OBJECT(
+        'enabled', false,
+        'image', '',
+        'darkImage', '',
+        'defaultSurface', 'solid'
+    )), NOW(), NOW()),
     ('site', 'advertisements', JSON_OBJECT('val', JSON_OBJECT(
         'home', JSON_OBJECT('enabled', false, 'title', '', 'image', '', 'url', '', 'aspectRatio', '8:1'),
         'catalog_list', JSON_OBJECT('enabled', false, 'title', '', 'image', '', 'url', '', 'aspectRatio', '10:1'),
