@@ -1,9 +1,9 @@
 <template>
   <section class="app-card overflow-hidden">
-    <!-- List Table Header -->
+    <!-- Clean Table Header (List View) -->
     <div
       v-if="viewMode === 'list'"
-      class="hidden items-center gap-2 border-b border-neutral-200/80 bg-neutral-50/80 px-3.5 py-2.5 text-xs font-medium text-neutral-500 lg:grid dark:border-neutral-800 dark:bg-neutral-950/50 dark:text-neutral-400"
+      class="hidden items-center gap-2 border-b border-neutral-200 bg-neutral-100/75 px-3.5 py-2.5 text-xs font-semibold text-neutral-600 lg:grid dark:border-neutral-800 dark:bg-neutral-950/70 dark:text-neutral-400"
       :class="gridColsClass"
     >
       <span>{{ $t('catalog.torrents.table.torrent') }}</span>
@@ -17,24 +17,25 @@
     </div>
 
     <!-- Loading Skeleton: List -->
-    <div v-if="pending && torrents.length === 0 && viewMode === 'list'" class="divide-y divide-neutral-200/80 dark:divide-neutral-800/80">
+    <div v-if="pending && torrents.length === 0 && viewMode === 'list'" class="divide-y divide-neutral-200/75 dark:divide-neutral-800/80">
       <div
         v-for="index in 8"
         :key="index"
         class="grid gap-2 px-3.5 py-3 lg:items-center"
         :class="gridColsClass"
       >
-        <div class="flex items-center gap-3.5">
-          <div class="h-16 w-11 shrink-0 animate-pulse rounded-md bg-neutral-100 dark:bg-neutral-800/70" />
+        <div class="flex items-center gap-3">
+          <div class="h-[68px] w-[46px] shrink-0 animate-pulse rounded-md bg-neutral-100 dark:bg-neutral-800/70" />
           <div class="min-w-0 flex-1 space-y-2">
+            <div class="h-4 w-32 animate-pulse rounded bg-neutral-100 dark:bg-neutral-800/70" />
             <div class="h-4 w-4/5 animate-pulse rounded bg-neutral-200 dark:bg-neutral-800" />
             <div class="h-3 w-2/5 animate-pulse rounded bg-neutral-100 dark:bg-neutral-800/70" />
           </div>
         </div>
-        <div class="h-5 w-16 animate-pulse rounded bg-neutral-100 lg:justify-self-end dark:bg-neutral-800/70" />
-        <div class="h-4 w-8 animate-pulse rounded bg-neutral-100 lg:justify-self-end dark:bg-neutral-800/70" />
-        <div class="h-4 w-8 animate-pulse rounded bg-neutral-100 lg:justify-self-end dark:bg-neutral-800/70" />
-        <div class="h-4 w-8 animate-pulse rounded bg-neutral-100 lg:justify-self-end dark:bg-neutral-800/70" />
+        <div class="h-4 w-14 animate-pulse rounded bg-neutral-100 lg:justify-self-end dark:bg-neutral-800/70" />
+        <div class="h-4 w-7 animate-pulse rounded bg-neutral-100 lg:justify-self-end dark:bg-neutral-800/70" />
+        <div class="h-4 w-7 animate-pulse rounded bg-neutral-100 lg:justify-self-end dark:bg-neutral-800/70" />
+        <div class="h-4 w-7 animate-pulse rounded bg-neutral-100 lg:justify-self-end dark:bg-neutral-800/70" />
         <div class="h-4 w-16 animate-pulse rounded bg-neutral-100 lg:justify-self-end dark:bg-neutral-800/70" />
         <div class="h-4 w-16 animate-pulse rounded bg-neutral-100 lg:justify-self-center dark:bg-neutral-800/70" />
         <div
@@ -81,7 +82,7 @@
       </div>
     </div>
 
-    <!-- Poster Wall View (aligned with home poster wall cover badges) -->
+    <!-- Poster Wall View -->
     <div
       v-else-if="viewMode === 'poster'"
       class="grid grid-cols-2 gap-3.5 p-3.5 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5"
@@ -187,21 +188,21 @@
       </article>
     </div>
 
-    <!-- Refined List View (stronger cover anchor + lighter secondary columns + semantic live-seed colors) -->
+    <!-- Clean List Table View (Badges on Row 1 -> Title on Row 2 -> Subtitle on Row 3) -->
     <div
       v-else
-      class="divide-y divide-neutral-200/75 dark:divide-neutral-800/80"
+      class="divide-y divide-neutral-200/90 dark:divide-neutral-800"
       :class="pending ? 'opacity-60 transition-opacity' : ''"
     >
       <article
         v-for="torrent in torrents"
         :key="torrent.id"
-        class="group grid gap-3 px-3.5 py-3 transition-colors hover:bg-neutral-50/90 lg:items-center lg:gap-2 dark:hover:bg-neutral-950/55"
-        :class="[gridColsClass, torrent.isPinned ? 'app-pinned-row' : '']"
+        class="group grid gap-3 px-3.5 py-3 transition-colors hover:bg-primary/[0.06] lg:items-center lg:gap-2 dark:hover:bg-primary/[0.10]"
+        :class="[gridColsClass, torrent.isPinned ? 'app-pinned-row' : 'even:bg-neutral-100/55 dark:even:bg-neutral-800/30']"
       >
         <div class="min-w-0">
-          <div class="flex min-w-0 items-center gap-3.5">
-            <!-- Thumbnail + Hover Poster Preview when coverUrl is present -->
+          <div class="flex min-w-0 items-start gap-3.5">
+            <!-- Thumbnail + Hover Poster Preview -->
             <UPopover
               v-if="torrent.coverUrl"
               mode="hover"
@@ -219,7 +220,7 @@
                   :alt="torrent.name || `#${torrent.id}`"
                   :category-label="categoryName(torrent.categoryId)"
                   size="xs"
-                  container-class="h-16 w-11 rounded-md shadow-2xs ring-1 ring-neutral-200/90 transition group-hover:ring-primary/50 dark:ring-neutral-800"
+                  container-class="h-[68px] w-[46px] rounded-md shadow-2xs ring-1 ring-neutral-200/90 transition group-hover:ring-primary/50 dark:ring-neutral-800"
                   img-class="transition-transform duration-200 group-hover:scale-[1.04]"
                 />
               </NuxtLink>
@@ -263,22 +264,21 @@
               <CatalogTorrentCover
                 :category-label="categoryName(torrent.categoryId)"
                 size="xs"
-                container-class="h-16 w-11 rounded-md shadow-2xs ring-1 ring-neutral-200/90 dark:ring-neutral-800"
+                container-class="h-[68px] w-[46px] rounded-md shadow-2xs ring-1 ring-neutral-200/90 dark:ring-neutral-800"
               />
             </NuxtLink>
 
-            <div class="flex min-w-0 flex-1 items-center justify-between gap-3">
+            <!-- Row 1: Category / Rating / Promotion / Tags -> Row 2: Title -> Row 3: Subtitle -->
+            <div class="flex min-w-0 flex-1 items-start justify-between gap-3">
               <div class="min-w-0 flex-1">
-                <h2 class="flex min-w-0 flex-wrap items-center gap-1.5 text-sm font-semibold leading-5">
-                  <NuxtLink
-                    :to="localePath(`/catalog/torrents/${torrent.id}`)"
-                    class="min-w-0 truncate text-neutral-950 transition-colors hover:text-primary-700 dark:text-white dark:hover:text-primary-300"
-                  >
-                    {{ torrent.name || `#${torrent.id}` }}
-                  </NuxtLink>
+                <div class="flex min-w-0 flex-wrap items-center gap-1.5">
+                  <span class="inline-flex h-5 max-w-28 shrink-0 items-center gap-1 rounded-full border border-neutral-200/90 bg-neutral-50/90 px-2 text-[10px] font-medium text-neutral-600 dark:border-neutral-700/80 dark:bg-neutral-800/80 dark:text-neutral-300">
+                    <span class="size-1.5 shrink-0 rounded-full" :class="categoryDotClass(torrent.categoryId)" />
+                    <span class="truncate">{{ categoryName(torrent.categoryId) }}</span>
+                  </span>
                   <span
                     v-if="Number(torrent.rating || 0) > 0"
-                    class="inline-flex h-5 shrink-0 items-center gap-0.5 rounded-md bg-amber-50 px-1.5 text-[10px] font-semibold tabular-nums text-amber-700 ring-1 ring-amber-200/80 dark:bg-amber-950/50 dark:text-amber-300 dark:ring-amber-800/70"
+                    class="inline-flex h-5 shrink-0 items-center gap-0.5 rounded-full bg-amber-50 px-1.5 text-[10px] font-semibold tabular-nums text-amber-700 ring-1 ring-amber-200/80 dark:bg-amber-950/50 dark:text-amber-300 dark:ring-amber-800/70"
                   >
                     <UIcon name="i-lucide-star" class="size-2.5 fill-amber-500 text-amber-500 dark:fill-amber-300 dark:text-amber-300" />
                     {{ Number(torrent.rating).toFixed(1) }}
@@ -286,26 +286,17 @@
                   <span
                     v-for="badge in statusBadges(torrent)"
                     :key="badge.key"
-                    class="inline-flex h-5 shrink-0 items-center rounded-md px-1.5 text-[10px] font-semibold leading-none"
+                    class="inline-flex h-5 shrink-0 items-center rounded-full px-2 text-[10px] font-semibold leading-none"
                     :class="badge.class"
                     :title="badge.title"
                   >
                     {{ badge.label }}
                   </span>
-                </h2>
-                <p v-if="torrent.subTitle" class="mt-0.5 truncate text-xs text-neutral-500 dark:text-neutral-400">
-                  {{ torrent.subTitle }}
-                </p>
-                <div class="mt-1.5 flex min-w-0 flex-wrap items-center gap-1">
-                  <span class="inline-flex h-5 max-w-28 shrink-0 items-center gap-1 rounded-md border border-neutral-200/80 bg-neutral-50/90 px-1.5 text-[10px] font-medium text-neutral-600 dark:border-neutral-700/80 dark:bg-neutral-800/80 dark:text-neutral-300">
-                    <span class="size-1.5 shrink-0 rounded-full" :class="categoryDotClass(torrent.categoryId)" />
-                    <span class="truncate">{{ categoryName(torrent.categoryId) }}</span>
-                  </span>
                   <template v-if="showTags && torrent.tags?.length">
                     <span
                       v-for="tag in torrent.tags.slice(0, 4)"
                       :key="tag.id"
-                      class="inline-flex h-5 max-w-28 shrink-0 items-center truncate rounded-md border px-1.5 text-[10px] font-medium"
+                      class="inline-flex h-5 max-w-28 shrink-0 items-center truncate rounded border px-1.5 text-[10px] font-medium"
                       :class="tagGroupPillClass(tag.groupId)"
                     >
                       {{ tagName(tag) }}
@@ -313,6 +304,19 @@
                     <span v-if="torrent.tags.length > 4" class="inline-flex h-5 items-center text-[10px] text-neutral-400">+{{ torrent.tags.length - 4 }}</span>
                   </template>
                 </div>
+
+                <h2 class="mt-1 min-w-0 text-sm font-semibold leading-5">
+                  <NuxtLink
+                    :to="localePath(`/catalog/torrents/${torrent.id}`)"
+                    class="block truncate text-neutral-950 transition-colors hover:text-primary-700 dark:text-white dark:hover:text-primary-300"
+                  >
+                    {{ torrent.name || `#${torrent.id}` }}
+                  </NuxtLink>
+                </h2>
+
+                <p v-if="torrent.subTitle" class="mt-0.5 truncate text-xs text-neutral-500 dark:text-neutral-400">
+                  {{ torrent.subTitle }}
+                </p>
               </div>
 
               <div class="flex shrink-0 items-center gap-1 lg:hidden">
@@ -454,18 +458,18 @@ function ownerInfo(torrent: TorrentListItem) {
 function seederTextClass(count: number) {
   return Number(count || 0) > 0
     ? 'text-emerald-600 dark:text-emerald-400'
-    : 'text-neutral-300 dark:text-neutral-600'
+    : 'text-neutral-400 dark:text-neutral-500'
 }
 
 function leecherTextClass(count: number) {
   return Number(count || 0) > 0
     ? 'text-sky-600 dark:text-sky-400'
-    : 'text-neutral-300 dark:text-neutral-600'
+    : 'text-neutral-400 dark:text-neutral-500'
 }
 
 function snatchedTextClass(count: number) {
   return Number(count || 0) > 0
     ? 'text-neutral-700 dark:text-neutral-200'
-    : 'text-neutral-300 dark:text-neutral-600'
+    : 'text-neutral-400 dark:text-neutral-500'
 }
 </script>
