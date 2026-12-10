@@ -8,7 +8,7 @@
   >
     <div
       class="mx-auto flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"
-      :class="compact ? 'max-w-[1440px] px-3 py-6 sm:px-4 lg:px-6' : 'max-w-7xl px-4 py-7 sm:px-6 lg:px-8'"
+      :class="compact ? 'max-w-7xl px-3 py-6 sm:px-4 lg:px-6' : 'max-w-7xl px-4 py-7 sm:px-6 lg:px-8'"
     >
       <NuxtLink
         :to="localePath('/')"

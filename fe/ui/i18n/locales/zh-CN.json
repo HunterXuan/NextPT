@@ -387,7 +387,11 @@
       "mySite": "个人概览",
       "quickActions": "快捷入口",
       "torrents": {
-        "title": "种子动态"
+        "title": "种子动态",
+        "tabs": {
+          "hot": "热门",
+          "latest": "最新"
+        }
       },
       "forum": {
         "title": "论坛动态"
@@ -574,6 +578,11 @@
       "metaTitle": "种子",
       "eyebrow": "资源库 / 种子",
       "title": "种子",
+      "viewMode": {
+        "label": "视图切换",
+        "list": "列表",
+        "poster": "海报"
+      },
       "anonymous": "匿名",
       "anonymousOwner": "匿名（{name}）",
       "unknownCategory": "未分类",

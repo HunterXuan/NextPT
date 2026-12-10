@@ -29,92 +29,162 @@
     </section>
 
     <section id="torrent-top" class="app-card scroll-mt-24 overflow-hidden">
-      <div class="p-4 sm:p-5">
-        <div class="space-y-4">
-          <div class="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
-            <div class="flex min-w-0 flex-wrap items-center gap-2">
-              <span class="inline-flex h-6 max-w-full items-center gap-1.5 rounded-full border border-neutral-200/90 bg-neutral-50/90 px-2.5 text-xs font-medium text-neutral-600 dark:border-neutral-700/80 dark:bg-neutral-950/70 dark:text-neutral-300">
-                <span class="size-1.5 shrink-0 rounded-full" :class="categoryDotClass(torrent.categoryId)" />
-                <span class="truncate">{{ categoryName }}</span>
-              </span>
-              <span
-                v-for="badge in statusBadges"
-                :key="badge.key"
-                class="inline-flex h-6 shrink-0 items-center rounded-full px-2.5 text-xs font-semibold leading-none"
-                :class="badge.class"
-                :title="badge.title"
-              >
-                {{ badge.label }}
-              </span>
-              <span
-                v-for="tag in torrent.tags || []"
-                :key="`tag-${tag.id}`"
-                class="inline-flex h-6 max-w-36 items-center truncate rounded border px-2 text-xs font-medium"
-                :class="tagGroupPillClass(tag.groupId)"
-              >
-                {{ tagName(tag) }}
-              </span>
-            </div>
+      <div class="relative overflow-hidden p-4 sm:p-5">
+        <!-- Cinematic Backdrop Hero Layer (only when backdropUrl is available and loaded) -->
+        <template v-if="hasBackdrop">
+          <img
+            :src="backdropUrl"
+            alt=""
+            referrerpolicy="no-referrer"
+            class="pointer-events-none absolute inset-0 h-full w-full object-cover object-center select-none"
+            @error="backdropFailed = true"
+          >
+          <div class="pointer-events-none absolute inset-0 bg-gradient-to-r from-neutral-950/92 via-neutral-950/78 to-neutral-950/60" />
+          <div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-neutral-950/80 via-transparent to-neutral-950/30" />
+        </template>
 
-            <div class="flex shrink-0 flex-wrap items-center gap-2 lg:justify-end">
-              <AppPermissionButton
-                :permission="Permission.CatalogTorrentDownload"
-                class="shrink-0"
-                color="primary"
-                size="sm"
-                icon="i-lucide-download"
-                :tooltip="$t('catalog.torrents.detail.actions.download')"
-                :loading="downloadPending"
-                :disabled="downloadPending"
-                :aria-label="$t('catalog.torrents.detail.actions.download')"
-                @click="$emit('download')"
-              >
-                <span>{{ $t('catalog.torrents.detail.actions.download') }}</span>
-              </AppPermissionButton>
-              <UTooltip
-                :text="$t('catalog.torrents.detail.actions.like')"
-                :content="{ side: 'top', sideOffset: 8 }"
-                :delay-duration="120"
-              >
-                <UButton
-                  :color="torrent.isLiked ? 'error' : 'neutral'"
-                  :variant="torrent.isLiked ? 'soft' : 'outline'"
-                  size="sm"
-                  icon="i-lucide-heart"
-                  :loading="likePending"
-                  :disabled="likePending"
-                  :aria-label="$t('catalog.torrents.detail.actions.like')"
-                  @click="$emit('toggleLike')"
-                >
-                  {{ numberFormatter.format(torrent.likeCount || 0) }}
-                </UButton>
-              </UTooltip>
-              <UTooltip
-                :text="$t('catalog.torrents.detail.actions.bookmark')"
-                :content="{ side: 'top', sideOffset: 8 }"
-                :delay-duration="120"
-              >
-                <UButton
-                  color="neutral"
-                  :variant="torrent.isBookmarked ? 'soft' : 'outline'"
-                  size="sm"
-                  :icon="torrent.isBookmarked ? 'i-lucide-bookmark-check' : 'i-lucide-bookmark'"
-                  :loading="bookmarkPending"
-                  :disabled="bookmarkPending"
-                  :aria-label="$t('catalog.torrents.detail.actions.bookmark')"
-                  @click="$emit('toggleBookmark')"
-                />
-              </UTooltip>
-            </div>
+        <div
+          class="relative z-10 grid gap-4 sm:gap-5"
+          :class="hasPoster ? 'sm:grid-cols-[112px_minmax(0,1fr)] sm:items-start' : ''"
+        >
+          <!-- Poster Thumbnail -->
+          <div
+            v-if="hasPoster"
+            class="mx-auto w-28 shrink-0 overflow-hidden rounded-lg shadow-md sm:mx-0 sm:w-full"
+            :class="hasBackdrop ? 'ring-1 ring-white/25' : 'ring-1 ring-neutral-200 dark:ring-neutral-700'"
+          >
+            <img
+              :src="posterUrl"
+              :alt="torrent.name || `#${torrent.id}`"
+              referrerpolicy="no-referrer"
+              class="aspect-[2/3] w-full object-cover object-center"
+              @error="posterFailed = true"
+            >
           </div>
 
-          <div class="min-w-0">
-            <h1 class="break-words [overflow-wrap:anywhere] text-xl font-semibold leading-7 text-neutral-950 md:text-2xl dark:text-white">
-              {{ torrent.name || $t('catalog.torrents.detail.titleFallback', { id: torrent.id }) }}
-            </h1>
-            <p v-if="torrent.subTitle" class="mt-2 break-words [overflow-wrap:anywhere] text-sm leading-6 text-neutral-600 dark:text-neutral-300">
-              {{ torrent.subTitle }}
-            </p>
+          <!-- Header Content -->
+          <div class="min-w-0 space-y-3.5">
+            <div class="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
+              <div class="flex min-w-0 flex-wrap items-center gap-1.5">
+                <span
+                  class="inline-flex h-6 max-w-full items-center gap-1.5 rounded-full border px-2.5 text-xs font-medium"
+                  :class="hasBackdrop
+                    ? 'border-white/20 bg-white/15 text-white'
+                    : 'border-neutral-200/90 bg-neutral-50/90 text-neutral-600 dark:border-neutral-700/80 dark:bg-neutral-950/70 dark:text-neutral-300'"
+                >
+                  <span class="size-1.5 shrink-0 rounded-full" :class="categoryDotClass(torrent.categoryId)" />
+                  <span class="truncate">{{ categoryName }}</span>
+                </span>
+                <span
+                  v-if="displayRating > 0"
+                  class="inline-flex h-6 shrink-0 items-center gap-1 rounded-full px-2.5 text-xs font-semibold tabular-nums"
+                  :class="hasBackdrop
+                    ? 'bg-amber-400/20 text-amber-200 ring-1 ring-amber-300/35'
+                    : 'bg-amber-50 text-amber-700 ring-1 ring-amber-200/80 dark:bg-amber-950/50 dark:text-amber-300 dark:ring-amber-800/70'"
+                >
+                  <UIcon name="i-lucide-star" class="size-3 fill-current" />
+                  {{ displayRating.toFixed(1) }}
+                </span>
+                <span
+                  v-for="badge in statusBadges"
+                  :key="badge.key"
+                  class="inline-flex h-6 shrink-0 items-center rounded-full px-2.5 text-xs font-semibold leading-none"
+                  :class="badge.class"
+                  :title="badge.title"
+                >
+                  {{ badge.label }}
+                </span>
+                <span
+                  v-for="tag in torrent.tags || []"
+                  :key="`tag-${tag.id}`"
+                  class="inline-flex h-6 max-w-36 items-center truncate rounded border px-2 text-xs font-medium"
+                  :class="hasBackdrop
+                    ? 'border-white/20 bg-white/12 text-white/90'
+                    : tagGroupPillClass(tag.groupId)"
+                >
+                  {{ tagName(tag) }}
+                </span>
+              </div>
+
+              <div class="flex shrink-0 flex-wrap items-center gap-2 lg:justify-end">
+                <AppPermissionButton
+                  :permission="Permission.CatalogTorrentDownload"
+                  class="shrink-0"
+                  color="primary"
+                  size="sm"
+                  icon="i-lucide-download"
+                  :tooltip="$t('catalog.torrents.detail.actions.download')"
+                  :loading="downloadPending"
+                  :disabled="downloadPending"
+                  :aria-label="$t('catalog.torrents.detail.actions.download')"
+                  @click="$emit('download')"
+                >
+                  <span>{{ $t('catalog.torrents.detail.actions.download') }}</span>
+                </AppPermissionButton>
+                <UTooltip
+                  :text="$t('catalog.torrents.detail.actions.like')"
+                  :content="{ side: 'top', sideOffset: 8 }"
+                  :delay-duration="120"
+                >
+                  <UButton
+                    :color="torrent.isLiked ? 'error' : 'neutral'"
+                    :variant="torrent.isLiked ? 'soft' : (hasBackdrop ? 'solid' : 'outline')"
+                    :class="hasBackdrop && !torrent.isLiked ? 'bg-white/15 text-white ring-1 ring-white/25 hover:bg-white/25' : ''"
+                    size="sm"
+                    icon="i-lucide-heart"
+                    :loading="likePending"
+                    :disabled="likePending"
+                    :aria-label="$t('catalog.torrents.detail.actions.like')"
+                    @click="$emit('toggleLike')"
+                  >
+                    {{ numberFormatter.format(torrent.likeCount || 0) }}
+                  </UButton>
+                </UTooltip>
+                <UTooltip
+                  :text="$t('catalog.torrents.detail.actions.bookmark')"
+                  :content="{ side: 'top', sideOffset: 8 }"
+                  :delay-duration="120"
+                >
+                  <UButton
+                    color="neutral"
+                    :variant="torrent.isBookmarked ? 'soft' : (hasBackdrop ? 'solid' : 'outline')"
+                    :class="hasBackdrop && !torrent.isBookmarked ? 'bg-white/15 text-white ring-1 ring-white/25 hover:bg-white/25' : ''"
+                    size="sm"
+                    :icon="torrent.isBookmarked ? 'i-lucide-bookmark-check' : 'i-lucide-bookmark'"
+                    :loading="bookmarkPending"
+                    :disabled="bookmarkPending"
+                    :aria-label="$t('catalog.torrents.detail.actions.bookmark')"
+                    @click="$emit('toggleBookmark')"
+                  />
+                </UTooltip>
+              </div>
+            </div>
+
+            <div class="min-w-0">
+              <h1
+                class="break-words [overflow-wrap:anywhere] text-xl font-semibold leading-7 md:text-2xl"
+                :class="hasBackdrop ? 'text-white' : 'text-neutral-950 dark:text-white'"
+              >
+                {{ torrent.name || $t('catalog.torrents.detail.titleFallback', { id: torrent.id }) }}
+              </h1>
+              <p
+                v-if="torrent.subTitle"
+                class="mt-2 break-words [overflow-wrap:anywhere] text-sm leading-6"
+                :class="hasBackdrop ? 'text-white/80' : 'text-neutral-600 dark:text-neutral-300'"
+              >
+                {{ torrent.subTitle }}
+              </p>
+              <div
+                v-if="metaLineParts.length > 0"
+                class="mt-2.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs"
+                :class="hasBackdrop ? 'text-white/75' : 'text-neutral-500 dark:text-neutral-400'"
+              >
+                <span v-for="(part, idx) in metaLineParts" :key="idx" class="inline-flex items-center gap-2">
+                  <span v-if="idx > 0" class="opacity-50">&middot;</span>
+                  <span>{{ part }}</span>
+                </span>
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -230,6 +300,47 @@ const { t, locale } = useI18n()
 const localePath = useLocalePath()
 const numberFormatter = computed(() => new Intl.NumberFormat(locale.value))
 const statusBadges = computed(() => buildTorrentStatusBadges(props.torrent, locale.value, t))
+
+const backdropFailed = ref(false)
+const posterFailed = ref(false)
+
+const backdropUrl = computed(() => String(props.torrent.metadata?.data?.backdropUrl || '').trim())
+const posterUrl = computed(() => String(props.torrent.metadata?.data?.posterUrl || props.torrent.coverUrl || '').trim())
+const hasBackdrop = computed(() => Boolean(backdropUrl.value && !backdropFailed.value))
+const hasPoster = computed(() => Boolean(posterUrl.value && !posterFailed.value))
+
+watch(backdropUrl, () => {
+  backdropFailed.value = false
+})
+watch(posterUrl, () => {
+  posterFailed.value = false
+})
+
+const displayRating = computed(() => {
+  const binding = props.torrent.metadata?.binding
+  const candidates = [
+    props.torrent.metadata?.data?.rating,
+    binding?.tmdbRating,
+    binding?.doubanRating,
+    binding?.imdbRating,
+    binding?.bangumiRating,
+    props.torrent.rating
+  ]
+  for (const val of candidates) {
+    const num = Number(val || 0)
+    if (num > 0) return num
+  }
+  return 0
+})
+
+const metaLineParts = computed(() => {
+  const data = props.torrent.metadata?.data
+  if (!data) return []
+  const parts: string[] = []
+  if (data.year) parts.push(data.year)
+  if (data.genres?.length) parts.push(data.genres.slice(0, 4).join(' / '))
+  return parts
+})
 
 const fileStatCardClass = computed(() => {
   const base = 'min-w-0 px-3 py-3 text-left transition focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary-200 dark:focus-visible:ring-primary-900'

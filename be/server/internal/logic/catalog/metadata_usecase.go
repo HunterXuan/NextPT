@@ -166,7 +166,103 @@ func (s *sCatalogMetadataUsecase) GetTorrentMetadata(ctx context.Context, torren
 		}
 	}
 	out.Data = s.mergeMetadata(tmdbData, imdbData, doubanData, bangumiData)
+	if out.Data != nil && (out.Data.PosterUrl != "" || out.Data.BackdropUrl != "") {
+		cachedPoster, cachedBackdrop := s.extraMediaUrls(meta)
+		if cachedPoster != out.Data.PosterUrl || cachedBackdrop != out.Data.BackdropUrl {
+			if err := service.CatalogMetadataDomain().UpdateTorrentMediaCache(ctx, torrentId, out.Data.PosterUrl, out.Data.BackdropUrl); err != nil {
+				g.Log().Warningf(ctx, "catalog metadata: update media cache for torrent %d failed: %v", torrentId, err)
+			}
+		}
+	}
 	return out, nil
+}
+
+func (s *sCatalogMetadataUsecase) GetCachedTorrentMediaMap(ctx context.Context, torrentIds []uint64) map[uint64]model.CatalogTorrentMediaSummary {
+	result := make(map[uint64]model.CatalogTorrentMediaSummary, len(torrentIds))
+	if len(torrentIds) == 0 {
+		return result
+	}
+	metaMap, err := service.CatalogMetadataDomain().ListTorrentMetaByTorrentIds(ctx, torrentIds)
+	if err != nil || len(metaMap) == 0 {
+		return result
+	}
+	hasRedis := !g.Cfg().MustGet(ctx, "redis").IsNil()
+	locale := s.metadataLanguage(ctx)
+	for torrentId, meta := range metaMap {
+		posterUrl, backdropUrl := s.extraMediaUrls(&meta)
+		if posterUrl == "" && hasRedis {
+			if cached := s.cachedMetadataItem(ctx, &meta, locale); cached != nil {
+				posterUrl = cached.PosterUrl
+				if backdropUrl == "" {
+					backdropUrl = cached.BackdropUrl
+				}
+				if posterUrl != "" || backdropUrl != "" {
+					_ = service.CatalogMetadataDomain().UpdateTorrentMediaCache(ctx, torrentId, posterUrl, backdropUrl)
+				}
+			}
+		}
+		result[torrentId] = model.CatalogTorrentMediaSummary{
+			CoverUrl:    posterUrl,
+			BackdropUrl: backdropUrl,
+			Rating:      s.preferredRating(&meta),
+		}
+	}
+	return result
+}
+
+func (s *sCatalogMetadataUsecase) extraMediaUrls(meta *entity.CatalogTorrentMeta) (string, string) {
+	if meta == nil || meta.Extra == nil || meta.Extra.IsNil() {
+		return "", ""
+	}
+	posterUrl := strings.TrimSpace(meta.Extra.Get("posterUrl").String())
+	backdropUrl := strings.TrimSpace(meta.Extra.Get("backdropUrl").String())
+	return posterUrl, backdropUrl
+}
+
+func (s *sCatalogMetadataUsecase) preferredRating(meta *entity.CatalogTorrentMeta) float64 {
+	if meta == nil {
+		return 0
+	}
+	if meta.TmdbRating > 0 {
+		return meta.TmdbRating
+	}
+	if meta.DoubanRating > 0 {
+		return meta.DoubanRating
+	}
+	if meta.ImdbRating > 0 {
+		return meta.ImdbRating
+	}
+	if meta.BangumiRating > 0 {
+		return meta.BangumiRating
+	}
+	return 0
+}
+
+func (s *sCatalogMetadataUsecase) cachedMetadataItem(ctx context.Context, meta *entity.CatalogTorrentMeta, locale string) *catalogout.TorrentMetadataItem {
+	if meta == nil {
+		return nil
+	}
+	if meta.TmdbId != "" && slices.Contains(consts.CatalogMetadataTmdbTypes, meta.TmdbType) {
+		if item := s.metadataFromCache(ctx, service.SysCache().KeyCatalogMetadataTmdb(ctx, meta.TmdbType, meta.TmdbId, locale)); item != nil && item.PosterUrl != "" {
+			return item
+		}
+	}
+	if meta.DoubanId != "" {
+		if item := s.metadataFromCache(ctx, service.SysCache().KeyCatalogMetadataDouban(ctx, meta.DoubanId)); item != nil && item.PosterUrl != "" {
+			return item
+		}
+	}
+	if meta.BangumiId != "" {
+		if item := s.metadataFromCache(ctx, service.SysCache().KeyCatalogMetadataBangumi(ctx, meta.BangumiId)); item != nil && item.PosterUrl != "" {
+			return item
+		}
+	}
+	if meta.ImdbId != "" {
+		if item := s.metadataFromCache(ctx, service.SysCache().KeyCatalogMetadataImdb(ctx, meta.ImdbId)); item != nil && item.PosterUrl != "" {
+			return item
+		}
+	}
+	return nil
 }
 
 func (s *sCatalogMetadataUsecase) ResolveBinding(ctx context.Context, binding model.CatalogTorrentMetadataBinding) (model.CatalogTorrentMetadataBinding, error) {

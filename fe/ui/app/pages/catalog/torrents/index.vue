@@ -61,57 +61,76 @@
               :tmdb-id="appliedAdvancedFilters.tmdbId"
               :tmdb-type="appliedAdvancedFilters.tmdbType"
             />
-            <AppPermissionButton
-              :permission="Permission.CatalogTorrentCreate"
-              color="primary"
-              variant="soft"
-              icon="i-lucide-upload"
-              :to="localePath('/catalog/torrents/upload')"
-              class="h-10 w-10 shrink-0 justify-center p-0"
-              :aria-label="$t('catalog.torrents.upload.action')"
-              :tooltip="$t('catalog.torrents.upload.action')"
-            />
           </div>
         </div>
 
-        <div class="mt-3 -mx-1 overflow-x-auto px-1 pb-1">
-          <div class="flex min-w-max items-center gap-1.5">
+        <div class="mt-3 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+          <div class="-mx-1 min-w-0 flex-1 overflow-x-auto px-1 pb-1 sm:pb-0">
+            <div class="flex min-w-max items-center gap-1.5">
+              <button
+                type="button"
+                class="inline-flex h-7 shrink-0 items-center rounded-full border px-3 text-xs font-medium transition-colors"
+                :class="selectedCategoryIds.length === 0
+                  ? 'app-selected border-primary/30'
+                  : 'border-neutral-200/90 text-neutral-600 hover:border-neutral-300 hover:bg-neutral-50 dark:border-neutral-700 dark:text-neutral-300 dark:hover:border-neutral-600 dark:hover:bg-neutral-950'"
+                :disabled="pending"
+                @click="clearCategories"
+              >
+                {{ $t('catalog.torrents.filters.allCategories') }}
+              </button>
+              <button
+                v-for="category in categories"
+                :key="category.id"
+                type="button"
+                class="inline-flex h-7 max-w-36 shrink-0 items-center gap-1.5 rounded-full border px-2.5 text-xs font-medium transition-colors"
+                :class="selectedCategoryIds.includes(category.id)
+                  ? 'app-selected border-primary/30'
+                  : 'border-neutral-200/90 text-neutral-600 hover:border-neutral-300 hover:bg-neutral-50 dark:border-neutral-700 dark:text-neutral-300 dark:hover:border-neutral-600 dark:hover:bg-neutral-950'"
+                :disabled="pending"
+                @click="toggleCategory(category.id)"
+              >
+                <span class="size-1.5 shrink-0 rounded-full" :class="categoryDotClass(category.id)" />
+                <span class="truncate">{{ categoryDisplayName(category) }}</span>
+              </button>
+              <UButton
+                v-if="selectedCategoryIds.length > 0"
+                class="shrink-0"
+                color="neutral"
+                variant="ghost"
+                size="xs"
+                icon="i-lucide-x"
+                @click="clearCategories"
+              >
+                {{ $t('catalog.torrents.filters.clearCategories') }}
+              </UButton>
+            </div>
+          </div>
+
+          <div class="inline-flex shrink-0 items-center gap-0.5 self-end rounded-full border border-neutral-200/90 bg-neutral-50/90 p-0.5 sm:self-auto dark:border-neutral-700/80 dark:bg-neutral-950/70" role="group" :aria-label="$t('catalog.torrents.viewMode.label')">
             <button
               type="button"
-              class="inline-flex h-7 shrink-0 items-center rounded-full border px-3 text-xs font-medium transition-colors"
-              :class="selectedCategoryIds.length === 0
-                ? 'app-selected border-primary/30'
-                : 'border-neutral-200/90 text-neutral-600 hover:border-neutral-300 hover:bg-neutral-50 dark:border-neutral-700 dark:text-neutral-300 dark:hover:border-neutral-600 dark:hover:bg-neutral-950'"
-              :disabled="pending"
-              @click="clearCategories"
+              class="inline-flex h-6 items-center gap-1 rounded-full px-2.5 text-xs font-medium transition-colors"
+              :class="viewMode === 'list'
+                ? 'app-selected shadow-2xs'
+                : 'text-neutral-500 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white'"
+              :aria-pressed="viewMode === 'list'"
+              @click="setViewMode('list')"
             >
-              {{ $t('catalog.torrents.filters.allCategories') }}
+              <UIcon name="i-lucide-list" class="size-3.5 shrink-0" />
+              <span>{{ $t('catalog.torrents.viewMode.list') }}</span>
             </button>
             <button
-              v-for="category in categories"
-              :key="category.id"
               type="button"
-              class="inline-flex h-7 max-w-36 shrink-0 items-center gap-1.5 rounded-full border px-2.5 text-xs font-medium transition-colors"
-              :class="selectedCategoryIds.includes(category.id)
-                ? 'app-selected border-primary/30'
-                : 'border-neutral-200/90 text-neutral-600 hover:border-neutral-300 hover:bg-neutral-50 dark:border-neutral-700 dark:text-neutral-300 dark:hover:border-neutral-600 dark:hover:bg-neutral-950'"
-              :disabled="pending"
-              @click="toggleCategory(category.id)"
+              class="inline-flex h-6 items-center gap-1 rounded-full px-2.5 text-xs font-medium transition-colors"
+              :class="viewMode === 'poster'
+                ? 'app-selected shadow-2xs'
+                : 'text-neutral-500 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white'"
+              :aria-pressed="viewMode === 'poster'"
+              @click="setViewMode('poster')"
             >
-              <span class="size-1.5 shrink-0 rounded-full" :class="categoryDotClass(category.id)" />
-              <span class="truncate">{{ categoryDisplayName(category) }}</span>
+              <UIcon name="i-lucide-layout-grid" class="size-3.5 shrink-0" />
+              <span>{{ $t('catalog.torrents.viewMode.poster') }}</span>
             </button>
-            <UButton
-              v-if="selectedCategoryIds.length > 0"
-              class="shrink-0"
-              color="neutral"
-              variant="ghost"
-              size="xs"
-              icon="i-lucide-x"
-              @click="clearCategories"
-            >
-              {{ $t('catalog.torrents.filters.clearCategories') }}
-            </UButton>
           </div>
         </div>
 
@@ -137,6 +156,7 @@
         :category-name-map="categoryNameMap"
         :pending="pending"
         :error-message="errorMessage"
+        :view-mode="viewMode"
         action-col-width="narrow"
         :empty-title="$t('catalog.torrents.empty.title')"
         :empty-description="$t('catalog.torrents.empty.description')"
@@ -178,24 +198,24 @@
             @click="handleDownloadTorrent(torrent)"
           />
         </template>
+        <template v-if="!errorMessage && total > 0" #footer>
+          <AppPager
+            :page="page"
+            :total="total"
+            :page-size="Number(selectedSize)"
+            :page-size-options="pageSizes"
+            :disabled="pending"
+            @page-change="goToPage"
+            @page-size-change="handlePageSizeChange"
+          />
+        </template>
       </CatalogTorrentTable>
-
-      <AppPager
-        v-if="!errorMessage && total > 0"
-        class="mt-4"
-        :page="page"
-        :total="total"
-        :page-size="Number(selectedSize)"
-        :page-size-options="pageSizes"
-        :disabled="pending"
-        @page-change="goToPage"
-        @page-size-change="handlePageSizeChange"
-      />
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
+import type { TorrentTableViewMode } from '~/components/catalog/TorrentTable.vue'
 import { ApiError } from '~/composables/useApi'
 import type { CatalogCategory, CatalogTagGroup, TorrentAdvancedFilters, TorrentListItem } from '~/composables/useCatalogTorrents'
 import { downloadBlob, fallbackTorrentFilename } from '~/utils/download'
@@ -223,6 +243,8 @@ const pending = ref(true)
 const errorMessage = ref('')
 const downloadPendingId = ref(0)
 const pageSizes = [20, 50, 100]
+const VIEW_MODE_STORAGE_KEY = 'nextpt.catalog.view-mode.v1'
+const viewMode = ref<TorrentTableViewMode>('list')
 let loadSeq = 0
 
 const page = ref(readPositiveIntQuery('page', 1))
@@ -253,8 +275,31 @@ useHead(() => ({
 }))
 
 onMounted(async () => {
+  restoreViewMode()
   await Promise.all([loadCategories(), loadTagGroups(), loadTorrents()])
 })
+
+function restoreViewMode() {
+  if (!import.meta.client) return
+  try {
+    const saved = localStorage.getItem(VIEW_MODE_STORAGE_KEY)
+    if (saved === 'list' || saved === 'poster') {
+      viewMode.value = saved
+    }
+  } catch {
+    // Ignore storage access errors.
+  }
+}
+
+function setViewMode(mode: TorrentTableViewMode) {
+  viewMode.value = mode
+  if (!import.meta.client) return
+  try {
+    localStorage.setItem(VIEW_MODE_STORAGE_KEY, mode)
+  } catch {
+    // Ignore storage access errors.
+  }
+}
 
 function readFirstQueryValue(key: string) {
   const value = route.query[key]

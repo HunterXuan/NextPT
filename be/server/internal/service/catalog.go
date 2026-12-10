@@ -54,6 +54,8 @@ type (
 	}
 	ICatalogMetadataDomain interface {
 		GetTorrentMeta(ctx context.Context, torrentId uint64) (*entity.CatalogTorrentMeta, error)
+		ListTorrentMetaByTorrentIds(ctx context.Context, torrentIds []uint64) (map[uint64]entity.CatalogTorrentMeta, error)
+		UpdateTorrentMediaCache(ctx context.Context, torrentId uint64, posterUrl string, backdropUrl string) error
 		UpsertTorrentBinding(ctx context.Context, torrentId uint64, binding model.CatalogTorrentMetadataBinding) error
 		UpdateTmdbRating(ctx context.Context, tmdbId string, tmdbType string, rating float64) error
 		UpdateImdbRating(ctx context.Context, imdbId string, rating float64) error
@@ -63,6 +65,7 @@ type (
 	ICatalogMetadataUsecase interface {
 		Search(ctx context.Context, actor *model.Actor, in catalogin.TorrentMetadataSearchInp) (*catalogout.TorrentMetadataSearchOut, error)
 		GetTorrentMetadata(ctx context.Context, torrentId uint64) (*catalogout.TorrentMetadataOut, error)
+		GetCachedTorrentMediaMap(ctx context.Context, torrentIds []uint64) map[uint64]model.CatalogTorrentMediaSummary
 		ResolveBinding(ctx context.Context, binding model.CatalogTorrentMetadataBinding) (model.CatalogTorrentMetadataBinding, error)
 	}
 	ICatalogRequestDomain interface {

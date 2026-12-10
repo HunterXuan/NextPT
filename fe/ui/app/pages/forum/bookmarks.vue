@@ -63,18 +63,18 @@
             />
           </UTooltip>
         </template>
+        <template v-if="!errorMessage && total > 0" #footer>
+          <AppPager
+            :page="page"
+            :total="total"
+            :page-size="Number(selectedSize)"
+            :page-size-options="pageSizes"
+            :disabled="pending || removingBookmarkId > 0"
+            @page-change="goToPage"
+            @page-size-change="handlePageSizeChange"
+          />
+        </template>
       </ForumTopicList>
-
-      <AppPager
-        v-if="!errorMessage && total > 0"
-        :page="page"
-        :total="total"
-        :page-size="Number(selectedSize)"
-        :page-size-options="pageSizes"
-        :disabled="pending || removingBookmarkId > 0"
-        @page-change="goToPage"
-        @page-size-change="handlePageSizeChange"
-      />
     </div>
   </div>
 </template>

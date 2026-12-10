@@ -117,7 +117,7 @@
       class="app-glass-header sticky top-0 z-30 border-b border-neutral-200/80 dark:border-neutral-800/85"
       :class="hasBackground ? '' : 'bg-white/85 backdrop-blur-md dark:bg-neutral-950/82'"
     >
-      <div class="mx-auto flex h-15 w-full max-w-[1440px] items-center justify-between gap-3 px-3 sm:px-4 lg:px-6">
+      <div class="mx-auto flex h-15 w-full max-w-7xl items-center justify-between gap-3 px-3 sm:px-4 lg:px-6">
         <!-- Left: Brand + Primary Community Nav -->
         <div class="flex min-w-0 items-center gap-2 lg:gap-3">
           <UButton
@@ -396,7 +396,7 @@
     </header>
 
     <!-- Main Centered Community Content -->
-    <main class="app-community-main relative z-10 mx-auto w-full max-w-[1440px] min-w-0 flex-1">
+    <main class="app-community-main relative z-10 mx-auto w-full max-w-7xl min-w-0 flex-1">
       <slot />
     </main>
 

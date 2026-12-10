@@ -106,6 +106,13 @@
         </div>
       </article>
     </div>
+
+    <div
+      v-if="$slots.footer"
+      class="border-t border-neutral-200/80 px-4 py-3 dark:border-neutral-800/80"
+    >
+      <slot name="footer" />
+    </div>
   </section>
 </template>
 

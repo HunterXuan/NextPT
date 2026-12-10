@@ -2,12 +2,14 @@ package catalog
 
 import (
 	"context"
+	"strings"
 
 	"server/internal/dao"
 	"server/internal/model"
 	"server/internal/model/entity"
 	"server/internal/service"
 
+	"github.com/gogf/gf/v2/encoding/gjson"
 	"github.com/gogf/gf/v2/frame/g"
 )
 
@@ -35,6 +37,46 @@ func (s *sCatalogMetadataDomain) GetTorrentMeta(ctx context.Context, torrentId u
 	return &meta, nil
 }
 
+func (s *sCatalogMetadataDomain) ListTorrentMetaByTorrentIds(ctx context.Context, torrentIds []uint64) (map[uint64]entity.CatalogTorrentMeta, error) {
+	result := make(map[uint64]entity.CatalogTorrentMeta, len(torrentIds))
+	if len(torrentIds) == 0 {
+		return result, nil
+	}
+	var list []entity.CatalogTorrentMeta
+	err := dao.CatalogTorrentMeta.Ctx(ctx).
+		WhereIn(dao.CatalogTorrentMeta.Columns().TorrentId, torrentIds).
+		Scan(&list)
+	if err != nil {
+		return nil, err
+	}
+	for _, item := range list {
+		result[item.TorrentId] = item
+	}
+	return result, nil
+}
+
+func (s *sCatalogMetadataDomain) UpdateTorrentMediaCache(ctx context.Context, torrentId uint64, posterUrl string, backdropUrl string) error {
+	if torrentId == 0 {
+		return nil
+	}
+	meta, err := s.GetTorrentMeta(ctx, torrentId)
+	if err != nil || meta == nil {
+		return err
+	}
+	extra := map[string]any{}
+	if meta.Extra != nil && !meta.Extra.IsNil() {
+		_ = meta.Extra.Scan(&extra)
+	}
+	extra["posterUrl"] = strings.TrimSpace(posterUrl)
+	extra["backdropUrl"] = strings.TrimSpace(backdropUrl)
+	columns := dao.CatalogTorrentMeta.Columns()
+	_, err = dao.CatalogTorrentMeta.Ctx(ctx).
+		Where(columns.TorrentId, torrentId).
+		Data(columns.Extra, gjson.MustEncodeString(extra)).
+		Update()
+	return err
+}
+
 func (s *sCatalogMetadataDomain) UpsertTorrentBinding(ctx context.Context, torrentId uint64, binding model.CatalogTorrentMetadataBinding) error {
 	binding = binding.Normalized()
 	meta, err := s.GetTorrentMeta(ctx, torrentId)
@@ -52,17 +94,25 @@ func (s *sCatalogMetadataDomain) UpsertTorrentBinding(ctx context.Context, torre
 		columns.TmdbType:  binding.TmdbType,
 	}
 	if meta != nil {
+		bindingChanged := false
 		if meta.ImdbId != binding.ImdbId {
 			data[columns.ImdbRating] = nil
+			bindingChanged = true
 		}
 		if meta.DoubanId != binding.DoubanId {
 			data[columns.DoubanRating] = nil
+			bindingChanged = true
 		}
 		if meta.BangumiId != binding.BangumiId {
 			data[columns.BangumiRating] = nil
+			bindingChanged = true
 		}
 		if meta.TmdbId != binding.TmdbId || meta.TmdbType != binding.TmdbType {
 			data[columns.TmdbRating] = nil
+			bindingChanged = true
+		}
+		if bindingChanged {
+			data[columns.Extra] = nil
 		}
 	}
 

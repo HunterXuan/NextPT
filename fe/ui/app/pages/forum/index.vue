@@ -89,19 +89,19 @@
             :empty-action-disabled="!canCreateTopic"
             :empty-action-disabled-text="$t('common.noPermission')"
             @retry="loadTopics"
-          />
-
-          <AppPager
-            v-if="selectedNodeSlug && !topicsError && total > 0"
-            class="mt-4"
-            :page="page"
-            :total="total"
-            :page-size="Number(selectedSize)"
-            :page-size-options="pageSizes"
-            :disabled="topicsPending"
-            @page-change="goToPage"
-            @page-size-change="handlePageSizeChange"
-          />
+          >
+            <template v-if="!topicsError && total > 0" #footer>
+              <AppPager
+                :page="page"
+                :total="total"
+                :page-size="Number(selectedSize)"
+                :page-size-options="pageSizes"
+                :disabled="topicsPending"
+                @page-change="goToPage"
+                @page-size-change="handlePageSizeChange"
+              />
+            </template>
+          </ForumTopicList>
         </main>
 
         <aside class="app-sticky-offset space-y-3 xl:sticky">

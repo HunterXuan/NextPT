@@ -28,6 +28,12 @@ type CatalogTorrentMetadataBinding struct {
 	TmdbType  string `json:"tmdbType"`
 }
 
+type CatalogTorrentMediaSummary struct {
+	CoverUrl    string  `json:"coverUrl"`
+	BackdropUrl string  `json:"backdropUrl"`
+	Rating      float64 `json:"rating"`
+}
+
 func (b CatalogTorrentMetadataBinding) Normalized() CatalogTorrentMetadataBinding {
 	b.ImdbId = strings.ToLower(strings.TrimSpace(b.ImdbId))
 	b.DoubanId = strings.TrimSpace(b.DoubanId)

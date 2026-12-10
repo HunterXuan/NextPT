@@ -14,6 +14,7 @@ import (
 
 	"server/internal/consts"
 	"server/internal/library/releasefield"
+	"server/internal/library/richtext"
 	"server/internal/model"
 	"server/internal/model/entity"
 	"server/internal/model/in/catalogin"
@@ -829,6 +830,7 @@ func (s *sCatalogTorrentUsecase) formatTorrentListItems(ctx context.Context, act
 
 	ownerMap := s.loadUserSummaryMap(ctx, ownerIds)
 	tagMap := s.torrentTagItemMap(ctx, torrentIds)
+	mediaMap := service.CatalogMetadataUsecase().GetCachedTorrentMediaMap(ctx, torrentIds)
 	var list []catalogout.TorrentListItem
 	for _, e := range entities {
 		owner := ownerMap[e.OwnerId]
@@ -836,10 +838,17 @@ func (s *sCatalogTorrentUsecase) formatTorrentListItems(ctx context.Context, act
 			owner.Id = e.OwnerId
 		}
 		promotion := service.CatalogTorrentDomain().ResolveEffectiveTorrentPromotion(ctx, &e, nil)
+		media := mediaMap[e.Id]
+		coverUrl := media.CoverUrl
+		if coverUrl == "" {
+			coverUrl = richtext.ExtractFirstImageURL(e.Description)
+		}
 		list = append(list, catalogout.TorrentListItem{
 			Id:         e.Id,
 			Name:       e.Name,
 			SubTitle:   e.SubTitle,
+			CoverUrl:   coverUrl,
+			Rating:     media.Rating,
 			CategoryId: e.CategoryId,
 			Tags:       tagMap[e.Id],
 			Size:       e.Size,
@@ -862,6 +871,11 @@ func (s *sCatalogTorrentUsecase) formatTorrentListItems(ctx context.Context, act
 }
 
 func (s *sCatalogTorrentUsecase) formatHotTorrentListItems(ctx context.Context, entities []entity.CatalogTorrent, categoryMap map[uint]catalogout.CategoryItem) []catalogout.TorrentHotItem {
+	torrentIds := make([]uint64, 0, len(entities))
+	for _, e := range entities {
+		torrentIds = append(torrentIds, e.Id)
+	}
+	mediaMap := service.CatalogMetadataUsecase().GetCachedTorrentMediaMap(ctx, torrentIds)
 	list := make([]catalogout.TorrentHotItem, 0, len(entities))
 	for _, e := range entities {
 		promotion := service.CatalogTorrentDomain().ResolveEffectiveTorrentPromotion(ctx, &e, nil)
@@ -870,10 +884,17 @@ func (s *sCatalogTorrentUsecase) formatHotTorrentListItems(ctx context.Context, 
 		if category.Id == 0 {
 			categoryPtr = nil
 		}
+		media := mediaMap[e.Id]
+		coverUrl := media.CoverUrl
+		if coverUrl == "" {
+			coverUrl = richtext.ExtractFirstImageURL(e.Description)
+		}
 		list = append(list, catalogout.TorrentHotItem{
 			Id:         e.Id,
 			Name:       e.Name,
 			SubTitle:   e.SubTitle,
+			CoverUrl:   coverUrl,
+			Rating:     media.Rating,
 			CategoryId: e.CategoryId,
 			Category:   categoryPtr,
 			Size:       e.Size,
@@ -1002,6 +1023,22 @@ func (s *sCatalogTorrentUsecase) GetTorrent(ctx context.Context, actor *model.Ac
 	metadata, metadataErr := service.CatalogMetadataUsecase().GetTorrentMetadata(ctx, in.Id)
 	if metadataErr != nil {
 		g.Log().Warningf(ctx, "catalog metadata: load torrent %d failed: %v", in.Id, metadataErr)
+	}
+	if metadata != nil {
+		if metadata.Data != nil && metadata.Data.PosterUrl != "" {
+			item.CoverUrl = metadata.Data.PosterUrl
+		}
+		if item.Rating == 0 {
+			if metadata.Binding.TmdbRating > 0 {
+				item.Rating = metadata.Binding.TmdbRating
+			} else if metadata.Binding.DoubanRating > 0 {
+				item.Rating = metadata.Binding.DoubanRating
+			} else if metadata.Binding.ImdbRating > 0 {
+				item.Rating = metadata.Binding.ImdbRating
+			} else if metadata.Binding.BangumiRating > 0 {
+				item.Rating = metadata.Binding.BangumiRating
+			}
+		}
 	}
 
 	return &catalogout.TorrentDetailOut{

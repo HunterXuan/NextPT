@@ -387,7 +387,11 @@
       "mySite": "Profile overview",
       "quickActions": "Quick actions",
       "torrents": {
-        "title": "Torrent activity"
+        "title": "Torrents",
+        "tabs": {
+          "hot": "Hot",
+          "latest": "Latest"
+        }
       },
       "forum": {
         "title": "Forum activity"
@@ -574,6 +578,11 @@
       "metaTitle": "Torrents",
       "eyebrow": "Catalog / Torrents",
       "title": "Torrents",
+      "viewMode": {
+        "label": "View mode",
+        "list": "List",
+        "poster": "Posters"
+      },
       "anonymous": "Anonymous",
       "anonymousOwner": "Anonymous ({name})",
       "unknownCategory": "Uncategorized",

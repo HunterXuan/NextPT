@@ -171,18 +171,22 @@
             </form>
           </article>
         </div>
-      </section>
 
-      <AppPager
-        v-if="!errorMessage && total > 0"
-        :page="page"
-        :total="total"
-        :page-size="size"
-        :page-size-options="pageSizes"
-        :disabled="pending"
-        @page-change="goToPage"
-        @page-size-change="handlePageSizeChange"
-      />
+        <div
+          v-if="!errorMessage && total > 0"
+          class="border-t border-neutral-200/80 px-4 py-3 dark:border-neutral-800/80"
+        >
+          <AppPager
+            :page="page"
+            :total="total"
+            :page-size="size"
+            :page-size-options="pageSizes"
+            :disabled="pending"
+            @page-change="goToPage"
+            @page-size-change="handlePageSizeChange"
+          />
+        </div>
+      </section>
     </div>
   </div>
 </template>

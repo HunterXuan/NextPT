@@ -17,6 +17,8 @@ type TorrentListItem struct {
 	Id         uint64               `json:"id" description:"种子ID"`
 	Name       string               `json:"name" description:"标题"`
 	SubTitle   string               `json:"subTitle" description:"副标题"`
+	CoverUrl   string               `json:"coverUrl" description:"封面图地址"`
+	Rating     float64              `json:"rating,omitempty" description:"外部综合评分"`
 	CategoryId uint                 `json:"categoryId" description:"分类ID"`
 	Tags       []TagItem            `json:"tags" description:"标签"`
 	Size       uint64               `json:"size" description:"总大小(字节)"`
@@ -85,6 +87,8 @@ type TorrentHotItem struct {
 	Id         uint64        `json:"id" description:"种子ID"`
 	Name       string        `json:"name" description:"标题"`
 	SubTitle   string        `json:"subTitle" description:"副标题"`
+	CoverUrl   string        `json:"coverUrl" description:"封面图地址"`
+	Rating     float64       `json:"rating,omitempty" description:"外部综合评分"`
 	CategoryId uint          `json:"categoryId" description:"分类ID"`
 	Category   *CategoryItem `json:"category,omitempty" description:"分类信息"`
 	Size       uint64        `json:"size" description:"总大小(字节)"`

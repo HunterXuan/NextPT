@@ -82,6 +82,8 @@ export interface TorrentListItem {
   id: number
   name: string
   subTitle: string
+  coverUrl?: string
+  rating?: number
   categoryId: number
   tags: CatalogTagItem[]
   size: number

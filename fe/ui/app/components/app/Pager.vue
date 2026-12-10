@@ -1,14 +1,14 @@
 <template>
   <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-    <div class="flex flex-wrap items-center gap-3 text-sm text-neutral-500 dark:text-neutral-400">
-      <span v-if="showTotal">{{ t('common.pagination.total', { total: numberFormatter.format(safeTotal) }) }}</span>
-      <div v-if="normalizedPageSizeOptions.length > 0" class="flex items-center gap-2">
+    <div class="flex flex-wrap items-center gap-2.5 text-xs text-neutral-500 dark:text-neutral-400">
+      <span v-if="showTotal" class="tabular-nums">{{ t('common.pagination.total', { total: numberFormatter.format(safeTotal) }) }}</span>
+      <div v-if="normalizedPageSizeOptions.length > 0" class="flex items-center gap-1.5">
         <span>{{ t('common.pagination.pageSize') }}</span>
         <USelect
           :model-value="safePageSize"
-          class="w-20"
-          size="lg"
-          :ui="{ base: 'h-9 w-full' }"
+          class="w-18"
+          :size="size"
+          :ui="{ base: `${controlHeightClass} w-full` }"
           :items="pageSizeSelectOptions"
           value-key="value"
           :disabled="disabled"
@@ -23,7 +23,7 @@
         variant="outline"
         :size="size"
         icon="i-lucide-chevrons-left"
-        class="h-9 min-w-9 justify-center px-2"
+        :class="`${buttonSizeClass} justify-center px-1.5`"
         :aria-label="t('common.pagination.first')"
         :disabled="safePage <= 1 || disabled"
         @click="changePage(1)"
@@ -33,7 +33,7 @@
         variant="outline"
         :size="size"
         icon="i-lucide-chevron-left"
-        class="h-9 min-w-9 justify-center px-2"
+        :class="`${buttonSizeClass} justify-center px-1.5`"
         :aria-label="t('common.previous')"
         :disabled="safePage <= 1 || disabled"
         @click="changePage(safePage - 1)"
@@ -42,7 +42,7 @@
       <template v-for="item in pageItems" :key="item.key">
         <span
           v-if="item.type === 'ellipsis'"
-          class="flex h-9 min-w-9 items-center justify-center px-2 text-sm text-neutral-400 dark:text-neutral-500"
+          :class="`flex ${buttonSizeClass} items-center justify-center px-1.5 text-xs text-neutral-400 dark:text-neutral-500`"
         >
           ...
         </span>
@@ -51,7 +51,7 @@
           :color="item.value === safePage ? 'primary' : 'neutral'"
           :variant="item.value === safePage ? 'soft' : 'outline'"
           :size="size"
-          class="h-9 min-w-9 justify-center px-2"
+          :class="`${buttonSizeClass} justify-center px-2 tabular-nums`"
           :aria-current="item.value === safePage ? 'page' : undefined"
           :aria-label="t('common.pagination.page', { page: item.value })"
           :disabled="disabled"
@@ -66,7 +66,7 @@
         variant="outline"
         :size="size"
         icon="i-lucide-chevron-right"
-        class="h-9 min-w-9 justify-center px-2"
+        :class="`${buttonSizeClass} justify-center px-1.5`"
         :aria-label="t('common.next')"
         :disabled="safePage >= totalPages || disabled"
         @click="changePage(safePage + 1)"
@@ -76,7 +76,7 @@
         variant="outline"
         :size="size"
         icon="i-lucide-chevrons-right"
-        class="h-9 min-w-9 justify-center px-2"
+        :class="`${buttonSizeClass} justify-center px-1.5`"
         :aria-label="t('common.pagination.last')"
         :disabled="safePage >= totalPages || disabled"
         @click="changePage(totalPages)"
@@ -112,6 +112,16 @@ const emit = defineEmits<{
 const { t, locale } = useI18n()
 
 const numberFormatter = computed(() => new Intl.NumberFormat(locale.value))
+const controlHeightClass = computed(() => {
+  if (props.size === 'xs') return 'h-7'
+  if (props.size === 'md') return 'h-9'
+  return 'h-8'
+})
+const buttonSizeClass = computed(() => {
+  if (props.size === 'xs') return 'h-7 min-w-7'
+  if (props.size === 'md') return 'h-9 min-w-9'
+  return 'h-8 min-w-8'
+})
 const safeTotal = computed(() => Math.max(0, Number(props.total) || 0))
 const safePageSize = computed(() => Math.max(1, Number(props.pageSize) || 1))
 const totalPages = computed(() => safeTotal.value > 0 ? Math.ceil(safeTotal.value / safePageSize.value) : 0)

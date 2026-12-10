@@ -387,7 +387,11 @@
       "mySite": "個人概覽",
       "quickActions": "快捷入口",
       "torrents": {
-        "title": "種子動態"
+        "title": "種子動態",
+        "tabs": {
+          "hot": "熱門",
+          "latest": "最新"
+        }
       },
       "forum": {
         "title": "論壇動態"
@@ -574,6 +578,11 @@
       "metaTitle": "種子",
       "eyebrow": "資源庫 / 種子",
       "title": "種子",
+      "viewMode": {
+        "label": "檢視模式",
+        "list": "列表",
+        "poster": "海報"
+      },
       "anonymous": "匿名",
       "anonymousOwner": "匿名（{name}）",
       "unknownCategory": "未分類",

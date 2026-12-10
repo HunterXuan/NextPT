@@ -169,19 +169,22 @@
             </NuxtLink>
           </div>
         </div>
-      </section>
 
-      <AppPager
-        v-if="!errorMessage && total > 0"
-        class="mt-4"
-        :page="page"
-        :total="total"
-        :page-size="pageSize"
-        :page-size-options="pageSizeOptions"
-        :disabled="pending"
-        @page-change="goToPage"
-        @page-size-change="changePageSize"
-      />
+        <div
+          v-if="!errorMessage && total > 0"
+          class="border-t border-neutral-200/80 px-4 py-3 dark:border-neutral-800/80"
+        >
+          <AppPager
+            :page="page"
+            :total="total"
+            :page-size="pageSize"
+            :page-size-options="pageSizeOptions"
+            :disabled="pending"
+            @page-change="goToPage"
+            @page-size-change="changePageSize"
+          />
+        </div>
+      </section>
     </div>
   </div>
 </template>
