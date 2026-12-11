@@ -45,7 +45,7 @@
         <main class="min-w-0 space-y-4">
           <section class="app-card overflow-hidden">
             <div class="border-b border-neutral-200 px-4 py-3 dark:border-neutral-800">
-              <h2 class="text-base font-semibold text-neutral-950 dark:text-white">{{ $t('catalog.torrents.edit.sections.info') }}</h2>
+              <h2 class="text-sm font-semibold text-neutral-950 dark:text-white">{{ $t('catalog.torrents.edit.sections.info') }}</h2>
             </div>
 
             <div class="grid grid-cols-1 gap-4 p-4">
@@ -53,8 +53,6 @@
                 <USelect
                   v-model="form.categoryId"
                   class="w-full"
-                  size="lg"
-                  :ui="{ base: 'h-10 w-full' }"
                   :items="categoryOptions"
                   value-key="value"
                   :disabled="savePending || categories.length === 0"

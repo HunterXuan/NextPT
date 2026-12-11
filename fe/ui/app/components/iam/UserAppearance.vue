@@ -36,7 +36,7 @@ const bgSurfaces: Array<{ value: SiteBackgroundSurface; icon: string }> = [
 <template>
   <section class="app-card overflow-hidden">
     <div class="border-b border-neutral-200/80 px-5 py-4 dark:border-neutral-800/80">
-      <h2 class="text-base font-semibold text-neutral-950 dark:text-white">{{ t('appearance.title') }}</h2>
+      <h2 class="text-sm font-semibold text-neutral-950 dark:text-white">{{ t('appearance.title') }}</h2>
       <p class="mt-1 text-sm text-neutral-500 dark:text-neutral-400">{{ t('appearance.description') }}</p>
     </div>
 

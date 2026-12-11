@@ -23,7 +23,7 @@
         <main class="min-w-0 space-y-4">
           <section id="upload-file" class="app-card overflow-hidden">
             <div class="flex items-center justify-between gap-3 border-b border-neutral-200 px-4 py-3 dark:border-neutral-800">
-              <h2 class="text-base font-semibold text-neutral-950 dark:text-white">{{ $t('catalog.torrents.upload.sections.file') }}</h2>
+              <h2 class="text-sm font-semibold text-neutral-950 dark:text-white">{{ $t('catalog.torrents.upload.sections.file') }}</h2>
               <UBadge :color="selectedFile ? 'success' : 'neutral'" variant="soft">
                 {{ selectedFile ? $t('catalog.torrents.upload.file.selected') : $t('catalog.torrents.upload.file.required') }}
               </UBadge>
@@ -100,7 +100,7 @@
 
           <section class="app-card overflow-hidden">
             <div class="border-b border-neutral-200 px-4 py-3 dark:border-neutral-800">
-              <h2 class="text-base font-semibold text-neutral-950 dark:text-white">{{ $t('catalog.torrents.upload.sections.info') }}</h2>
+              <h2 class="text-sm font-semibold text-neutral-950 dark:text-white">{{ $t('catalog.torrents.upload.sections.info') }}</h2>
             </div>
 
             <div class="grid grid-cols-1 gap-4 p-4">
@@ -108,8 +108,6 @@
                 <USelect
                   v-model="form.categoryId"
                   class="w-full"
-                  size="lg"
-                  :ui="{ base: 'h-10 w-full' }"
                   :items="categoryOptions"
                   value-key="value"
                   :disabled="pending || categoriesPending || categories.length === 0"

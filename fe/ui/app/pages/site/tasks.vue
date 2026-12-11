@@ -29,7 +29,7 @@
         </nav>
       </section>
 
-      <div v-if="pending" class="grid gap-3.5 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
+      <div v-if="pending" class="grid gap-3.5 md:grid-cols-2 lg:grid-cols-3">
         <div v-for="index in 8" :key="index" class="app-card h-48 animate-pulse p-4">
           <div class="h-3 w-16 rounded bg-neutral-100 dark:bg-neutral-800" />
           <div class="mt-2.5 h-4 w-2/3 rounded bg-neutral-100 dark:bg-neutral-800" />
@@ -51,7 +51,7 @@
         <p class="mt-3 text-sm text-neutral-500 dark:text-neutral-400">{{ $t('site.tasks.empty') }}</p>
       </div>
 
-      <div v-else class="grid gap-3.5 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
+      <div v-else class="grid gap-3.5 md:grid-cols-2 lg:grid-cols-3">
         <article
           v-for="task in filteredTasks"
           :key="task.key"
@@ -97,9 +97,10 @@
             </div>
           </div>
 
-          <div v-if="!task.userTask || task.userTask.status === TaskStatus.Completed" class="flex justify-end border-t border-neutral-100 pt-3 dark:border-neutral-800">
+          <div class="flex min-h-7 items-center justify-end border-t border-neutral-100 pt-3 dark:border-neutral-800">
             <UButton v-if="!task.userTask" color="primary" variant="soft" size="sm" icon="i-lucide-hand" :loading="workingKey === task.key" :disabled="!task.enabled || workingKey !== ''" @click="claim(task)">{{ $t('site.tasks.claim') }}</UButton>
-            <UButton v-else color="primary" size="sm" icon="i-lucide-gift" :loading="workingKey === task.key" :disabled="workingKey !== ''" @click="claimReward(task)">{{ $t('site.tasks.claimReward') }}</UButton>
+            <UButton v-else-if="task.userTask.status === TaskStatus.Completed" color="primary" size="sm" icon="i-lucide-gift" :loading="workingKey === task.key" :disabled="workingKey !== ''" @click="claimReward(task)">{{ $t('site.tasks.claimReward') }}</UButton>
+            <span v-else class="text-xs font-medium text-neutral-400 dark:text-neutral-500">{{ statusLabel(task) }}</span>
           </div>
         </article>
       </div>

@@ -21,16 +21,6 @@
 
       <div v-else-if="request" class="grid gap-4 lg:grid-cols-[minmax(0,1fr)_300px] lg:items-start">
         <main class="min-w-0 space-y-3">
-          <nav class="flex items-center text-xs text-neutral-500 dark:text-neutral-400">
-            <NuxtLink
-              :to="localePath('/catalog/requests')"
-              class="inline-flex items-center gap-1 font-medium transition-colors hover:text-primary dark:hover:text-primary"
-            >
-              <UIcon name="i-lucide-arrow-left" class="size-3.5" />
-              <span>{{ $t('catalog.requests.title') }}</span>
-            </NuxtLink>
-          </nav>
-
           <section class="app-card overflow-hidden">
             <div class="p-4">
               <div class="flex flex-wrap items-center gap-2">
@@ -38,7 +28,7 @@
                 <UBadge :color="requestStatusColor(request.status)" variant="soft">{{ requestStatusLabel(request.status) }}</UBadge>
                 <UBadge v-if="categoryName" color="neutral" variant="soft">{{ categoryName }}</UBadge>
               </div>
-              <h1 class="mt-3 break-words text-xl font-semibold leading-8 text-neutral-950 dark:text-white">{{ request.title }}</h1>
+              <h1 class="mt-2.5 break-words text-lg font-semibold leading-7 text-neutral-950 dark:text-white">{{ request.title }}</h1>
               <div class="mt-2 flex flex-wrap items-center gap-x-2 text-xs text-neutral-500 dark:text-neutral-400">
                 <IamUserPopover :user="request.requester" class="font-medium text-neutral-600 dark:text-neutral-300" />
                 <span>/</span>
@@ -54,8 +44,9 @@
           </section>
 
           <section v-if="hasRelatedTorrent" class="app-card overflow-hidden">
-            <div class="border-b border-neutral-200 px-4 py-3 dark:border-neutral-800">
-              <h2 class="text-base font-semibold text-neutral-950 dark:text-white">{{ $t('catalog.requests.detail.relatedTorrent') }}</h2>
+            <div class="flex items-center gap-2 border-b border-neutral-200/80 px-4 py-3 dark:border-neutral-800/80">
+              <UIcon name="i-lucide-link" class="size-4 shrink-0 text-primary" />
+              <h2 class="text-sm font-semibold text-neutral-950 dark:text-white">{{ $t('catalog.requests.detail.relatedTorrent') }}</h2>
             </div>
             <div class="grid gap-2 p-4" :class="hasBothRelatedTorrents ? 'xl:grid-cols-2' : 'grid-cols-1'">
               <NuxtLink v-if="request.targetTorrent?.exist" :to="localePath(`/catalog/torrents/${request.targetTorrent.id}`)" class="group flex min-w-0 items-center gap-3 rounded-md border border-neutral-200 px-3 py-2.5 transition hover:border-neutral-300 hover:bg-neutral-50 dark:border-neutral-800 dark:hover:border-neutral-700 dark:hover:bg-neutral-950">
@@ -84,8 +75,9 @@
 
         <aside class="app-sticky-offset space-y-3 lg:sticky lg:col-start-2 lg:row-span-2 lg:row-start-1">
           <section class="app-card overflow-hidden">
-            <div class="border-b border-neutral-200 px-4 py-3 dark:border-neutral-800">
-              <h2 class="text-base font-semibold text-neutral-950 dark:text-white">{{ $t('catalog.requests.detail.progress') }}</h2>
+            <div class="flex items-center gap-2 border-b border-neutral-200/80 px-4 py-3 dark:border-neutral-800/80">
+              <UIcon name="i-lucide-list-checks" class="size-4 shrink-0 text-primary" />
+              <h2 class="text-sm font-semibold text-neutral-950 dark:text-white">{{ $t('catalog.requests.detail.progress') }}</h2>
             </div>
             <div class="p-4">
               <dl class="divide-y divide-neutral-100 text-sm dark:divide-neutral-800">

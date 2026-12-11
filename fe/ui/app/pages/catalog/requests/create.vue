@@ -14,7 +14,7 @@
                   :to="localePath('/catalog/requests')"
                   :aria-label="$t('common.back')"
                 />
-                <h1 class="truncate text-base font-semibold text-neutral-950 dark:text-white">{{ $t('catalog.requests.create.formTitle') }}</h1>
+                <h1 class="truncate text-sm font-semibold text-neutral-950 dark:text-white">{{ $t('catalog.requests.create.formTitle') }}</h1>
               </div>
             </div>
 
@@ -24,7 +24,7 @@
                 :class="form.requestType === CatalogRequestType.Torrent ? 'md:grid-cols-2 lg:grid-cols-[190px_210px_minmax(0,1fr)]' : 'md:grid-cols-[190px_minmax(0,1fr)]'"
               >
                 <UFormField :label="$t('catalog.requests.fields.type')">
-                  <div class="grid h-10 grid-cols-2 items-center gap-1 rounded-md border border-neutral-200 bg-neutral-50 p-1 dark:border-neutral-800 dark:bg-neutral-950">
+                  <div class="grid h-8 grid-cols-2 items-center gap-1 rounded-md border border-neutral-200 bg-neutral-50 p-0.5 dark:border-neutral-800 dark:bg-neutral-950">
                     <button type="button" :class="typeButtonClass(form.requestType === CatalogRequestType.Torrent)" @click="form.requestType = CatalogRequestType.Torrent">
                       <UIcon name="i-lucide-package-search" class="size-4 shrink-0" />
                       <span class="truncate">{{ $t('catalog.requests.types.torrent') }}</span>
@@ -41,8 +41,6 @@
                     <USelect
                       v-model="form.categoryId"
                       class="w-full"
-                      size="lg"
-                      :ui="{ base: 'h-10 w-full' }"
                       :items="categoryOptions"
                       value-key="value"
                       :disabled="pending || categoriesPending"
@@ -50,13 +48,13 @@
                   </UFormField>
 
                   <UFormField :label="$t('catalog.requests.fields.title')" required class="md:col-span-2 lg:col-span-1">
-                    <UInput v-model="form.title" class="w-full" size="lg" :ui="{ base: 'h-10' }" :disabled="pending" :placeholder="$t('catalog.requests.create.titlePlaceholder')" />
+                    <UInput v-model="form.title" class="w-full" :disabled="pending" :placeholder="$t('catalog.requests.create.titlePlaceholder')" />
                   </UFormField>
                 </template>
 
                 <UFormField v-else :label="$t('catalog.requests.fields.targetTorrent')" required>
                   <div v-if="selectedTarget" class="space-y-1.5">
-                    <div class="flex h-10 items-center gap-2 rounded-md border border-neutral-200 bg-neutral-50 px-3 dark:border-neutral-800 dark:bg-neutral-950">
+                    <div class="flex min-h-8 items-center gap-2 rounded-md border border-neutral-200 bg-neutral-50 px-3 py-1 dark:border-neutral-800 dark:bg-neutral-950">
                       <UIcon name="i-lucide-library" class="size-4 shrink-0 text-primary-500" />
                       <p class="min-w-0 flex-1 truncate text-sm font-medium text-neutral-950 dark:text-white">{{ selectedTarget.name }}</p>
                       <span class="hidden shrink-0 text-xs text-neutral-500 sm:inline dark:text-neutral-400">#{{ selectedTarget.id }} / {{ $t('catalog.requests.create.seeders', { count: selectedTarget.seeders }) }}</span>
@@ -70,7 +68,7 @@
                   </div>
 
                   <div v-else class="relative">
-                    <UInput v-model="torrentKeyword" class="w-full" size="lg" :ui="{ base: 'h-10' }" icon="i-lucide-search" :loading="torrentSearchPending" :disabled="pending" :placeholder="$t('catalog.requests.create.targetPlaceholder')" />
+                    <UInput v-model="torrentKeyword" class="w-full" icon="i-lucide-search" :loading="torrentSearchPending" :disabled="pending" :placeholder="$t('catalog.requests.create.targetPlaceholder')" />
                     <div v-if="torrentKeyword.trim() && torrentSearchDone && !torrentSearchPending" class="mt-2 overflow-hidden rounded-md border border-neutral-200 dark:border-neutral-800">
                       <button
                         v-for="torrent in torrentResults"

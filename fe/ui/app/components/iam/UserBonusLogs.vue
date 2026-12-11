@@ -68,7 +68,7 @@
     <section class="app-card min-w-0 overflow-hidden">
       <div class="flex flex-wrap items-center justify-between gap-3 border-b border-neutral-200/80 px-5 py-3.5 dark:border-neutral-800/80">
         <div class="flex min-w-0 items-center gap-2.5">
-          <h2 class="truncate text-base font-semibold text-neutral-950 dark:text-white">{{ $t('user.bonusLogs.detailTitle') }}</h2>
+          <h2 class="truncate text-sm font-semibold text-neutral-950 dark:text-white">{{ $t('user.bonusLogs.detailTitle') }}</h2>
           <UBadge v-if="!bonusLogsPending && !bonusLogsError" color="neutral" variant="soft" size="sm" class="tabular-nums">
             {{ $t('common.pagination.total', { total: bonusLogTotal }) }}
           </UBadge>

@@ -162,7 +162,7 @@
 
             <div class="min-w-0">
               <h1
-                class="break-words [overflow-wrap:anywhere] text-xl font-semibold leading-7 md:text-2xl"
+                class="break-words [overflow-wrap:anywhere] text-lg font-semibold leading-7"
                 :class="hasBackdrop ? 'text-white' : 'text-neutral-950 dark:text-white'"
               >
                 {{ torrent.name || $t('catalog.torrents.detail.titleFallback', { id: torrent.id }) }}

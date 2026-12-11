@@ -22,8 +22,6 @@
           v-if="field.type === 'select'"
           :model-value="String(modelValue[field.key] || '')"
           class="w-full"
-          size="lg"
-          :ui="{ base: 'h-10 w-full' }"
           :items="releaseSelectOptions(field)"
           value-key="value"
           :placeholder="t('catalog.torrents.upload.fields.optionPlaceholder')"

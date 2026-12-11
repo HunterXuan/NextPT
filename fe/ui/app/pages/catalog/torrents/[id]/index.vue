@@ -101,7 +101,7 @@
           @select="scrollToSection"
         />
 
-        <aside class="app-sticky-offset min-w-0 space-y-3 lg:sticky lg:max-h-[calc(100vh-var(--app-sticky-top,5rem)-1rem)] lg:overflow-y-auto">
+        <aside class="app-sticky-offset app-sticky-scroll min-w-0 space-y-3 lg:sticky lg:-mx-1.5 lg:max-h-[calc(100vh-var(--app-sticky-top,5rem)-1rem)] lg:overflow-y-auto lg:px-1.5 lg:pb-2">
           <CatalogTorrentReviewPanel
             v-if="canReviewCatalogTorrent"
             :torrent-id="torrent.id"

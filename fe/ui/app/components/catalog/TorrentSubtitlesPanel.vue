@@ -21,11 +21,11 @@
     <div v-if="open" class="border-t border-neutral-200 p-4 dark:border-neutral-800">
       <form
         v-if="canCreateSubtitle"
-        class="grid grid-cols-1 gap-2.5 rounded-md border border-neutral-200 bg-neutral-50 p-3 lg:grid-cols-[minmax(0,1fr)_168px_auto_auto] lg:items-center dark:border-neutral-800 dark:bg-neutral-950"
+        class="flex flex-col gap-2 rounded-md border border-neutral-200 bg-neutral-50 p-2.5 md:flex-row md:items-center dark:border-neutral-800 dark:bg-neutral-950"
         @submit.prevent="handleSubtitleUpload"
       >
-        <label class="flex h-9 cursor-pointer items-center gap-2 rounded-md border border-neutral-200 bg-white px-3 text-xs text-neutral-700 transition hover:border-neutral-300 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-200 dark:hover:border-neutral-600">
-          <UIcon name="i-lucide-file-up" class="size-4 shrink-0 text-neutral-400" />
+        <label class="flex h-8 min-w-0 flex-1 cursor-pointer items-center gap-2 rounded-md border border-neutral-200 bg-white px-2.5 text-xs text-neutral-700 transition hover:border-neutral-300 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-200 dark:hover:border-neutral-600">
+          <UIcon name="i-lucide-file-up" class="size-3.5 shrink-0 text-neutral-400" />
           <span class="min-w-0 truncate">{{ selectedSubtitleFile?.name || $t('catalog.torrents.detail.subtitles.choose') }}</span>
           <input
             :key="subtitleFileInputKey"
@@ -38,14 +38,14 @@
         </label>
         <USelect
           v-model="subtitleForm.language"
-          class="w-full"
+          class="w-full shrink-0 md:w-36"
           size="sm"
-          :ui="{ base: 'h-9 w-full' }"
+          :ui="{ base: 'h-8 w-full' }"
           :items="subtitleLanguageOptions"
           value-key="value"
           :disabled="subtitleUploadPending"
         />
-        <div class="flex h-9 items-center justify-between gap-2.5 rounded-md border border-neutral-200 bg-white px-3 text-xs font-medium text-neutral-700 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-200">
+        <div class="flex h-8 shrink-0 items-center justify-between gap-2 rounded-md border border-neutral-200 bg-white px-2.5 text-xs font-medium text-neutral-700 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-200">
           <span>{{ $t('catalog.torrents.detail.subtitles.anonymous') }}</span>
           <USwitch v-model="subtitleForm.anonymous" size="xs" :disabled="subtitleUploadPending" />
         </div>
@@ -54,7 +54,7 @@
           type="submit"
           color="primary"
           size="sm"
-          class="h-9 justify-center px-3.5"
+          class="h-8 shrink-0 justify-center px-3"
           icon="i-lucide-upload"
           :tooltip="$t('catalog.torrents.detail.subtitles.upload')"
           :loading="subtitleUploadPending"
@@ -74,7 +74,7 @@
       <div v-if="subtitlesPending && subtitles.length === 0" class="mt-4 space-y-2">
         <div v-for="item in 3" :key="item" class="h-14 animate-pulse rounded-md bg-neutral-100 dark:bg-neutral-800" />
       </div>
-      <div v-else-if="!subtitlesError && subtitles.length === 0" class="mt-4 rounded-md border border-dashed border-neutral-200 px-4 py-8 text-center text-sm text-neutral-500 dark:border-neutral-800 dark:text-neutral-400">
+      <div v-else-if="!subtitlesError && subtitles.length === 0" class="mt-3 rounded-md border border-dashed border-neutral-200 px-4 py-6 text-center text-xs text-neutral-500 dark:border-neutral-800 dark:text-neutral-400">
         {{ $t('catalog.torrents.detail.subtitles.empty') }}
       </div>
       <div v-else-if="subtitles.length > 0" class="mt-4 overflow-hidden rounded-md border border-neutral-200 dark:border-neutral-800">

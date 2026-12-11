@@ -5,13 +5,11 @@
       <p class="mt-1 text-xs leading-5 text-neutral-500 dark:text-neutral-400">{{ $t('catalog.torrents.metadata.description') }}</p>
     </div>
 
-    <div class="grid grid-cols-1 gap-3 sm:grid-cols-[minmax(0,1fr)_140px_40px] sm:items-end">
+    <div class="grid grid-cols-1 gap-3 sm:grid-cols-[minmax(0,1fr)_140px_32px] sm:items-end">
       <UFormField :label="$t('catalog.torrents.metadata.searchLabel')">
         <UInput
           v-model="query"
           class="w-full"
-          size="lg"
-          :ui="{ base: 'h-10 w-full' }"
           :placeholder="$t('catalog.torrents.metadata.searchPlaceholder')"
           :disabled="disabled || searchPending"
           @keyup.enter="search"
@@ -21,21 +19,19 @@
         <USelect
           v-model="tmdbType"
           class="w-full"
-          size="lg"
-          :ui="{ base: 'h-10 w-full' }"
           :items="typeOptions"
           value-key="value"
           :disabled="disabled || searchPending"
         />
       </UFormField>
       <UTooltip :text="$t('catalog.torrents.metadata.search')">
-        <span class="inline-flex size-10">
+        <span class="inline-flex size-8">
           <UButton
             type="button"
             color="neutral"
             variant="outline"
             icon="i-lucide-search"
-            class="size-10 justify-center p-0"
+            class="size-8 justify-center p-0"
             :aria-label="$t('catalog.torrents.metadata.search')"
             :loading="searchPending"
             :disabled="disabled || !query.trim()"
@@ -105,13 +101,13 @@
 
     <div class="grid grid-cols-1 gap-3 md:grid-cols-3">
       <UFormField :label="$t('catalog.torrents.metadata.imdb')">
-        <UInput :model-value="binding.imdbId" class="w-full" size="lg" :ui="{ base: 'h-10 w-full' }" placeholder="tt..." :disabled="disabled" @update:model-value="updateField('imdbId', $event)" />
+        <UInput :model-value="binding.imdbId" class="w-full" placeholder="tt..." :disabled="disabled" @update:model-value="updateField('imdbId', $event)" />
       </UFormField>
       <UFormField :label="$t('catalog.torrents.metadata.douban')">
-        <UInput :model-value="binding.doubanId" class="w-full" size="lg" :ui="{ base: 'h-10 w-full' }" :disabled="disabled" @update:model-value="updateField('doubanId', $event)" />
+        <UInput :model-value="binding.doubanId" class="w-full" :disabled="disabled" @update:model-value="updateField('doubanId', $event)" />
       </UFormField>
       <UFormField :label="$t('catalog.torrents.metadata.bangumi')">
-        <UInput :model-value="binding.bangumiId" class="w-full" size="lg" :ui="{ base: 'h-10 w-full' }" :disabled="disabled" @update:model-value="updateField('bangumiId', $event)" />
+        <UInput :model-value="binding.bangumiId" class="w-full" :disabled="disabled" @update:model-value="updateField('bangumiId', $event)" />
       </UFormField>
     </div>
   </section>

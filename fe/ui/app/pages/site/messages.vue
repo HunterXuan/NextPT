@@ -7,7 +7,7 @@
             <span class="app-selected flex size-9 shrink-0 items-center justify-center rounded-lg border border-primary/20">
               <UIcon name="i-lucide-bell" class="size-4.5" />
             </span>
-            <h1 class="truncate text-base font-semibold text-neutral-950 dark:text-white">{{ $t('site.messages.title') }}</h1>
+            <h1 class="truncate text-sm font-semibold text-neutral-950 dark:text-white">{{ $t('site.messages.title') }}</h1>
           </div>
 
           <div class="flex flex-wrap items-center gap-2">
@@ -26,7 +26,7 @@
               color="neutral"
               variant="outline"
               size="sm"
-              class="h-9"
+              class="h-8"
               icon="i-lucide-check-check"
               :loading="markingAllRead"
               :disabled="pending || markingAllRead || messages.length === 0"
@@ -64,10 +64,10 @@
           <p class="mt-3 text-sm font-medium text-neutral-950 dark:text-white">{{ $t('site.messages.empty') }}</p>
         </div>
 
-        <div v-else class="grid min-h-[520px] gap-0 lg:grid-cols-[380px_minmax(0,1fr)]">
+        <div v-else class="grid min-h-[520px] gap-0 lg:h-[calc(100vh-14.5rem)] lg:max-h-[760px] lg:grid-cols-[380px_minmax(0,1fr)]">
           <!-- List Pane: Hidden on mobile when a message is selected -->
           <div
-            class="lg:block lg:border-r lg:border-neutral-200/80 dark:lg:border-neutral-800/80"
+            class="app-sticky-scroll lg:block lg:overflow-y-auto lg:border-r lg:border-neutral-200/80 dark:lg:border-neutral-800/80"
             :class="selectedMessage ? 'hidden' : 'block'"
           >
             <div class="divide-y divide-neutral-100 dark:divide-neutral-800/80">
@@ -104,7 +104,7 @@
           </div>
 
           <!-- Detail Pane -->
-          <article v-if="selectedMessage" class="min-w-0 p-5">
+          <article v-if="selectedMessage" class="app-sticky-scroll min-w-0 p-5 lg:overflow-y-auto">
             <div class="mb-3 lg:hidden">
               <UButton
                 color="neutral"

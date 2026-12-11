@@ -301,6 +301,15 @@ h6 {
   height: calc(100vh - var(--app-sticky-top, 5rem) - 1rem);
 }
 
+.app-sticky-scroll {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.app-sticky-scroll::-webkit-scrollbar {
+  display: none;
+}
+
 .rich-text {
   overflow-wrap: anywhere;
   color: var(--ui-color-neutral-700);

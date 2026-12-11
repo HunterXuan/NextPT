@@ -5,8 +5,6 @@
         <USelect
           v-model="draft.promotion"
           class="w-full"
-          size="lg"
-          :ui="{ base: 'h-10 w-full' }"
           :items="promotionOptions"
           value-key="value"
           :disabled="pending"
@@ -17,8 +15,6 @@
         <USelect
           v-model="draft.seedStatus"
           class="w-full"
-          size="lg"
-          :ui="{ base: 'h-10 w-full' }"
           :items="seedStatusOptions"
           value-key="value"
           :disabled="pending"
@@ -29,8 +25,6 @@
         <USelect
           v-model="draft.publishedWithin"
           class="w-full"
-          size="lg"
-          :ui="{ base: 'h-10 w-full' }"
           :items="publishedWithinOptions"
           value-key="value"
           :disabled="pending"
@@ -41,8 +35,6 @@
         <USelect
           v-model="draft.sort"
           class="w-full"
-          size="lg"
-          :ui="{ base: 'h-10 w-full' }"
           :items="sortOptions"
           value-key="value"
           :disabled="pending"
@@ -54,7 +46,7 @@
           v-model="draft.imdbId"
           class="w-full"
           maxlength="20"
-          :ui="{ base: 'h-10 w-full font-mono' }"
+          :ui="{ base: 'w-full font-mono' }"
           :placeholder="$t('catalog.torrents.filters.imdbIdPlaceholder')"
           :disabled="pending"
         />
@@ -66,15 +58,13 @@
             v-model="draft.tmdbId"
             class="w-full"
             maxlength="20"
-            :ui="{ base: 'h-10 w-full font-mono' }"
+            :ui="{ base: 'w-full font-mono' }"
             :placeholder="$t('catalog.torrents.filters.numericIdPlaceholder')"
             :disabled="pending"
           />
           <USelect
             v-model="draft.tmdbType"
             class="w-full"
-            size="lg"
-            :ui="{ base: 'h-10 w-full' }"
             :items="tmdbTypeOptions"
             value-key="value"
             :aria-label="$t('catalog.torrents.filters.tmdbType')"
@@ -88,7 +78,7 @@
           v-model="draft.doubanId"
           class="w-full"
           maxlength="20"
-          :ui="{ base: 'h-10 w-full font-mono' }"
+          :ui="{ base: 'w-full font-mono' }"
           :placeholder="$t('catalog.torrents.filters.numericIdPlaceholder')"
           :disabled="pending"
         />
@@ -99,7 +89,7 @@
           v-model="draft.bangumiId"
           class="w-full"
           maxlength="20"
-          :ui="{ base: 'h-10 w-full font-mono' }"
+          :ui="{ base: 'w-full font-mono' }"
           :placeholder="$t('catalog.torrents.filters.numericIdPlaceholder')"
           :disabled="pending"
         />
@@ -113,7 +103,7 @@
             type="number"
             min="0"
             step="0.1"
-            :ui="{ base: 'h-10 w-full' }"
+            class="w-full"
             :placeholder="$t('catalog.torrents.filters.minSize')"
             :disabled="pending"
           >
@@ -125,7 +115,7 @@
             type="number"
             min="0"
             step="0.1"
-            :ui="{ base: 'h-10 w-full' }"
+            class="w-full"
             :placeholder="$t('catalog.torrents.filters.maxSize')"
             :disabled="pending"
           >
@@ -136,7 +126,7 @@
 
       <div>
         <span class="text-sm font-medium text-neutral-700 dark:text-neutral-200">{{ $t('catalog.torrents.filters.featured') }}</span>
-        <label class="mt-1 flex h-10 items-center justify-between rounded-md border border-neutral-200 px-3 dark:border-neutral-700">
+        <label class="mt-1 flex h-8 items-center justify-between rounded-md border border-neutral-200 px-3 dark:border-neutral-700">
           <span class="text-sm text-neutral-600 dark:text-neutral-300">{{ $t('catalog.torrents.filters.featuredOnly') }}</span>
           <USwitch v-model="draft.featuredOnly" size="sm" :disabled="pending" />
         </label>
@@ -178,6 +168,7 @@
         type="button"
         color="neutral"
         variant="ghost"
+        size="sm"
         icon="i-lucide-rotate-ccw"
         :disabled="pending || (!hasDraftFilters && !hasAppliedFilters)"
         @click="resetFilters"
@@ -187,6 +178,7 @@
       <UButton
         type="button"
         color="primary"
+        size="sm"
         icon="i-lucide-check"
         :loading="pending"
         :disabled="Boolean(sizeRangeError || metadataFilterError)"

@@ -63,7 +63,7 @@
           <article
             v-for="subtitle in subtitles"
             :key="subtitle.id"
-            class="grid gap-3 px-3 py-3 transition-colors hover:bg-neutral-50/90 lg:grid-cols-[minmax(0,1fr)_86px_92px_126px_96px_112px_76px] lg:items-center lg:gap-2 lg:py-2.5 dark:hover:bg-neutral-950/60"
+            class="grid gap-3 px-3 py-3 transition-colors even:bg-neutral-50/75 hover:bg-primary/[0.04] lg:grid-cols-[minmax(0,1fr)_86px_92px_126px_96px_112px_76px] lg:items-center lg:gap-2 lg:py-2.5 dark:even:bg-neutral-800/25 dark:hover:bg-primary/[0.08]"
           >
             <div class="min-w-0">
               <h2 class="truncate text-sm font-medium leading-5 text-neutral-950 dark:text-white" :title="subtitleFileName(subtitle)">

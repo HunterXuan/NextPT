@@ -3,7 +3,7 @@
     <div class="border-b border-neutral-200 px-5 py-4 dark:border-neutral-800">
       <div class="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
         <div class="min-w-0">
-          <h2 class="text-base font-semibold text-neutral-950 dark:text-white">{{ $t('user.trafficHistory.title') }}</h2>
+          <h2 class="text-sm font-semibold text-neutral-950 dark:text-white">{{ $t('user.trafficHistory.title') }}</h2>
           <p class="mt-1 text-sm text-neutral-500 dark:text-neutral-400">{{ $t('user.trafficHistory.subtitle') }}</p>
         </div>
 

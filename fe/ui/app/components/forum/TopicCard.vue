@@ -7,10 +7,10 @@
             <UBadge v-if="topic.isSticky" color="primary" variant="soft">{{ t('forum.topicList.badges.sticky') }}</UBadge>
             <UBadge v-if="topic.isLocked" color="neutral" variant="outline">{{ t('forum.topicList.badges.locked') }}</UBadge>
           </div>
-          <h1 class="break-words [overflow-wrap:anywhere] text-2xl font-semibold leading-8 text-neutral-950 dark:text-white">
+          <h1 class="break-words [overflow-wrap:anywhere] text-lg font-semibold leading-7 text-neutral-950 dark:text-white">
             {{ topic.subject || t('forum.detail.titleFallback', { id: topic.id }) }}
           </h1>
-          <p class="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-neutral-500 dark:text-neutral-400">
+          <p class="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-neutral-500 dark:text-neutral-400">
             <IamUserPopover :user="topic.author" :fallback="userDisplayName(topic.author)" class="font-medium text-neutral-600 dark:text-neutral-300" />
             <span class="text-neutral-300 dark:text-neutral-700">/</span>
             <UTooltip

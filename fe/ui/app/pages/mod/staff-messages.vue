@@ -8,7 +8,7 @@
               <UIcon name="i-lucide-mail-question" class="size-4.5" />
             </span>
             <div class="min-w-0">
-              <h1 class="text-base font-semibold text-neutral-950 dark:text-white">{{ $t('mod.staffMessages.title') }}</h1>
+              <h1 class="text-sm font-semibold text-neutral-950 dark:text-white">{{ $t('mod.staffMessages.title') }}</h1>
               <p class="mt-0.5 text-xs text-neutral-500 dark:text-neutral-400">{{ $t('mod.staffMessages.description') }}</p>
             </div>
           </div>
@@ -64,9 +64,9 @@
           <p class="mt-3 text-sm font-medium text-neutral-950 dark:text-white">{{ $t('mod.staffMessages.empty') }}</p>
         </div>
 
-        <div v-else class="grid min-h-[520px] gap-0 lg:grid-cols-[380px_minmax(0,1fr)]">
+        <div v-else class="grid min-h-[520px] gap-0 lg:h-[calc(100vh-16rem)] lg:max-h-[760px] lg:grid-cols-[380px_minmax(0,1fr)]">
           <div
-            class="lg:block lg:border-r lg:border-neutral-200/80 dark:lg:border-neutral-800/80"
+            class="app-sticky-scroll lg:block lg:overflow-y-auto lg:border-r lg:border-neutral-200/80 dark:lg:border-neutral-800/80"
             :class="mobileDetailOpen && selectedMessage ? 'hidden' : 'block'"
           >
             <div class="divide-y divide-neutral-100 dark:divide-neutral-800/80">
@@ -100,7 +100,7 @@
 
           <article
             v-if="selectedMessage"
-            class="min-w-0 p-5 lg:block"
+            class="app-sticky-scroll min-w-0 p-5 lg:block lg:overflow-y-auto"
             :class="mobileDetailOpen ? 'block' : 'hidden'"
           >
             <div class="mb-3 lg:hidden">

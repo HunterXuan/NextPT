@@ -2,7 +2,7 @@
   <div class="grid gap-4 xl:grid-cols-[minmax(0,1fr)_320px] xl:items-start">
     <section class="app-card min-w-0 overflow-hidden">
       <div class="border-b border-neutral-200/80 px-5 py-4 dark:border-neutral-800/80">
-        <h2 class="text-base font-semibold text-neutral-950 dark:text-white">{{ $t('user.profile.title') }}</h2>
+        <h2 class="text-sm font-semibold text-neutral-950 dark:text-white">{{ $t('user.profile.title') }}</h2>
         <p class="mt-1 text-sm text-neutral-500 dark:text-neutral-400">{{ $t('user.profile.subtitle') }}</p>
       </div>
 

@@ -65,10 +65,13 @@
                 <div class="min-w-0">
                   <h3 class="truncate text-sm font-semibold text-neutral-950 dark:text-white" :title="productTitle(product)">{{ productTitle(product) }}</h3>
                   <p class="mt-1 line-clamp-2 text-xs leading-5 text-neutral-500 dark:text-neutral-400">{{ productDescription(product) }}</p>
+                  <p v-if="canCreateOrders && !isProductRedeemable(product)" class="mt-2 text-[11px] text-neutral-400 dark:text-neutral-500">
+                    {{ redeemTooltip(product) }}
+                  </p>
                 </div>
               </div>
 
-              <div class="space-y-2 border-t border-neutral-100 pt-3.5 dark:border-neutral-800/80">
+              <div class="border-t border-neutral-100 pt-3.5 dark:border-neutral-800/80">
                 <div class="flex items-center justify-between gap-3">
                   <p class="flex items-center gap-1.5 text-base font-semibold tabular-nums text-amber-600 dark:text-amber-300">
                     <UIcon name="i-lucide-coins" class="size-4" />
@@ -123,10 +126,6 @@
                     {{ $t('user.shop.redeem') }}
                   </AppPermissionButton>
                 </div>
-
-                <p v-if="canCreateOrders && !isProductRedeemable(product)" class="text-[11px] text-neutral-400 dark:text-neutral-500">
-                  {{ redeemTooltip(product) }}
-                </p>
               </div>
             </article>
           </div>
@@ -157,7 +156,7 @@
               <span>{{ $t('user.shop.table.status') }}</span>
               <span class="text-right">{{ $t('user.shop.table.time') }}</span>
             </div>
-            <div v-for="order in orders" :key="order.id" class="grid gap-2.5 border-b border-neutral-100 px-4 py-3.5 text-sm last:border-b-0 md:grid-cols-[minmax(0,1fr)_140px_120px_180px] md:items-center md:gap-4 dark:border-neutral-800/80">
+            <div v-for="order in orders" :key="order.id" class="grid gap-2.5 border-b border-neutral-100 px-4 py-3.5 text-sm transition-colors last:border-b-0 even:bg-neutral-50/75 hover:bg-primary/[0.04] md:grid-cols-[minmax(0,1fr)_140px_120px_180px] md:items-center md:gap-4 dark:border-neutral-800/80 dark:even:bg-neutral-800/25 dark:hover:bg-primary/[0.08]">
               <div class="flex min-w-0 items-center gap-3">
                 <span class="flex size-9 shrink-0 items-center justify-center rounded-lg border" :class="productMeta(order.product.type).tone">
                   <UIcon :name="productMeta(order.product.type).icon" class="size-4.5" />

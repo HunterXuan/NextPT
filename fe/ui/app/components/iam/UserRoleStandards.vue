@@ -2,7 +2,7 @@
   <section class="app-card p-4">
     <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
       <div>
-        <h2 class="text-base font-semibold text-neutral-950 dark:text-white">{{ $t('user.roleStandards.title') }}</h2>
+        <h2 class="text-sm font-semibold text-neutral-950 dark:text-white">{{ $t('user.roleStandards.title') }}</h2>
         <p class="mt-1 text-sm text-neutral-500 dark:text-neutral-400">{{ $t('user.roleStandards.subtitle') }}</p>
       </div>
     </div>

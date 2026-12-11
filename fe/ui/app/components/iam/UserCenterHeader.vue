@@ -4,7 +4,7 @@
       <span class="app-selected flex size-9 shrink-0 items-center justify-center rounded-lg border border-primary/20">
         <UIcon name="i-lucide-user-round" class="size-4.5" />
       </span>
-      <h1 class="truncate text-base font-semibold text-neutral-950 dark:text-white">{{ $t('nav.user') }}</h1>
+      <h1 class="truncate text-sm font-semibold text-neutral-950 dark:text-white">{{ $t('nav.user') }}</h1>
     </div>
 
     <nav :class="[SEGMENTED_BANNER_TRACK_CLASS, 'flex-wrap']" :aria-label="$t('nav.user')">

@@ -1,5 +1,5 @@
 <template>
-  <aside class="app-sticky-offset space-y-4 lg:sticky lg:max-h-[calc(100vh-var(--app-sticky-top,5rem)-1rem)] lg:overflow-y-auto">
+  <aside class="app-sticky-offset app-sticky-scroll space-y-4 lg:sticky lg:-mx-1.5 lg:max-h-[calc(100vh-var(--app-sticky-top,5rem)-1rem)] lg:overflow-y-auto lg:px-1.5 lg:pb-2">
     <section class="app-card overflow-hidden">
       <div class="flex items-center gap-2 border-b border-neutral-200/80 px-4 py-3 dark:border-neutral-800/80">
         <UIcon name="i-lucide-file-text" class="size-4 shrink-0 text-primary" />
@@ -38,13 +38,16 @@
       :submit-reward="submitReward"
     />
 
-    <section v-if="canManageTopic" class="app-card overflow-hidden">
-      <div class="flex items-center gap-2 border-b border-neutral-200/80 px-4 py-3 dark:border-neutral-800/80">
-        <UIcon name="i-lucide-sliders-horizontal" class="size-4 shrink-0 text-primary" />
-        <h2 class="text-sm font-semibold text-neutral-950 dark:text-white">{{ t('forum.detail.admin.title') }}</h2>
-      </div>
+    <details v-if="canManageTopic" class="app-card group overflow-hidden">
+      <summary class="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3.5 transition hover:bg-neutral-50 [&::-webkit-details-marker]:hidden dark:hover:bg-neutral-800/60">
+        <span class="flex min-w-0 items-center gap-2 text-sm font-semibold text-neutral-950 dark:text-white">
+          <UIcon name="i-lucide-sliders-horizontal" class="size-4 shrink-0 text-primary" />
+          {{ t('forum.detail.admin.title') }}
+        </span>
+        <UIcon name="i-lucide-chevron-down" class="size-4 shrink-0 text-neutral-400 transition-transform group-open:rotate-180" />
+      </summary>
 
-      <div class="space-y-4 p-4">
+      <div class="space-y-4 border-t border-neutral-200/80 p-4 dark:border-neutral-800/80">
         <div class="grid grid-cols-2 gap-2">
           <UButton
             color="neutral"
@@ -126,7 +129,7 @@
           </UPopover>
         </div>
       </div>
-    </section>
+    </details>
   </aside>
 </template>
 

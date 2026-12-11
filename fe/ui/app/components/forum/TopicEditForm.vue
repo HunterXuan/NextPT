@@ -3,7 +3,7 @@
     <form class="space-y-4 p-4" @submit.prevent="$emit('submit')">
       <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h2 class="text-base font-semibold text-neutral-950 dark:text-white">{{ t('forum.detail.edit.title') }}</h2>
+          <h2 class="text-sm font-semibold text-neutral-950 dark:text-white">{{ t('forum.detail.edit.title') }}</h2>
           <p class="mt-1 text-sm text-neutral-500 dark:text-neutral-400">{{ t('forum.detail.edit.hint') }}</p>
         </div>
       </div>
