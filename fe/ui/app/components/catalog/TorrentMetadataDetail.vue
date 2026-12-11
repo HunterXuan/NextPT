@@ -1,7 +1,10 @@
 <template>
   <section id="torrent-metadata" class="app-card scroll-mt-24 overflow-hidden">
-    <div class="flex items-center justify-between gap-3 border-b border-neutral-200 px-4 py-3 dark:border-neutral-800">
-      <h2 class="shrink-0 text-base font-semibold text-neutral-950 dark:text-white">{{ $t('catalog.torrents.metadata.title') }}</h2>
+    <div class="flex flex-wrap items-center justify-between gap-3 px-4 py-3" :class="metadata.data ? 'border-b border-neutral-200/80 dark:border-neutral-800' : ''">
+      <div class="flex items-center gap-2">
+        <UIcon name="i-lucide-clapperboard" class="size-4 text-primary" />
+        <h2 class="shrink-0 text-sm font-semibold text-neutral-950 dark:text-white">{{ $t('catalog.torrents.metadata.title') }}</h2>
+      </div>
       <div v-if="sources.length" class="min-w-0 flex-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         <div class="ml-auto flex min-w-max items-center justify-end gap-1.5">
           <UTooltip v-for="source in sources" :key="source.provider" :text="source.label">
@@ -20,36 +23,27 @@
         </div>
       </div>
     </div>
-    <div class="p-4">
-      <div v-if="metadata.data" class="grid gap-4 sm:grid-cols-[128px_minmax(0,1fr)]">
-        <img
-          v-if="metadata.data.posterUrl"
-          :src="metadata.data.posterUrl"
-          :alt="metadata.data.title"
-          class="aspect-[2/3] w-32 rounded-md object-cover ring-1 ring-neutral-200 dark:ring-neutral-700"
-          referrerpolicy="no-referrer"
-        >
-        <div v-else class="flex aspect-[2/3] w-32 items-center justify-center rounded-md bg-neutral-100 text-neutral-400 ring-1 ring-neutral-200 dark:bg-neutral-800 dark:ring-neutral-700">
-          <UIcon name="i-lucide-image-off" class="size-6" />
-        </div>
 
-        <div class="min-w-0">
-          <div class="flex flex-wrap items-baseline gap-x-2 gap-y-1">
-            <h3 class="break-words text-lg font-semibold text-neutral-950 dark:text-white">{{ metadata.data.title }}</h3>
-            <span v-if="metadata.data.year" class="text-sm text-neutral-500 dark:text-neutral-400">{{ metadata.data.year }}</span>
-          </div>
-          <p v-if="metadata.data.originalTitle && metadata.data.originalTitle !== metadata.data.title" class="mt-1 text-sm text-neutral-500 dark:text-neutral-400">
+    <div v-if="metadata.data" class="p-4">
+      <div class="min-w-0">
+        <div class="flex flex-wrap items-baseline gap-x-2 gap-y-1">
+          <h3 class="break-words text-base font-semibold text-neutral-950 dark:text-white">{{ metadata.data.title }}</h3>
+          <span v-if="metadata.data.year" class="text-xs font-medium tabular-nums text-neutral-500 dark:text-neutral-400">{{ metadata.data.year }}</span>
+          <span
+            v-if="metadata.data.originalTitle && metadata.data.originalTitle !== metadata.data.title"
+            class="text-xs text-neutral-500 dark:text-neutral-400"
+          >
             {{ metadata.data.originalTitle }}
-          </p>
-
-          <div v-if="metadata.data.genres?.length" class="mt-3 flex flex-wrap gap-1.5">
-            <UBadge v-for="genre in metadata.data.genres" :key="genre" color="neutral" variant="soft">{{ genre }}</UBadge>
-          </div>
-          <p v-if="metadata.data.overview" class="mt-3 text-sm leading-6 text-neutral-600 dark:text-neutral-300">{{ metadata.data.overview }}</p>
-          <p v-else class="mt-3 text-sm text-neutral-500 dark:text-neutral-400">{{ $t('catalog.torrents.metadata.noOverview') }}</p>
+          </span>
         </div>
-      </div>
 
+        <div v-if="metadata.data.genres?.length" class="mt-2.5 flex flex-wrap gap-1.5">
+          <UBadge v-for="genre in metadata.data.genres" :key="genre" color="neutral" variant="soft" size="sm">{{ genre }}</UBadge>
+        </div>
+
+        <p v-if="metadata.data.overview" class="mt-3 text-sm leading-6 text-neutral-600 dark:text-neutral-300">{{ metadata.data.overview }}</p>
+        <p v-else class="mt-3 text-sm text-neutral-500 dark:text-neutral-400">{{ $t('catalog.torrents.metadata.noOverview') }}</p>
+      </div>
     </div>
   </section>
 </template>

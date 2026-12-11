@@ -1,9 +1,15 @@
 <template>
   <div class="min-h-[calc(100vh-4rem)] py-5">
     <div class="w-full px-3 sm:px-4 lg:px-6">
-      <div v-if="nodesPending" class="space-y-3">
-        <div class="app-card h-24 animate-pulse" />
-        <div class="app-card h-96 animate-pulse" />
+      <div v-if="nodesPending" class="grid gap-4 lg:grid-cols-[minmax(0,1fr)_300px] lg:items-start">
+        <div class="min-w-0 space-y-3">
+          <div class="app-card h-24 animate-pulse" />
+          <div class="app-card h-96 animate-pulse" />
+        </div>
+        <div class="space-y-3">
+          <div class="app-card h-28 animate-pulse" />
+          <div class="app-card h-36 animate-pulse" />
+        </div>
       </div>
 
       <div v-else-if="nodesError" class="app-card flex flex-col items-center justify-center px-4 py-16 text-center">
@@ -20,7 +26,7 @@
         <p class="mt-1 max-w-md text-sm text-neutral-500 dark:text-neutral-400">{{ $t('forum.empty.description') }}</p>
       </div>
 
-      <div v-else class="grid gap-4 xl:grid-cols-[minmax(0,1fr)_300px] xl:items-start">
+      <div v-else class="grid gap-4 lg:grid-cols-[minmax(0,1fr)_300px] lg:items-start">
         <main class="min-w-0 space-y-3">
           <section class="app-card px-3.5 py-3">
             <div class="flex items-center justify-between gap-2">
@@ -38,7 +44,7 @@
                   {{ categoryDisplayName(category) }}
                 </button>
               </div>
-              <div class="flex shrink-0 items-center gap-1.5 xl:hidden">
+              <div class="flex shrink-0 items-center gap-1.5 lg:hidden">
                 <AppPermissionButton
                   :permission="Permission.ForumTopicCreate"
                   color="primary"
@@ -104,11 +110,12 @@
           </ForumTopicList>
         </main>
 
-        <aside class="app-sticky-offset space-y-3 xl:sticky">
+        <aside class="app-sticky-offset space-y-3 lg:sticky">
           <section class="app-card space-y-2 p-3.5">
             <AppPermissionButton
               :permission="Permission.ForumTopicCreate"
               color="primary"
+              size="sm"
               icon="i-lucide-square-pen"
               block
               :to="createTopicPath"

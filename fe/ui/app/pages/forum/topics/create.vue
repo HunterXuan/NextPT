@@ -1,21 +1,26 @@
 <template>
   <div class="py-5">
     <div class="w-full space-y-4 px-3 sm:px-4 lg:px-6">
-      <div class="flex items-center justify-between gap-3">
+      <section class="app-banner flex flex-col gap-3 px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between sm:px-5">
         <div class="flex items-center gap-3">
-          <UButton color="neutral" variant="ghost" size="sm" icon="i-lucide-arrow-left" :to="localePath('/forum')">
+          <span class="app-selected flex size-9 shrink-0 items-center justify-center rounded-lg border border-primary/20">
+            <UIcon name="i-lucide-square-pen" class="size-4.5" />
+          </span>
+          <h1 class="text-sm font-semibold text-neutral-950 dark:text-white">{{ $t('forum.create.title') }}</h1>
+        </div>
+        <div class="flex shrink-0 items-center gap-2">
+          <UButton color="neutral" variant="outline" size="sm" icon="i-lucide-arrow-left" :to="localePath('/forum')">
             {{ $t('forum.create.back') }}
           </UButton>
-          <h1 class="text-base font-semibold text-neutral-950 dark:text-white">{{ $t('forum.create.title') }}</h1>
         </div>
-      </div>
+      </section>
 
-      <form class="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1fr)_300px] xl:items-start" @submit.prevent="handleSubmit">
+      <form class="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_300px] lg:items-start" @submit.prevent="handleSubmit">
         <main class="min-w-0 space-y-3">
           <section class="app-card p-4">
             <div v-if="nodesPending" class="grid gap-3 md:grid-cols-[minmax(0,240px)_minmax(0,1fr)]">
-              <div class="h-10 animate-pulse rounded-md bg-neutral-100 dark:bg-neutral-800" />
-              <div class="h-10 animate-pulse rounded-md bg-neutral-100 dark:bg-neutral-800" />
+              <div class="h-8 animate-pulse rounded-md bg-neutral-100 dark:bg-neutral-800" />
+              <div class="h-8 animate-pulse rounded-md bg-neutral-100 dark:bg-neutral-800" />
             </div>
             <div v-else-if="nodesError" class="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-red-200/80 bg-red-50/75 px-3.5 py-2.5 text-sm text-red-700 dark:border-red-900/60 dark:bg-red-950/40 dark:text-red-200">
               <span>{{ nodesError }}</span>
@@ -29,8 +34,6 @@
                   <USelect
                     :model-value="selectedCategoryId"
                     class="w-full"
-                    size="lg"
-                    :ui="{ base: 'h-10 w-full' }"
                     :items="categoryOptions"
                     value-key="value"
                     :disabled="pending || categories.length === 0"
@@ -42,8 +45,6 @@
                   <USelect
                     v-model="form.nodeId"
                     class="w-full"
-                    size="lg"
-                    :ui="{ base: 'h-10 w-full' }"
                     :items="nodeOptions"
                     value-key="value"
                     :disabled="pending || selectedCategoryNodes.length === 0"
@@ -61,7 +62,7 @@
           <section class="app-card p-4">
             <div class="grid grid-cols-1 gap-4">
               <UFormField :label="$t('forum.create.fields.subject')" required>
-                <UInput v-model="form.subject" class="w-full" size="lg" :disabled="pending" :placeholder="$t('forum.create.placeholders.subject')" />
+                <UInput v-model="form.subject" class="w-full" :disabled="pending" :placeholder="$t('forum.create.placeholders.subject')" />
               </UFormField>
 
               <UFormField :label="$t('forum.create.fields.content')" required>
@@ -110,7 +111,7 @@
           </section>
         </main>
 
-        <aside class="app-sticky-offset space-y-3 xl:sticky">
+        <aside class="app-sticky-offset space-y-3 lg:sticky">
           <section class="app-card p-3.5">
             <h2 class="text-sm font-semibold text-neutral-950 dark:text-white">{{ $t('forum.create.guide.title') }}</h2>
             <ul class="mt-3 space-y-2 text-sm leading-6 text-neutral-600 dark:text-neutral-300">

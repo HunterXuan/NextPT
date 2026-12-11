@@ -1,7 +1,7 @@
 <template>
   <div class="min-h-[calc(100vh-4rem)] py-5">
     <div class="w-full px-3 sm:px-4 lg:px-6">
-      <div v-if="pending" class="grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
+      <div v-if="pending" class="grid gap-4 lg:grid-cols-[minmax(0,1fr)_320px]">
         <div class="min-w-0 space-y-4">
           <div class="app-card h-64 animate-pulse" />
           <div class="app-card h-80 animate-pulse" />
@@ -22,7 +22,7 @@
         </div>
       </div>
 
-      <div v-else-if="topic && topicEditOpen" class="mx-auto grid w-full max-w-6xl grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1fr)_300px] xl:items-start">
+      <div v-else-if="topic && topicEditOpen" class="mx-auto grid w-full max-w-6xl grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_300px] lg:items-start">
         <main class="min-w-0">
           <ForumTopicEditForm
             v-model:selected-category-id="editSelectedCategoryId"
@@ -42,7 +42,7 @@
           />
         </main>
 
-        <aside class="app-sticky-offset space-y-3 xl:sticky">
+        <aside class="app-sticky-offset space-y-3 lg:sticky">
           <section class="app-card p-3">
             <h2 class="text-sm font-semibold text-neutral-950 dark:text-white">{{ $t('forum.detail.edit.guide.title') }}</h2>
             <ul class="mt-3 space-y-2 text-sm leading-6 text-neutral-600 dark:text-neutral-300">
@@ -88,18 +88,8 @@
         </aside>
       </div>
 
-      <div v-else-if="topic" class="grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start">
-        <main class="min-w-0 space-y-5">
-          <nav class="flex items-center text-xs text-neutral-500 dark:text-neutral-400">
-            <NuxtLink
-              :to="localePath('/forum')"
-              class="inline-flex items-center gap-1 font-medium transition-colors hover:text-primary dark:hover:text-primary"
-            >
-              <UIcon name="i-lucide-arrow-left" class="size-3.5" />
-              <span>{{ $t('forum.topicList.back') }}</span>
-            </NuxtLink>
-          </nav>
-
+      <div v-else-if="topic" class="grid gap-4 lg:grid-cols-[minmax(0,1fr)_320px] lg:items-start">
+        <main class="min-w-0 space-y-4">
           <ForumTopicCard
             v-model:append-content="topicAppendContent"
             v-model:append-editor-mode="topicAppendEditorMode"
@@ -121,10 +111,11 @@
           />
 
           <section class="app-card overflow-hidden">
-            <div class="flex items-center justify-between gap-3 border-b border-neutral-200 px-4 py-3 dark:border-neutral-800">
+            <div class="flex items-center justify-between gap-3 border-b border-neutral-200/80 px-4 py-3 dark:border-neutral-800/80">
               <div class="flex min-w-0 items-center gap-2">
-                <h2 class="text-base font-semibold text-neutral-950 dark:text-white">{{ $t('forum.detail.replies.title') }}</h2>
-                <UBadge color="neutral" variant="soft">
+                <UIcon name="i-lucide-message-square" class="size-4 shrink-0 text-primary" />
+                <h2 class="text-sm font-semibold text-neutral-950 dark:text-white">{{ $t('forum.detail.replies.title') }}</h2>
+                <UBadge color="neutral" variant="soft" size="sm">
                   {{ $t('forum.detail.replies.summary', { count: numberFormatter.format(replyTotal) }) }}
                 </UBadge>
               </div>
@@ -133,7 +124,7 @@
                   <UButton
                     color="neutral"
                     variant="ghost"
-                    size="sm"
+                    size="xs"
                     icon="i-lucide-reply"
                     :disabled="topic.isLocked || !canCreateForumReply"
                     @click="focusReplyComposer"

@@ -1,7 +1,8 @@
 <template>
   <aside class="app-sticky-offset space-y-4 lg:sticky lg:max-h-[calc(100vh-var(--app-sticky-top,5rem)-1rem)] lg:overflow-y-auto">
     <section class="app-card overflow-hidden">
-      <div class="border-b border-neutral-200/80 px-4 py-3 dark:border-neutral-800/80">
+      <div class="flex items-center gap-2 border-b border-neutral-200/80 px-4 py-3 dark:border-neutral-800/80">
+        <UIcon name="i-lucide-file-text" class="size-4 shrink-0 text-primary" />
         <h2 class="text-sm font-semibold text-neutral-950 dark:text-white">{{ t('forum.detail.info.title') }}</h2>
       </div>
 
@@ -38,7 +39,8 @@
     />
 
     <section v-if="canManageTopic" class="app-card overflow-hidden">
-      <div class="border-b border-neutral-200/80 px-4 py-3 dark:border-neutral-800/80">
+      <div class="flex items-center gap-2 border-b border-neutral-200/80 px-4 py-3 dark:border-neutral-800/80">
+        <UIcon name="i-lucide-sliders-horizontal" class="size-4 shrink-0 text-primary" />
         <h2 class="text-sm font-semibold text-neutral-950 dark:text-white">{{ t('forum.detail.admin.title') }}</h2>
       </div>
 
@@ -75,13 +77,14 @@
             <USelect
               :model-value="moveNodeIdValue"
               class="w-full"
+              size="sm"
               :items="adminNodeOptions"
               value-key="value"
               :disabled="adminNodesPending || Boolean(adminActionPending)"
               @update:model-value="moveNodeIdValue = Number($event || 0)"
             />
           </UFormField>
-          <UButton type="submit" color="primary" variant="soft" size="sm" icon="i-lucide-move-right" :loading="adminActionPending === 'move'" :disabled="Boolean(adminActionPending) || !moveNodeIdValue || moveNodeIdValue === topic.nodeId">
+          <UButton type="submit" color="primary" variant="soft" size="sm" block icon="i-lucide-move-right" :loading="adminActionPending === 'move'" :disabled="Boolean(adminActionPending) || !moveNodeIdValue || moveNodeIdValue === topic.nodeId">
             {{ t('forum.detail.admin.move') }}
           </UButton>
         </form>

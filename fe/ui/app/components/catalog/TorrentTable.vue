@@ -104,25 +104,12 @@
               container-class="aspect-[2/3] w-full"
               img-class="transition-transform duration-300 ease-out group-hover:scale-[1.04]"
             >
-              <!-- Top Corner Badges: Category + Promo (left), Rating (right) -->
+              <!-- Top Corner Badges: clean category (left) + rating (right) only -->
               <div class="pointer-events-none absolute inset-x-0 top-0 z-10 flex items-start justify-between gap-1.5 p-2">
-                <div class="flex min-w-0 flex-col items-start gap-1">
-                  <span class="inline-flex h-5 max-w-24 items-center gap-1 rounded-md bg-neutral-950/72 px-1.5 text-[10px] font-medium leading-none text-white shadow-xs">
-                    <span class="size-1.5 shrink-0 rounded-full" :class="categoryDotClass(torrent.categoryId)" />
-                    <span class="truncate">{{ categoryName(torrent.categoryId) }}</span>
-                  </span>
-                  <div v-if="statusBadges(torrent).length > 0" class="flex flex-wrap gap-1">
-                    <span
-                      v-for="badge in statusBadges(torrent).slice(0, 2)"
-                      :key="badge.key"
-                      class="inline-flex h-5 items-center rounded-md px-1.5 text-[10px] font-semibold leading-none shadow-xs"
-                      :class="badge.class"
-                      :title="badge.title"
-                    >
-                      {{ badge.label }}
-                    </span>
-                  </div>
-                </div>
+                <span class="inline-flex h-5 max-w-24 items-center gap-1 rounded-md bg-neutral-950/72 px-1.5 text-[10px] font-medium leading-none text-white shadow-xs">
+                  <span class="size-1.5 shrink-0 rounded-full" :class="categoryDotClass(torrent.categoryId)" />
+                  <span class="truncate">{{ categoryName(torrent.categoryId) }}</span>
+                </span>
                 <span
                   v-if="Number(torrent.rating || 0) > 0"
                   class="inline-flex h-5 shrink-0 items-center gap-0.5 rounded-md bg-neutral-950/75 px-1.5 text-[10px] font-semibold tabular-nums text-amber-300"
@@ -150,6 +137,17 @@
         </div>
 
         <div class="flex min-w-0 flex-1 flex-col p-2.5">
+          <div v-if="statusBadges(torrent).length > 0" class="mb-1 flex flex-wrap gap-1">
+            <span
+              v-for="badge in statusBadges(torrent).slice(0, 2)"
+              :key="badge.key"
+              class="inline-flex h-4.5 items-center rounded-full px-1.5 text-[10px] font-semibold leading-none"
+              :class="badge.class"
+              :title="badge.title"
+            >
+              {{ badge.label }}
+            </span>
+          </div>
           <NuxtLink
             :to="localePath(`/catalog/torrents/${torrent.id}`)"
             class="line-clamp-2 break-words text-[13px] font-semibold leading-[1.35] text-neutral-950 hover:text-primary-700 dark:text-white dark:hover:text-primary-300"

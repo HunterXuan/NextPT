@@ -14,11 +14,25 @@
     </div>
 
     <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-      <div :class="SEGMENTED_TRACK_CLASS">
-        <button type="button" :class="segmentedItemClass(modeValue === 'write')" @click="modeValue = 'write'">
+      <div class="inline-flex w-fit items-center rounded-lg border border-neutral-200/80 bg-neutral-100/75 p-0.5 dark:border-neutral-800 dark:bg-neutral-900/75">
+        <button
+          type="button"
+          class="inline-flex h-7 items-center rounded-md px-2.5 text-xs font-medium transition-colors"
+          :class="modeValue === 'write'
+            ? 'bg-white text-neutral-950 shadow-xs dark:bg-neutral-800 dark:text-white'
+            : 'text-neutral-500 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white'"
+          @click="modeValue = 'write'"
+        >
           {{ writeLabel }}
         </button>
-        <button type="button" :class="segmentedItemClass(modeValue === 'preview')" @click="modeValue = 'preview'">
+        <button
+          type="button"
+          class="inline-flex h-7 items-center rounded-md px-2.5 text-xs font-medium transition-colors"
+          :class="modeValue === 'preview'
+            ? 'bg-white text-neutral-950 shadow-xs dark:bg-neutral-800 dark:text-white'
+            : 'text-neutral-500 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white'"
+          @click="modeValue = 'preview'"
+        >
           {{ previewLabel }}
         </button>
       </div>
@@ -34,12 +48,12 @@
             :delay-duration="120"
           >
             <span class="inline-flex">
-              <UButton type="submit" color="primary" :icon="submitIcon" :loading="pending" :disabled="submitDisabled">
+              <UButton type="submit" color="primary" size="sm" :icon="submitIcon" :loading="pending" :disabled="submitDisabled">
                 {{ submitLabel }}
               </UButton>
             </span>
           </UTooltip>
-          <UButton v-else type="submit" color="primary" :icon="submitIcon" :loading="pending" :disabled="submitDisabled">
+          <UButton v-else type="submit" color="primary" size="sm" :icon="submitIcon" :loading="pending" :disabled="submitDisabled">
             {{ submitLabel }}
           </UButton>
         </slot>
@@ -49,7 +63,6 @@
 </template>
 
 <script setup lang="ts">
-import { SEGMENTED_TRACK_CLASS, segmentedItemClass } from '~/utils/segmented'
 import { renderUserMarkdown } from '~/utils/richText'
 
 type EditorMode = 'write' | 'preview'

@@ -86,12 +86,21 @@
             </UButton>
           </div>
           <div class="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2">
-            <div :class="[SEGMENTED_TRACK_CLASS, 'grid w-full grid-cols-3']" :aria-label="$t('catalog.torrents.detail.admin.pinWeight')">
+            <div
+              class="grid h-7 w-full grid-cols-3 items-center gap-0.5 rounded-md border border-neutral-200/90 bg-white p-0.5 dark:border-neutral-700/80 dark:bg-neutral-900"
+              role="radiogroup"
+              :aria-label="$t('catalog.torrents.detail.admin.pinWeight')"
+            >
               <button
                 v-for="weight in adminPinWeightOptions"
                 :key="weight"
                 type="button"
-                :class="[segmentedItemClass(adminPinWeight === weight), 'tabular-nums']"
+                role="radio"
+                :aria-checked="adminPinWeight === weight"
+                class="flex h-full items-center justify-center rounded text-xs font-medium tabular-nums transition-colors disabled:cursor-not-allowed disabled:opacity-50"
+                :class="adminPinWeight === weight
+                  ? 'app-selected'
+                  : 'text-neutral-500 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white'"
                 :disabled="Boolean(adminActionPending)"
                 @click="adminPinWeight = weight"
               >
@@ -102,7 +111,6 @@
               color="neutral"
               variant="outline"
               size="sm"
-              class="h-9"
               :icon="torrent.isPinned ? 'i-lucide-save' : 'i-lucide-pin'"
               :loading="adminActionPending === 'pin'"
               :disabled="Boolean(adminActionPending)"
@@ -159,7 +167,7 @@
             <USelect
               v-model.number="adminPromotionState"
               class="w-full"
-              size="lg"
+              size="sm"
               :ui="{ base: 'h-9 w-full' }"
               :items="adminPromotionOptions"
               value-key="value"
@@ -197,7 +205,6 @@
 </template>
 
 <script setup lang="ts">
-import { SEGMENTED_TRACK_CLASS, segmentedItemClass } from '~/utils/segmented'
 import { ApiError } from '~/composables/useApi'
 import type { TorrentDetail } from '~/composables/useCatalogTorrents'
 import { isPromotionActive, torrentPromotionLabel } from '~/utils/catalogPresentation'

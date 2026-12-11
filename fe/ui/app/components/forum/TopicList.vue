@@ -43,8 +43,10 @@
       <article
         v-for="topic in topics"
         :key="topic.id"
-        class="grid gap-3 px-4 py-3 transition-colors hover:bg-neutral-50/85 md:grid-cols-[minmax(0,1fr)_auto] md:items-center dark:hover:bg-neutral-950/55"
-        :class="topic.isSticky ? 'app-pinned-row' : ''"
+        class="grid gap-3 px-4 py-3 transition-colors md:grid-cols-[minmax(0,1fr)_auto] md:items-center"
+        :class="topic.isSticky
+          ? 'app-pinned-row hover:bg-amber-50/80 dark:hover:bg-amber-950/35'
+          : 'even:bg-neutral-50/75 hover:bg-primary/[0.04] dark:even:bg-neutral-800/25 dark:hover:bg-primary/[0.08]'"
       >
         <div class="flex min-w-0 gap-3">
           <IamUserAvatar

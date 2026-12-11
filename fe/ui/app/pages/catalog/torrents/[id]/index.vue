@@ -1,11 +1,12 @@
 <template>
   <div class="min-h-[calc(100vh-4rem)] overflow-x-hidden py-5 lg:overflow-x-visible">
     <div class="w-full px-3 sm:px-4 lg:px-6">
-      <div v-if="pending" class="grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
+      <div v-if="pending" class="grid gap-4 lg:grid-cols-[minmax(0,1fr)_44px_320px] lg:items-start">
         <div class="min-w-0 space-y-4">
-          <div class="app-card h-44 animate-pulse" />
+          <div class="app-card h-48 animate-pulse" />
           <div class="app-card h-64 animate-pulse" />
         </div>
+        <div class="hidden lg:block" />
         <div class="app-card h-80 animate-pulse" />
       </div>
 
@@ -22,18 +23,8 @@
         </div>
       </div>
 
-      <div v-else-if="torrent" class="grid min-w-0 gap-4 lg:grid-cols-[minmax(0,1fr)_44px_340px] lg:items-start">
+      <div v-else-if="torrent" class="grid min-w-0 gap-4 lg:grid-cols-[minmax(0,1fr)_44px_320px] lg:items-start">
         <main class="min-w-0 space-y-5">
-          <nav class="flex items-center text-xs text-neutral-500 dark:text-neutral-400">
-            <NuxtLink
-              :to="localePath('/catalog/torrents')"
-              class="inline-flex items-center gap-1 font-medium transition-colors hover:text-primary dark:hover:text-primary"
-            >
-              <UIcon name="i-lucide-arrow-left" class="size-3.5" />
-              <span>{{ $t('catalog.torrents.metaTitle') }}</span>
-            </NuxtLink>
-          </nav>
-
           <CatalogTorrentDetailHeader
             :torrent="torrent"
             :category-name="categoryName"
@@ -60,11 +51,12 @@
 
           <CatalogTorrentMetadataDetail v-if="hasTorrentMetadata && torrent.metadata" :metadata="torrent.metadata" />
 
-          <section id="torrent-description" class="app-card scroll-mt-24 p-4">
-            <div class="border-b border-neutral-200 pb-4 dark:border-neutral-800">
-              <h2 class="text-base font-semibold text-neutral-950 dark:text-white">{{ $t('catalog.torrents.detail.description.title') }}</h2>
+          <section id="torrent-description" class="app-card scroll-mt-24 overflow-hidden">
+            <div class="flex items-center gap-2 border-b border-neutral-200/80 px-4 py-3 dark:border-neutral-800">
+              <UIcon name="i-lucide-file-text" class="size-4 shrink-0 text-primary" />
+              <h2 class="text-sm font-semibold text-neutral-950 dark:text-white">{{ $t('catalog.torrents.detail.description.title') }}</h2>
             </div>
-            <div class="mt-4">
+            <div class="p-4">
               <div
                 v-if="renderedDescription"
                 class="rich-text"

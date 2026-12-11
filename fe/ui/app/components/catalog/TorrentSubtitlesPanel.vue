@@ -6,8 +6,9 @@
       :aria-expanded="open"
       @click="togglePanel"
     >
-      <div class="min-w-0">
-        <h2 class="text-base font-semibold text-neutral-950 dark:text-white">{{ $t('catalog.torrents.detail.subtitles.title') }}</h2>
+      <div class="flex min-w-0 items-center gap-2">
+        <UIcon name="i-lucide-captions" class="size-4 shrink-0 text-primary" />
+        <h2 class="text-sm font-semibold text-neutral-950 dark:text-white">{{ $t('catalog.torrents.detail.subtitles.title') }}</h2>
       </div>
       <div class="flex shrink-0 items-center gap-2">
         <UBadge v-if="subtitlesLoaded" color="neutral" variant="soft">
@@ -20,10 +21,10 @@
     <div v-if="open" class="border-t border-neutral-200 p-4 dark:border-neutral-800">
       <form
         v-if="canCreateSubtitle"
-        class="grid grid-cols-1 gap-3 rounded-md border border-neutral-200 bg-neutral-50 p-3 lg:grid-cols-[minmax(0,1fr)_180px_auto_auto] lg:items-center dark:border-neutral-800 dark:bg-neutral-950"
+        class="grid grid-cols-1 gap-2.5 rounded-md border border-neutral-200 bg-neutral-50 p-3 lg:grid-cols-[minmax(0,1fr)_168px_auto_auto] lg:items-center dark:border-neutral-800 dark:bg-neutral-950"
         @submit.prevent="handleSubtitleUpload"
       >
-        <label class="flex min-h-10 cursor-pointer items-center gap-2 rounded-md border border-neutral-200 bg-white px-3 text-sm text-neutral-700 transition hover:border-neutral-300 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-200 dark:hover:border-neutral-600">
+        <label class="flex h-9 cursor-pointer items-center gap-2 rounded-md border border-neutral-200 bg-white px-3 text-xs text-neutral-700 transition hover:border-neutral-300 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-200 dark:hover:border-neutral-600">
           <UIcon name="i-lucide-file-up" class="size-4 shrink-0 text-neutral-400" />
           <span class="min-w-0 truncate">{{ selectedSubtitleFile?.name || $t('catalog.torrents.detail.subtitles.choose') }}</span>
           <input
@@ -38,20 +39,22 @@
         <USelect
           v-model="subtitleForm.language"
           class="w-full"
-          size="lg"
-          :ui="{ base: 'h-10 w-full' }"
+          size="sm"
+          :ui="{ base: 'h-9 w-full' }"
           :items="subtitleLanguageOptions"
           value-key="value"
           :disabled="subtitleUploadPending"
         />
-        <div class="flex h-10 items-center justify-between gap-3 rounded-md border border-neutral-200 bg-white px-3 text-sm font-medium text-neutral-700 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-200">
+        <div class="flex h-9 items-center justify-between gap-2.5 rounded-md border border-neutral-200 bg-white px-3 text-xs font-medium text-neutral-700 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-200">
           <span>{{ $t('catalog.torrents.detail.subtitles.anonymous') }}</span>
-          <USwitch v-model="subtitleForm.anonymous" size="sm" :disabled="subtitleUploadPending" />
+          <USwitch v-model="subtitleForm.anonymous" size="xs" :disabled="subtitleUploadPending" />
         </div>
         <AppPermissionButton
           :permission="Permission.CatalogSubtitleCreate"
           type="submit"
           color="primary"
+          size="sm"
+          class="h-9 justify-center px-3.5"
           icon="i-lucide-upload"
           :tooltip="$t('catalog.torrents.detail.subtitles.upload')"
           :loading="subtitleUploadPending"

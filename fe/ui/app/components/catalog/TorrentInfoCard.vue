@@ -30,12 +30,10 @@
       </div>
     </dl>
 
-    <div
-      class="mt-3 grid gap-2 border-t border-neutral-100 pt-3 dark:border-neutral-800"
-      :class="canOwnerEdit ? 'grid-cols-3' : 'grid-cols-2'"
-    >
+    <div class="grid grid-cols-2 gap-2 border-t border-neutral-100 pt-3 dark:border-neutral-800">
       <UButton
         v-if="canOwnerEdit"
+        class="col-span-2"
         color="neutral"
         variant="outline"
         size="sm"

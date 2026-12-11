@@ -65,6 +65,7 @@
               <AppPermissionButton
                 :permission="Permission.ForumTopicCreate"
                 color="primary"
+                size="sm"
                 icon="i-lucide-square-pen"
                 block
                 :to="createTopicPath"

@@ -9,16 +9,14 @@
       </div>
 
       <div v-if="nodesPending" class="grid gap-3 md:grid-cols-[minmax(0,240px)_minmax(0,1fr)]">
-        <div class="h-10 animate-pulse rounded-md bg-neutral-100 dark:bg-neutral-800" />
-        <div class="h-10 animate-pulse rounded-md bg-neutral-100 dark:bg-neutral-800" />
+        <div class="h-8 animate-pulse rounded-md bg-neutral-100 dark:bg-neutral-800" />
+        <div class="h-8 animate-pulse rounded-md bg-neutral-100 dark:bg-neutral-800" />
       </div>
       <div v-else class="grid gap-3 md:grid-cols-[minmax(0,240px)_minmax(0,1fr)]">
         <UFormField :label="t('forum.create.fields.category')">
           <USelect
             :model-value="selectedCategoryIdValue"
             class="w-full"
-            size="lg"
-            :ui="{ base: 'h-10 w-full' }"
             :items="categoryOptions"
             value-key="value"
             :disabled="isUpdating || categories.length === 0"
@@ -30,8 +28,6 @@
           <USelect
             v-model="nodeIdValue"
             class="w-full"
-            size="lg"
-            :ui="{ base: 'h-10 w-full' }"
             :items="nodeOptions"
             value-key="value"
             :disabled="isUpdating || selectedCategoryNodes.length === 0"
@@ -69,7 +65,7 @@
           :ui="{ content: 'w-72 p-3' }"
           @update:open="setCancelConfirmOpen"
         >
-          <UButton type="button" color="neutral" variant="ghost" @click="requestCancel">
+          <UButton type="button" color="neutral" variant="ghost" size="sm" @click="requestCancel">
             {{ t('common.cancel') }}
           </UButton>
 
@@ -96,7 +92,7 @@
           :delay-duration="120"
         >
           <span class="inline-flex">
-            <UButton type="submit" color="primary" icon="i-lucide-save" :loading="isUpdating" :disabled="!canSubmit">
+            <UButton type="submit" color="primary" size="sm" icon="i-lucide-save" :loading="isUpdating" :disabled="!canSubmit">
               {{ t('common.save') }}
             </UButton>
           </span>

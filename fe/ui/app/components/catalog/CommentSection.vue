@@ -1,15 +1,16 @@
 <template>
   <section :id="sectionId" class="app-card scroll-mt-24 overflow-hidden">
-    <div class="flex items-center justify-between gap-3 border-b border-neutral-200 px-4 py-3 dark:border-neutral-800">
+    <div class="flex items-center justify-between gap-3 border-b border-neutral-200/80 px-4 py-3 dark:border-neutral-800">
       <div class="flex min-w-0 items-center gap-2">
-        <h2 class="text-base font-semibold text-neutral-950 dark:text-white">{{ t('catalog.torrents.detail.comments.title') }}</h2>
-        <UBadge color="neutral" variant="soft">
+        <UIcon name="i-lucide-message-square" class="size-4 shrink-0 text-primary" />
+        <h2 class="text-sm font-semibold text-neutral-950 dark:text-white">{{ t('catalog.torrents.detail.comments.title') }}</h2>
+        <UBadge color="neutral" variant="soft" size="sm">
           {{ t('catalog.torrents.detail.comments.summary', { count: numberFormatter.format(total) }) }}
         </UBadge>
       </div>
       <UTooltip :text="canCreate ? t('catalog.torrents.detail.comments.submit') : t('common.noPermission')">
         <span class="inline-flex shrink-0">
-          <UButton color="neutral" variant="ghost" size="sm" icon="i-lucide-reply" :disabled="!canCreate" @click="focusComposer">
+          <UButton color="neutral" variant="ghost" size="xs" icon="i-lucide-reply" :disabled="!canCreate" @click="focusComposer">
             {{ t('catalog.torrents.detail.comments.submit') }}
           </UButton>
         </span>
@@ -51,11 +52,21 @@
       </div>
 
       <div class="mt-3 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div :class="SEGMENTED_TRACK_CLASS">
-          <button type="button" :class="segmentedItemClass(editorModeValue === 'write')" @click="editorModeValue = 'write'">
+        <div class="inline-flex h-8 w-fit items-center gap-0.5 rounded-md border border-neutral-200/90 bg-white p-0.5 dark:border-neutral-700/80 dark:bg-neutral-900">
+          <button
+            type="button"
+            class="inline-flex h-full items-center rounded px-2.5 text-xs font-medium transition-colors"
+            :class="editorModeValue === 'write' ? 'app-selected' : 'text-neutral-500 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white'"
+            @click="editorModeValue = 'write'"
+          >
             {{ t('catalog.torrents.detail.comments.edit') }}
           </button>
-          <button type="button" :class="segmentedItemClass(editorModeValue === 'preview')" @click="editorModeValue = 'preview'">
+          <button
+            type="button"
+            class="inline-flex h-full items-center rounded px-2.5 text-xs font-medium transition-colors"
+            :class="editorModeValue === 'preview' ? 'app-selected' : 'text-neutral-500 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white'"
+            @click="editorModeValue = 'preview'"
+          >
             {{ t('catalog.torrents.detail.comments.preview') }}
           </button>
         </div>
@@ -64,6 +75,8 @@
           :permission="Permission.CatalogCommentCreate"
           type="submit"
           color="primary"
+          size="sm"
+          class="h-8 justify-center px-3.5"
           icon="i-lucide-send"
           :tooltip="t('catalog.torrents.detail.comments.submit')"
           :loading="submitPending"
@@ -77,7 +90,6 @@
 </template>
 
 <script setup lang="ts">
-import { SEGMENTED_TRACK_CLASS, segmentedItemClass } from '~/utils/segmented'
 import type { CommentItem } from '~/composables/useCatalogTorrents'
 import { renderUserMarkdown } from '~/utils/richText'
 

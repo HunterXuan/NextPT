@@ -108,24 +108,12 @@
               container-class="aspect-[2/3] w-full"
               img-class="transition-transform duration-300 ease-out group-hover:scale-[1.05]"
             >
-              <!-- Top Corner Badges (category built into cover + promo + rating) -->
+              <!-- Top Corner Badges: clean category (left) + rating (right) only -->
               <div class="pointer-events-none absolute inset-x-0 top-0 z-10 flex items-start justify-between gap-1.5 p-2">
-                <div class="flex min-w-0 flex-col items-start gap-1">
-                  <span class="inline-flex h-5 max-w-24 items-center gap-1 rounded-md bg-neutral-950/72 px-1.5 text-[10px] font-medium leading-none text-white shadow-xs">
-                    <span class="size-1.5 shrink-0 rounded-full" :class="categoryDotClass(torrent.categoryId)" />
-                    <span class="truncate">{{ torrentCategoryName(torrent) }}</span>
-                  </span>
-                  <div v-if="posterCornerBadges(torrent).length > 0" class="flex flex-wrap gap-1">
-                    <span
-                      v-for="badge in posterCornerBadges(torrent)"
-                      :key="badge.key"
-                      class="inline-flex h-5 items-center rounded-md px-1.5 text-[10px] font-semibold leading-none shadow-xs"
-                      :class="badge.class"
-                    >
-                      {{ badge.label }}
-                    </span>
-                  </div>
-                </div>
+                <span class="inline-flex h-5 max-w-24 items-center gap-1 rounded-md bg-neutral-950/72 px-1.5 text-[10px] font-medium leading-none text-white shadow-xs">
+                  <span class="size-1.5 shrink-0 rounded-full" :class="categoryDotClass(torrent.categoryId)" />
+                  <span class="truncate">{{ torrentCategoryName(torrent) }}</span>
+                </span>
                 <span
                   v-if="Number(torrent.rating || 0) > 0"
                   class="inline-flex h-5 shrink-0 items-center gap-0.5 rounded-md bg-neutral-950/75 px-1.5 text-[10px] font-semibold tabular-nums text-amber-300"
@@ -228,13 +216,7 @@ import { ApiError } from '~/composables/useApi'
 import { useCatalogTorrents, type CatalogCategory, type TorrentHotItem, type TorrentListItem } from '~/composables/useCatalogTorrents'
 import { useForum, type ForumTopicHotItem } from '~/composables/useForum'
 import { formatBytes, formatRelativeDateTime, localizeI18nName } from '~/utils/format'
-import {
-  categoryDotClass,
-  forumReplyBadgeClass,
-  torrentFeaturedBadgeClass,
-  torrentPinnedBadgeClass,
-  torrentPromotionBadgeClass
-} from '~/utils/ptVisual'
+import { categoryDotClass, forumReplyBadgeClass } from '~/utils/ptVisual'
 
 type HomeTorrentTab = 'hot' | 'latest'
 type PosterTorrentCard = TorrentHotItem | TorrentListItem
@@ -394,40 +376,6 @@ function torrentCategoryName(torrent: PosterTorrentCard) {
 
 function topicNodeName(topic: ForumTopicHotItem) {
   return localizeI18nName(topic.node?.nameI18n, locale.value, topic.node?.slug || `#${topic.node?.id || ''}`)
-}
-
-function hotTorrentBadges(torrent: PosterTorrentCard) {
-  const badges: Array<{ key: string; label: string; class: string }> = []
-  if (torrent.isPinned) {
-    badges.push({
-      key: 'pinned',
-      label: t('catalog.torrents.status.pinned'),
-      class: torrentPinnedBadgeClass()
-    })
-  }
-  if (torrent.isFeatured) {
-    badges.push({
-      key: 'featured',
-      label: t('catalog.torrents.status.featured'),
-      class: torrentFeaturedBadgeClass()
-    })
-  }
-  const spState = Number(torrent.spState || 0)
-  if (spState >= 1 && spState <= 6) {
-    const expireAt = torrent.spExpireAt ? new Date(torrent.spExpireAt.replace(' ', 'T')) : null
-    if (!expireAt || Number.isNaN(expireAt.getTime()) || expireAt.getTime() > Date.now()) {
-      badges.push({
-        key: `sp-${spState}`,
-        label: t(`catalog.torrents.status.promotion.${spState}`),
-        class: torrentPromotionBadgeClass(spState)
-      })
-    }
-  }
-  return badges
-}
-
-function posterCornerBadges(torrent: PosterTorrentCard) {
-  return hotTorrentBadges(torrent).slice(0, 2)
 }
 
 function topicLastActivityAt(topic: ForumTopicHotItem) {
