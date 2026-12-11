@@ -95,7 +95,7 @@
 
         <UPopover v-if="canSend" v-model:open="imagePopoverOpen" :content="{ side: 'top', align: 'end' }" :ui="{ content: 'w-[min(18rem,calc(100vw-3rem))] p-3' }">
           <UTooltip :text="$t('site.chat.insertImage')" :disabled="imagePopoverOpen">
-            <UButton type="button" color="neutral" variant="soft" icon="i-lucide-image" size="sm" class="size-8 shrink-0 justify-center p-0" :aria-label="$t('site.chat.insertImage')" :disabled="sending" />
+            <UButton type="button" color="neutral" variant="soft" icon="i-lucide-image" size="xs" class="size-7 shrink-0 justify-center p-0" :ui="{ leadingIcon: 'size-3.5' }" :aria-label="$t('site.chat.insertImage')" :disabled="sending" />
           </UTooltip>
           <template #content>
             <div class="space-y-2">
@@ -114,9 +114,10 @@
           <UButton
             type="submit"
             color="primary"
-            size="sm"
+            size="xs"
             icon="i-lucide-send"
-            class="size-8 shrink-0 justify-center p-0"
+            class="size-7 shrink-0 justify-center p-0"
+            :ui="{ leadingIcon: 'size-3.5' }"
             :aria-label="$t('site.chat.send')"
             :loading="sending"
             :disabled="!canSend || !draft.trim() || draftLength > 1000 || sending"
