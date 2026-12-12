@@ -817,7 +817,27 @@
           "seeder": "做种",
           "leecher": "下载",
           "uploaded": "上传",
-          "downloaded": "下载"
+          "downloaded": "下载",
+          "me": "我",
+          "anonymousUser": "匿名用户",
+          "anonymousSeeder": "匿名做种者",
+          "anonymousLeecher": "匿名下载者",
+          "connectable": "端口可连接",
+          "unconnectable": "端口不可连接",
+          "dualStack": "双栈",
+          "durationDaysHours": "{days}天 {hours}小时",
+          "durationHoursMinutes": "{hours}小时 {minutes}分",
+          "durationMinutes": "{minutes}分钟",
+          "columns": {
+            "user": "用户",
+            "client": "客户端",
+            "network": "网络",
+            "progress": "进度",
+            "transfer": "上传 / 下载",
+            "lastActive": "最近活跃",
+            "ratio": "分享率",
+            "seedTime": "保种时长"
+          }
         },
         "subtitles": {
           "title": "字幕",

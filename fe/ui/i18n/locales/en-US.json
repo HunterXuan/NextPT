@@ -817,7 +817,27 @@
           "seeder": "Seeding",
           "leecher": "Downloading",
           "uploaded": "Uploaded",
-          "downloaded": "Downloaded"
+          "downloaded": "Downloaded",
+          "me": "Me",
+          "anonymousUser": "Anonymous",
+          "anonymousSeeder": "Anonymous seeder",
+          "anonymousLeecher": "Anonymous leecher",
+          "connectable": "Connectable",
+          "unconnectable": "Not connectable",
+          "dualStack": "Dual",
+          "durationDaysHours": "{days}d {hours}h",
+          "durationHoursMinutes": "{hours}h {minutes}m",
+          "durationMinutes": "{minutes}m",
+          "columns": {
+            "user": "User",
+            "client": "Client",
+            "network": "Network",
+            "progress": "Progress",
+            "transfer": "Up / Down",
+            "lastActive": "Active",
+            "ratio": "Ratio",
+            "seedTime": "Seed time"
+          }
         },
         "subtitles": {
           "title": "Subtitles",

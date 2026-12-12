@@ -240,11 +240,20 @@ type TorrentFileListOut struct {
 }
 
 type TorrentPeerItem struct {
-	User       model.IamUserSummary `json:"user"`
-	IsSeeder   bool                 `json:"isSeeder"`
-	Uploaded   uint64               `json:"uploaded"`
-	Downloaded uint64               `json:"downloaded"`
-	StartedAt  string               `json:"startedAt"`
+	User          *model.IamUserSummary `json:"user,omitempty"`
+	IsSelf        bool                  `json:"isSelf"`
+	Anonymous     bool                  `json:"anonymous"`
+	IsSeeder      bool                  `json:"isSeeder"`
+	Uploaded      uint64                `json:"uploaded"`
+	Downloaded    uint64                `json:"downloaded"`
+	Remaining     uint64                `json:"remaining"`
+	Progress      float64               `json:"progress"`
+	IsConnectable bool                  `json:"isConnectable"`
+	HasIpv4       bool                  `json:"hasIpv4"`
+	HasIpv6       bool                  `json:"hasIpv6"`
+	Agent         string                `json:"agent"`
+	StartedAt     string                `json:"startedAt"`
+	LastAction    string                `json:"lastAction"`
 }
 
 type TorrentPeerListOut struct {
@@ -252,11 +261,14 @@ type TorrentPeerListOut struct {
 }
 
 type TorrentCompletionItem struct {
-	User        model.IamUserSummary `json:"user"`
-	Uploaded    uint64               `json:"uploaded"`
-	Downloaded  uint64               `json:"downloaded"`
-	StartedAt   string               `json:"startedAt"`
-	CompletedAt string               `json:"completedAt"`
+	User        *model.IamUserSummary `json:"user,omitempty"`
+	IsSelf      bool                  `json:"isSelf"`
+	Anonymous   bool                  `json:"anonymous"`
+	Uploaded    uint64                `json:"uploaded"`
+	Downloaded  uint64                `json:"downloaded"`
+	SeedTime    uint                  `json:"seedTime"`
+	StartedAt   string                `json:"startedAt"`
+	CompletedAt string                `json:"completedAt"`
 }
 
 type TorrentCompletionListOut struct {

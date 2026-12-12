@@ -217,17 +217,29 @@ export interface TorrentFileItem {
 }
 
 export interface TorrentPeerItem {
-  user: UserSummary
+  user?: UserSummary | null
+  isSelf?: boolean
+  anonymous?: boolean
   isSeeder: boolean
   uploaded: number
   downloaded: number
+  remaining?: number
+  progress?: number
+  isConnectable?: boolean
+  hasIpv4?: boolean
+  hasIpv6?: boolean
+  agent?: string
   startedAt: string
+  lastAction?: string
 }
 
 export interface TorrentCompletionItem {
-  user: UserSummary
+  user?: UserSummary | null
+  isSelf?: boolean
+  anonymous?: boolean
   uploaded: number
   downloaded: number
+  seedTime?: number
   startedAt: string
   completedAt: string
 }

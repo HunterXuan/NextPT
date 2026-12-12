@@ -817,7 +817,27 @@
           "seeder": "做種",
           "leecher": "下載",
           "uploaded": "上傳",
-          "downloaded": "下載"
+          "downloaded": "下載",
+          "me": "我",
+          "anonymousUser": "匿名使用者",
+          "anonymousSeeder": "匿名做種者",
+          "anonymousLeecher": "匿名下載者",
+          "connectable": "連接埠可連線",
+          "unconnectable": "連接埠不可連線",
+          "dualStack": "雙棧",
+          "durationDaysHours": "{days}天 {hours}小時",
+          "durationHoursMinutes": "{hours}小時 {minutes}分",
+          "durationMinutes": "{minutes}分鐘",
+          "columns": {
+            "user": "使用者",
+            "client": "用戶端",
+            "network": "網路",
+            "progress": "進度",
+            "transfer": "上傳 / 下載",
+            "lastActive": "最近活躍",
+            "ratio": "分享率",
+            "seedTime": "保種時長"
+          }
         },
         "subtitles": {
           "title": "字幕",

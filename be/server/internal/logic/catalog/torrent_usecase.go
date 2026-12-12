@@ -7,8 +7,10 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
+	"math"
 	"os"
 	"path/filepath"
+	"sort"
 	"strings"
 	"time"
 
@@ -1398,8 +1400,26 @@ func (s *sCatalogTorrentUsecase) ListFiles(ctx context.Context, actor *model.Act
 	return &catalogout.TorrentFileListOut{List: list}, nil
 }
 
+func (s *sCatalogTorrentUsecase) canRevealTransferUser(actor *model.Actor, targetUserId uint64) bool {
+	if actor == nil || targetUserId == 0 {
+		return false
+	}
+	return actor.IsStaff || actor.Id == targetUserId
+}
+
+func calculatePeerProgress(isSeeder bool, remaining uint64, torrentSize uint64) float64 {
+	if isSeeder || torrentSize == 0 {
+		return 100
+	}
+	if remaining >= torrentSize {
+		return 0
+	}
+	pct := float64(torrentSize-remaining) / float64(torrentSize) * 100
+	return math.Round(pct*10) / 10
+}
+
 func (s *sCatalogTorrentUsecase) ListPeers(ctx context.Context, actor *model.Actor, in catalogin.TorrentPeerListInp) (*catalogout.TorrentPeerListOut, error) {
-	_, err := service.CatalogTorrentDomain().LoadViewableTorrent(ctx, actor, in.Id)
+	torrent, err := service.CatalogTorrentDomain().LoadViewableTorrent(ctx, actor, in.Id)
 	if err != nil {
 		return nil, err
 	}
@@ -1409,27 +1429,63 @@ func (s *sCatalogTorrentUsecase) ListPeers(ctx context.Context, actor *model.Act
 		return nil, err
 	}
 
-	var userIds []uint64
+	var visibleUserIds []uint64
 	for _, p := range peers {
-		userIds = append(userIds, p.UserId)
+		if s.canRevealTransferUser(actor, p.UserId) {
+			visibleUserIds = append(visibleUserIds, p.UserId)
+		}
 	}
 
-	userMap := s.loadUserSummaryMap(ctx, userIds)
+	userMap := s.loadUserSummaryMap(ctx, visibleUserIds)
 
-	var list []catalogout.TorrentPeerItem
+	list := make([]catalogout.TorrentPeerItem, 0, len(peers))
 	for _, p := range peers {
 		startedAt := ""
 		if p.StartedAt != nil {
 			startedAt = p.StartedAt.String()
 		}
+		lastAction := ""
+		if p.LastAction != nil {
+			lastAction = p.LastAction.String()
+		}
+		isSelf := actor != nil && actor.Id > 0 && actor.Id == p.UserId
+		reveal := s.canRevealTransferUser(actor, p.UserId)
+		var userSummary *model.IamUserSummary
+		if reveal {
+			if u, ok := userMap[p.UserId]; ok && u.Id > 0 {
+				copyU := u
+				userSummary = &copyU
+			} else if p.UserId > 0 {
+				userSummary = &model.IamUserSummary{Id: p.UserId}
+			}
+		}
 		list = append(list, catalogout.TorrentPeerItem{
-			User:       userMap[p.UserId],
-			IsSeeder:   p.IsSeeder,
-			Uploaded:   p.Uploaded,
-			Downloaded: p.Downloaded,
-			StartedAt:  startedAt,
+			User:          userSummary,
+			IsSelf:        isSelf,
+			Anonymous:     !reveal,
+			IsSeeder:      p.IsSeeder,
+			Uploaded:      p.Uploaded,
+			Downloaded:    p.Downloaded,
+			Remaining:     p.Remaining,
+			Progress:      calculatePeerProgress(p.IsSeeder, p.Remaining, torrent.Size),
+			IsConnectable: p.IsConnectable,
+			HasIpv4:       strings.TrimSpace(p.Ipv4) != "",
+			HasIpv6:       strings.TrimSpace(p.Ipv6) != "",
+			Agent:         strings.TrimSpace(p.Agent),
+			StartedAt:     startedAt,
+			LastAction:    lastAction,
 		})
 	}
+
+	sort.SliceStable(list, func(i, j int) bool {
+		if list[i].IsSelf != list[j].IsSelf {
+			return list[i].IsSelf
+		}
+		if list[i].Uploaded != list[j].Uploaded {
+			return list[i].Uploaded > list[j].Uploaded
+		}
+		return list[i].LastAction > list[j].LastAction
+	})
 
 	return &catalogout.TorrentPeerListOut{List: list}, nil
 }
@@ -1442,11 +1498,13 @@ func (s *sCatalogTorrentUsecase) ListCompletions(ctx context.Context, actor *mod
 	if err != nil {
 		return nil, err
 	}
-	userIds := make([]uint64, 0, len(list))
+	visibleUserIds := make([]uint64, 0, len(list))
 	for _, item := range list {
-		userIds = append(userIds, item.UserId)
+		if s.canRevealTransferUser(actor, item.UserId) {
+			visibleUserIds = append(visibleUserIds, item.UserId)
+		}
 	}
-	users := s.loadUserSummaryMap(ctx, userIds)
+	users := s.loadUserSummaryMap(ctx, visibleUserIds)
 	items := make([]catalogout.TorrentCompletionItem, 0, len(list))
 	for _, item := range list {
 		startedAt := ""
@@ -1457,10 +1515,24 @@ func (s *sCatalogTorrentUsecase) ListCompletions(ctx context.Context, actor *mod
 		if item.CompletedAt != nil {
 			completedAt = item.CompletedAt.String()
 		}
+		isSelf := actor != nil && actor.Id > 0 && actor.Id == item.UserId
+		reveal := s.canRevealTransferUser(actor, item.UserId)
+		var userSummary *model.IamUserSummary
+		if reveal {
+			if u, ok := users[item.UserId]; ok && u.Id > 0 {
+				copyU := u
+				userSummary = &copyU
+			} else if item.UserId > 0 {
+				userSummary = &model.IamUserSummary{Id: item.UserId}
+			}
+		}
 		items = append(items, catalogout.TorrentCompletionItem{
-			User:        users[item.UserId],
+			User:        userSummary,
+			IsSelf:      isSelf,
+			Anonymous:   !reveal,
 			Uploaded:    item.Uploaded,
 			Downloaded:  item.Downloaded,
+			SeedTime:    item.SeedTime,
 			StartedAt:   startedAt,
 			CompletedAt: completedAt,
 		})
