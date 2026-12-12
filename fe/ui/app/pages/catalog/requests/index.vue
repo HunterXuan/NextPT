@@ -43,9 +43,23 @@
                 <UInput
                   v-model="keyword"
                   class="min-w-0"
+                  :ui="{ trailing: 'pe-1' }"
                   :placeholder="$t('catalog.requests.search.placeholder')"
                   :disabled="pending"
-                />
+                >
+                  <template v-if="keyword" #trailing>
+                    <UButton
+                      type="button"
+                      color="neutral"
+                      variant="ghost"
+                      size="xs"
+                      icon="i-lucide-x"
+                      :aria-label="$t('common.clear')"
+                      :disabled="pending"
+                      @click="clearKeyword"
+                    />
+                  </template>
+                </UInput>
                 <UTooltip :text="$t('catalog.requests.search.submit')" :delay-duration="600">
                   <UButton type="submit" color="primary" size="sm" icon="i-lucide-search" class="size-8 justify-center p-0" :loading="pending" :aria-label="$t('catalog.requests.search.submit')" />
                 </UTooltip>
@@ -276,6 +290,14 @@ async function loadRequests() {
 
 function handleSearch() {
   appliedKeyword.value = keyword.value.trim()
+  page.value = 1
+  void loadRequests()
+}
+
+function clearKeyword() {
+  keyword.value = ''
+  if (!appliedKeyword.value) return
+  appliedKeyword.value = ''
   page.value = 1
   void loadRequests()
 }

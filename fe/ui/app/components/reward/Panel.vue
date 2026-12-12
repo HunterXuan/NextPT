@@ -1,16 +1,17 @@
 <template>
-  <section class="app-card p-4">
-    <div class="flex items-start justify-between gap-3">
-      <div>
-        <h2 class="text-sm font-semibold text-neutral-950 dark:text-white">{{ title }}</h2>
-        <p v-if="summaryText" class="mt-1 text-xs text-neutral-500 dark:text-neutral-400">
-          {{ summaryText }}
-        </p>
+  <section class="app-card overflow-hidden">
+    <div class="flex items-center justify-between gap-3 border-b border-neutral-200/80 px-4 py-3 dark:border-neutral-800/80">
+      <div class="flex min-w-0 items-center gap-2">
+        <UIcon :name="icon" class="size-4 shrink-0" :class="iconClass" />
+        <h2 class="truncate text-sm font-semibold text-neutral-950 dark:text-white">{{ title }}</h2>
       </div>
-      <UIcon :name="icon" class="mt-0.5 size-4 shrink-0" :class="iconClass" />
+      <span v-if="summaryText" class="shrink-0 text-xs text-neutral-500 dark:text-neutral-400">
+        {{ summaryText }}
+      </span>
     </div>
 
-    <div class="mt-3 grid grid-cols-3 gap-2">
+    <div class="p-4">
+      <div class="grid grid-cols-3 gap-2">
       <UPopover
         v-for="amount in normalizedPresets"
         :key="amount"
@@ -66,7 +67,7 @@
       <div v-else-if="previewRewards.length === 0" class="mt-3 rounded-md border border-dashed border-neutral-200 px-3 py-2 text-xs text-neutral-500 dark:border-neutral-800 dark:text-neutral-400">
         {{ t(emptyKey) }}
       </div>
-      <div v-else class="mt-4 max-h-72 divide-y divide-neutral-100 overflow-auto dark:divide-neutral-800">
+      <div v-else class="app-sticky-scroll mt-4 max-h-72 divide-y divide-neutral-100 overflow-y-auto dark:divide-neutral-800">
         <div v-for="(reward, index) in previewRewards" :key="rewardKey(reward, index)" class="grid grid-cols-[minmax(0,1fr)_auto] gap-3 py-3 text-sm">
           <div class="flex min-w-0 items-center gap-2">
             <IamUserAvatar :user="reward.user" :alt="rewardDisplayName(reward)" size="xs" />
@@ -88,6 +89,7 @@
         </UButton>
       </div>
     </template>
+    </div>
   </section>
 
   <UModal

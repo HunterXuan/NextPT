@@ -61,6 +61,15 @@ type TorrentGetRes struct {
 	catalogout.TorrentDetailOut
 }
 
+type TorrentRelatedListReq struct {
+	g.Meta `path:"/torrents/{id}/related" method:"get" tags:"Catalog" summary:"获取同作品其它版本种子" perm:"read:catalog/torrent:*"`
+	catalogin.TorrentRelatedListInp
+}
+
+type TorrentRelatedListRes struct {
+	catalogout.TorrentRelatedListOut
+}
+
 type TorrentDownloadReq struct {
 	g.Meta `path:"/torrents/{id}:download" method:"get" tags:"Catalog" summary:"下载种子文件" perm:"download:catalog/torrent:*"`
 	catalogin.TorrentDownloadInp

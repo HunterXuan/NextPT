@@ -41,11 +41,17 @@ func (s *sAccountingSnatchDomain) RecordSnatch(ctx context.Context, in accountin
 
 	completedTransition := false
 	if in.IsSeeder {
-		// Check the last reported remaining size before replacing it with this announce.
+		completedFlag := 0
+		if in.IsCompletedEvent {
+			completedFlag = 1
+		}
+		// 1) 明确收到 BEP-3 event=completed 且 left=0；或
+		// 2) event=completed 丢包兜底：之前在下载(remaining > 0)且确实产生过实际下载流量(downloaded + downloadedDiff > 0)
 		res, err := g.DB().Exec(ctx, `
 			UPDATE tracker_snatch SET completed_at = ?
-			WHERE torrent_id = ? AND user_id = ? AND remaining > 0 AND completed_at IS NULL
-		`, in.EventTime, in.TorrentId, in.UserId)
+			WHERE torrent_id = ? AND user_id = ? AND completed_at IS NULL
+			  AND (? = 1 OR (remaining > 0 AND downloaded + ? > 0))
+		`, in.EventTime, in.TorrentId, in.UserId, completedFlag, in.DownloadedDiff)
 		if err != nil {
 			return false, err
 		}
@@ -117,6 +123,31 @@ func (s *sAccountingSnatchDomain) GetSnatch(ctx context.Context, userId uint64, 
 	var snatch *entity.TrackerSnatch
 	err := dao.TrackerSnatch.Ctx(ctx).Where("user_id", userId).Where("torrent_id", torrentId).Scan(&snatch)
 	return snatch, err
+}
+
+// ListUserSnatchStates 批量查询当前用户在指定种子集合中的历史下载/完成状态
+func (s *sAccountingSnatchDomain) ListUserSnatchStates(ctx context.Context, userId uint64, torrentIds []uint64) (map[uint64]bool, error) {
+	result := make(map[uint64]bool)
+	if userId == 0 || len(torrentIds) == 0 {
+		return result, nil
+	}
+	var rows []struct {
+		TorrentId  uint64 `orm:"torrent_id"`
+		IsFinished bool   `orm:"is_finished"`
+	}
+	cols := dao.TrackerSnatch.Columns()
+	err := dao.TrackerSnatch.Ctx(ctx).
+		Fields(cols.TorrentId, cols.IsFinished).
+		Where(cols.UserId, userId).
+		WhereIn(cols.TorrentId, torrentIds).
+		Scan(&rows)
+	if err != nil {
+		return result, err
+	}
+	for _, r := range rows {
+		result[r.TorrentId] = r.IsFinished
+	}
+	return result, nil
 }
 
 func (s *sAccountingSnatchDomain) DeleteSnatchesByTorrentId(ctx context.Context, torrentId uint64) error {

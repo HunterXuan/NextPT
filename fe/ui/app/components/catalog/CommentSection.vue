@@ -36,41 +36,23 @@
       @report="emit('report', $event)"
     />
 
-    <form :id="composerId" class="scroll-mt-32 border-t border-neutral-200 bg-neutral-50/60 p-4 dark:border-neutral-800 dark:bg-neutral-950/40" @submit.prevent="emit('submit')">
-      <UTextarea
-        v-if="editorModeValue === 'write'"
-        ref="commentInput"
-        v-model="contentValue"
-        class="w-full"
-        :rows="4"
-        :placeholder="canCreate ? t('catalog.torrents.detail.comments.placeholder') : t('common.noPermission')"
-        :disabled="!canCreate || submitPending"
-      />
-      <div v-else class="min-h-28 rounded-md border border-neutral-200 bg-neutral-50 px-3 py-2.5 dark:border-neutral-800 dark:bg-neutral-950">
-        <div v-if="renderedPreview" class="rich-text rich-text-compact" v-html="renderedPreview" />
-        <p v-else class="text-sm text-neutral-500 dark:text-neutral-400">{{ t('catalog.torrents.detail.comments.previewEmpty') }}</p>
-      </div>
-
-      <div class="mt-3 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div class="inline-flex h-8 w-fit items-center gap-0.5 rounded-md border border-neutral-200/90 bg-white p-0.5 dark:border-neutral-700/80 dark:bg-neutral-900">
-          <button
-            type="button"
-            class="inline-flex h-full items-center rounded px-2.5 text-xs font-medium transition-colors"
-            :class="editorModeValue === 'write' ? 'app-selected' : 'text-neutral-500 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white'"
-            @click="editorModeValue = 'write'"
-          >
-            {{ t('catalog.torrents.detail.comments.edit') }}
-          </button>
-          <button
-            type="button"
-            class="inline-flex h-full items-center rounded px-2.5 text-xs font-medium transition-colors"
-            :class="editorModeValue === 'preview' ? 'app-selected' : 'text-neutral-500 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white'"
-            @click="editorModeValue = 'preview'"
-          >
-            {{ t('catalog.torrents.detail.comments.preview') }}
-          </button>
-        </div>
-
+    <RichTextComposer
+      :id="composerId"
+      ref="commentComposer"
+      v-model="contentValue"
+      v-model:mode="editorModeValue"
+      class="scroll-mt-32 border-t border-neutral-200 bg-neutral-50/60 p-4 dark:border-neutral-800 dark:bg-neutral-950/40"
+      :rows="4"
+      :placeholder="canCreate ? t('catalog.torrents.detail.comments.placeholder') : t('common.noPermission')"
+      :disabled="!canCreate || submitPending"
+      :pending="submitPending"
+      :submit-label="t('catalog.torrents.detail.comments.submit')"
+      :write-label="t('catalog.torrents.detail.comments.edit')"
+      :preview-label="t('catalog.torrents.detail.comments.preview')"
+      :preview-empty="t('catalog.torrents.detail.comments.previewEmpty')"
+      @submit="emit('submit')"
+    >
+      <template #actions>
         <AppPermissionButton
           :permission="Permission.CatalogCommentCreate"
           type="submit"
@@ -84,14 +66,13 @@
         >
           {{ t('catalog.torrents.detail.comments.submit') }}
         </AppPermissionButton>
-      </div>
-    </form>
+      </template>
+    </RichTextComposer>
   </section>
 </template>
 
 <script setup lang="ts">
 import type { CommentItem } from '~/composables/useCatalogTorrents'
-import { renderUserMarkdown } from '~/utils/richText'
 
 type EditorMode = 'write' | 'preview'
 
@@ -137,7 +118,7 @@ const emit = defineEmits<{
 }>()
 
 const { t, locale } = useI18n()
-const commentInput = ref<{ textareaRef?: HTMLTextAreaElement } | null>(null)
+const commentComposer = ref<{ focus: (options?: FocusOptions) => void } | null>(null)
 const numberFormatter = computed(() => new Intl.NumberFormat(locale.value))
 
 const contentValue = computed({
@@ -160,8 +141,6 @@ const reportReasonValue = computed({
   set: value => emit('update:reportReason', value)
 })
 
-const renderedPreview = computed(() => renderUserMarkdown(contentValue.value).trim())
-
 function insertQuote(quote: string) {
   if (!props.canCreate) return
   contentValue.value = contentValue.value.trim() ? `${contentValue.value.trim()}\n\n${quote}` : quote
@@ -173,7 +152,7 @@ function focusComposer() {
   editorModeValue.value = 'write'
   void nextTick(() => {
     document.getElementById(props.composerId)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-    commentInput.value?.textareaRef?.focus({ preventScroll: true })
+    commentComposer.value?.focus({ preventScroll: true })
   })
 }
 </script>

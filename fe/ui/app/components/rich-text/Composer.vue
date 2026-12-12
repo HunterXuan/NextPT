@@ -1,13 +1,38 @@
 <template>
-  <component :is="asForm ? 'form' : 'div'" class="space-y-3" @submit.prevent="handleSubmit">
-    <UTextarea
-      v-if="modeValue === 'write'"
-      v-model="contentValue"
-      class="w-full"
-      :rows="rows"
-      :placeholder="placeholder"
-      :disabled="disabled"
-    />
+  <component :is="asForm ? 'form' : 'div'" class="space-y-2.5" @submit.prevent="handleSubmit">
+    <div v-if="modeValue === 'write'" class="space-y-1.5">
+      <div class="flex flex-wrap items-center gap-0.5">
+        <UTooltip
+          v-for="action in toolbarActions"
+          :key="action.key"
+          :text="action.label"
+          :content="{ side: 'top', sideOffset: 6 }"
+          :delay-duration="300"
+        >
+          <UButton
+            type="button"
+            color="neutral"
+            variant="ghost"
+            size="xs"
+            :icon="action.icon"
+            class="size-7 justify-center p-0 text-neutral-500 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white"
+            :aria-label="action.label"
+            :disabled="disabled"
+            @click="applyFormat(action)"
+          />
+        </UTooltip>
+      </div>
+      <UTextarea
+        ref="textareaComponent"
+        v-model="contentValue"
+        class="w-full"
+        :rows="rows"
+        :placeholder="placeholder"
+        :disabled="disabled"
+        @keydown.meta.enter.prevent="handleShortcutSubmit"
+        @keydown.ctrl.enter.prevent="handleShortcutSubmit"
+      />
+    </div>
     <div v-else class="min-h-28 rounded-md border border-neutral-200 bg-neutral-50 px-3 py-2.5 dark:border-neutral-800 dark:bg-neutral-950">
       <div v-if="renderedPreview" class="rich-text rich-text-compact" v-html="renderedPreview" />
       <p v-else class="text-sm text-neutral-500 dark:text-neutral-400">{{ previewEmpty }}</p>
@@ -103,6 +128,29 @@ const emit = defineEmits<{
   submit: []
 }>()
 
+const { t } = useI18n()
+const textareaComponent = useTemplateRef<{ textareaRef?: HTMLTextAreaElement | null }>('textareaComponent')
+
+interface ToolbarAction {
+  key: string
+  icon: string
+  label: string
+  prefix: string
+  suffix?: string
+  placeholder: string
+  block?: boolean
+}
+
+const toolbarActions = computed<ToolbarAction[]>(() => [
+  { key: 'bold', icon: 'i-lucide-bold', label: t('common.editor.toolbar.bold'), prefix: '**', suffix: '**', placeholder: t('common.editor.toolbar.bold') },
+  { key: 'italic', icon: 'i-lucide-italic', label: t('common.editor.toolbar.italic'), prefix: '*', suffix: '*', placeholder: t('common.editor.toolbar.italic') },
+  { key: 'quote', icon: 'i-lucide-quote', label: t('common.editor.toolbar.quote'), prefix: '> ', placeholder: t('common.editor.toolbar.quote'), block: true },
+  { key: 'code', icon: 'i-lucide-code', label: t('common.editor.toolbar.code'), prefix: '`', suffix: '`', placeholder: 'code' },
+  { key: 'codeblock', icon: 'i-lucide-square-code', label: t('common.editor.toolbar.codeBlock'), prefix: '```\n', suffix: '\n```', placeholder: 'code', block: true },
+  { key: 'link', icon: 'i-lucide-link', label: t('common.editor.toolbar.link'), prefix: '[', suffix: '](https://)', placeholder: t('common.editor.toolbar.link') },
+  { key: 'image', icon: 'i-lucide-image', label: t('common.editor.toolbar.image'), prefix: '![](', suffix: ')', placeholder: 'https://' }
+])
+
 const contentValue = computed({
   get: () => props.modelValue,
   set: (value) => emit('update:modelValue', value)
@@ -115,9 +163,49 @@ const modeValue = computed({
 
 const renderedPreview = computed(() => renderUserMarkdown(contentValue.value || '').trim())
 
+function applyFormat(action: ToolbarAction) {
+  if (props.disabled) return
+  const el = textareaComponent.value?.textareaRef
+  const current = contentValue.value || ''
+  const start = el ? el.selectionStart : current.length
+  const end = el ? el.selectionEnd : current.length
+  const selected = current.slice(start, end)
+  const inner = selected || action.placeholder
+  const needsLeadingNewline = action.block && start > 0 && current[start - 1] !== '\n'
+  const leading = needsLeadingNewline ? '\n' : ''
+  const suffix = action.suffix || ''
+  const inserted = `${leading}${action.prefix}${inner}${suffix}`
+  contentValue.value = `${current.slice(0, start)}${inserted}${current.slice(end)}`
+
+  const selectionStart = start + leading.length + action.prefix.length
+  const selectionEnd = selectionStart + inner.length
+  void nextTick(() => {
+    const target = textareaComponent.value?.textareaRef
+    if (!target) return
+    target.focus()
+    target.setSelectionRange(selectionStart, selectionEnd)
+  })
+}
+
 function handleSubmit() {
   if (props.asForm) {
     emit('submit')
   }
 }
+
+function handleShortcutSubmit() {
+  if (props.disabled || props.pending || props.submitDisabled) return
+  if (props.asForm) {
+    emit('submit')
+    return
+  }
+  const form = textareaComponent.value?.textareaRef?.closest('form')
+  form?.requestSubmit()
+}
+
+function focus(options?: FocusOptions) {
+  textareaComponent.value?.textareaRef?.focus(options)
+}
+
+defineExpose({ focus })
 </script>

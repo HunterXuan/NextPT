@@ -55,6 +55,8 @@ type (
 	ICatalogMetadataDomain interface {
 		GetTorrentMeta(ctx context.Context, torrentId uint64) (*entity.CatalogTorrentMeta, error)
 		ListTorrentMetaByTorrentIds(ctx context.Context, torrentIds []uint64) (map[uint64]entity.CatalogTorrentMeta, error)
+		// FindRelatedTorrentIds 按外部元数据标识（优先 TMDB -> IMDb -> Douban -> Bangumi）查找同作品的其它种子 ID
+		FindRelatedTorrentIds(ctx context.Context, meta *entity.CatalogTorrentMeta, excludeTorrentId uint64, maxCandidates int) ([]uint64, error)
 		UpdateTorrentMediaCache(ctx context.Context, torrentId uint64, posterUrl string, backdropUrl string) error
 		UpsertTorrentBinding(ctx context.Context, torrentId uint64, binding model.CatalogTorrentMetadataBinding) error
 		UpdateTmdbRating(ctx context.Context, tmdbId string, tmdbType string, rating float64) error
@@ -164,6 +166,10 @@ type (
 		DeleteTorrent(ctx context.Context, id uint64) error
 		UpdateTorrentRewardStats(ctx context.Context, torrentId uint64, amount float64) error
 		CheckBookmarked(ctx context.Context, torrentId uint64, userId uint64) (bool, error)
+		// GetUserBookmarkedTorrentMap 批量查询当前用户在指定种子集合中的收藏状态
+		GetUserBookmarkedTorrentMap(ctx context.Context, userId uint64, torrentIds []uint64) (map[uint64]bool, error)
+		// ListPublishedTorrentsByIds 按 ID 列表查询已发布且未封禁的种子，按做种数与发布时间倒序
+		ListPublishedTorrentsByIds(ctx context.Context, torrentIds []uint64, limit int) ([]entity.CatalogTorrent, error)
 		CheckLiked(ctx context.Context, torrentId uint64, userId uint64) (bool, error)
 		UpdateTorrentPeerStats(ctx context.Context, torrentId uint64, seeders int, leechers int) error
 		IncrementTorrentStats(ctx context.Context, torrentId uint64, field string, amount float64) error
@@ -201,6 +207,7 @@ type (
 		Unbookmark(ctx context.Context, actor *model.Actor, in catalogin.TorrentUnbookmarkInp) error
 		ListBookmarkedTorrents(ctx context.Context, actor *model.Actor, in catalogin.TorrentBookmarkListInp) (*catalogout.TorrentBookmarkListOut, error)
 		GetTorrent(ctx context.Context, actor *model.Actor, in catalogin.TorrentGetInp) (*catalogout.TorrentDetailOut, error)
+		ListRelated(ctx context.Context, actor *model.Actor, in catalogin.TorrentRelatedListInp) (*catalogout.TorrentRelatedListOut, error)
 		ToggleLike(ctx context.Context, actor *model.Actor, in catalogin.TorrentToggleLikeInp) (*catalogout.TorrentToggleLikeOut, error)
 		ListLikes(ctx context.Context, actor *model.Actor, in catalogin.TorrentLikeListInp) (*catalogout.TorrentLikeListOut, error)
 		Update(ctx context.Context, actor *model.Actor, in catalogin.TorrentUpdateInp) (*catalogout.TorrentUpdateOut, error)

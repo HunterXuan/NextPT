@@ -31,6 +31,8 @@ type (
 		GetSeedingUsers(ctx context.Context) ([]uint64, error)
 		GetUserSeedingPeers(ctx context.Context, userId uint64) ([]entity.TrackerPeer, error)
 		GetUserLeechingPeers(ctx context.Context, userId uint64) ([]entity.TrackerPeer, error)
+		// GetUserActiveTorrentStates 批量查询当前用户在指定种子集合中的活跃做种/下载状态（最多 3 次 Redis 命令）
+		GetUserActiveTorrentStates(ctx context.Context, userId uint64, torrentIds []uint64) (map[uint64]bool, map[uint64]bool, error)
 		// GetEnabledClientWhitelists 获取所有启用的客户端白名单规则
 		GetEnabledClientWhitelists(ctx context.Context) ([]*model.TrackerClientWhitelist, error)
 		AdminListClientWhitelists(ctx context.Context) ([]model.TrackerClientWhitelist, error)

@@ -535,6 +535,48 @@ func (s *sCatalogTorrentDomain) CheckBookmarked(ctx context.Context, torrentId, 
 	return count > 0, err
 }
 
+// GetUserBookmarkedTorrentMap 批量查询当前用户在指定种子集合中的收藏状态
+func (s *sCatalogTorrentDomain) GetUserBookmarkedTorrentMap(ctx context.Context, userId uint64, torrentIds []uint64) (map[uint64]bool, error) {
+	result := make(map[uint64]bool)
+	if userId == 0 || len(torrentIds) == 0 {
+		return result, nil
+	}
+	var rows []struct {
+		TorrentId uint64 `orm:"torrent_id"`
+	}
+	cols := dao.CatalogTorrentBookmark.Columns()
+	err := dao.CatalogTorrentBookmark.Ctx(ctx).
+		Fields(cols.TorrentId).
+		Where(cols.UserId, userId).
+		WhereIn(cols.TorrentId, torrentIds).
+		Scan(&rows)
+	if err != nil {
+		return result, err
+	}
+	for _, r := range rows {
+		result[r.TorrentId] = true
+	}
+	return result, nil
+}
+
+// ListPublishedTorrentsByIds 按 ID 列表查询已发布且未封禁的种子，按做种数与发布时间倒序
+func (s *sCatalogTorrentDomain) ListPublishedTorrentsByIds(ctx context.Context, torrentIds []uint64, limit int) ([]entity.CatalogTorrent, error) {
+	if len(torrentIds) == 0 || limit <= 0 {
+		return nil, nil
+	}
+	cols := dao.CatalogTorrent.Columns()
+	var entities []entity.CatalogTorrent
+	err := dao.CatalogTorrent.Ctx(ctx).
+		WhereIn(cols.Id, torrentIds).
+		Where(cols.Status, consts.CatalogTorrentStatusPublished).
+		Where(cols.Banned, false).
+		OrderDesc(cols.Seeders).
+		OrderDesc(cols.CreatedAt).
+		Limit(limit).
+		Scan(&entities)
+	return entities, err
+}
+
 func (s *sCatalogTorrentDomain) CheckLiked(ctx context.Context, torrentId, userId uint64) (bool, error) {
 	count, err := dao.CatalogTorrentLike.Ctx(ctx).Where(dao.CatalogTorrentLike.Columns().TorrentId, torrentId).Where(dao.CatalogTorrentLike.Columns().UserId, userId).Count()
 	return count > 0, err

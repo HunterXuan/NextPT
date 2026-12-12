@@ -125,6 +125,94 @@ func (s *sTrackerPeerDomain) GetUserLeechingPeers(ctx context.Context, userId ui
 	return s.getUserPeersBySetKey(ctx, userLeechingKey)
 }
 
+// GetUserActiveTorrentStates 批量查询当前用户在指定种子集合中的活跃做种/下载状态（最多 3 次 Redis 命令）
+func (s *sTrackerPeerDomain) GetUserActiveTorrentStates(ctx context.Context, userId uint64, torrentIds []uint64) (map[uint64]bool, map[uint64]bool, error) {
+	seeding := make(map[uint64]bool)
+	leeching := make(map[uint64]bool)
+	if userId == 0 || len(torrentIds) == 0 {
+		return seeding, leeching, nil
+	}
+
+	targetSet := make(map[uint64]struct{}, len(torrentIds))
+	for _, id := range torrentIds {
+		if id > 0 {
+			targetSet[id] = struct{}{}
+		}
+	}
+	if len(targetSet) == 0 {
+		return seeding, leeching, nil
+	}
+
+	type pendingPeerKey struct {
+		torrentId uint64
+		isSeeder  bool
+		detailKey string
+	}
+
+	var candidates []pendingPeerKey
+	seenDetail := make(map[string]struct{})
+
+	collect := func(setKey string, isSeeder bool) error {
+		members, err := g.Redis().Do(ctx, "SMEMBERS", setKey)
+		if err != nil {
+			return err
+		}
+		if members.IsNil() {
+			return nil
+		}
+		for _, m := range members.Strings() {
+			tId, pId, ok := libtracker.PeerParseUserSetValue(m)
+			if !ok {
+				continue
+			}
+			if _, wanted := targetSet[tId]; !wanted {
+				continue
+			}
+			dk := service.SysCache().KeyTrackerPeerDetail(ctx, tId, pId)
+			if _, exists := seenDetail[dk]; exists {
+				continue
+			}
+			seenDetail[dk] = struct{}{}
+			candidates = append(candidates, pendingPeerKey{
+				torrentId: tId,
+				isSeeder:  isSeeder,
+				detailKey: dk,
+			})
+		}
+		return nil
+	}
+
+	if err := collect(service.SysCache().KeyTrackerUserSeeding(ctx, userId), true); err != nil {
+		return seeding, leeching, err
+	}
+	if err := collect(service.SysCache().KeyTrackerUserLeeching(ctx, userId), false); err != nil {
+		return seeding, leeching, err
+	}
+	if len(candidates) == 0 {
+		return seeding, leeching, nil
+	}
+
+	detailKeys := make([]any, 0, len(candidates))
+	for _, c := range candidates {
+		detailKeys = append(detailKeys, c.detailKey)
+	}
+	vals, err := g.Redis().Do(ctx, "MGET", detailKeys...)
+	if err != nil {
+		return seeding, leeching, err
+	}
+	for i, val := range vals.Vars() {
+		if i >= len(candidates) || val.IsNil() || val.String() == "" {
+			continue
+		}
+		if candidates[i].isSeeder {
+			seeding[candidates[i].torrentId] = true
+		} else {
+			leeching[candidates[i].torrentId] = true
+		}
+	}
+	return seeding, leeching, nil
+}
+
 func (s *sTrackerPeerDomain) getUserPeersBySetKey(ctx context.Context, key string) ([]entity.TrackerPeer, error) {
 	members, err := g.Redis().Do(ctx, "SMEMBERS", key)
 	if err != nil || members.IsNil() || len(members.Strings()) == 0 {

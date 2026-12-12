@@ -1,13 +1,17 @@
 <template>
-  <section class="app-card p-4">
-    <div class="flex items-center justify-between gap-3">
-      <h2 class="text-sm font-semibold text-neutral-950 dark:text-white">{{ $t('catalog.torrents.detail.info.title') }}</h2>
+  <section class="app-card overflow-hidden">
+    <div class="flex items-center justify-between gap-3 border-b border-neutral-200/80 px-4 py-3 dark:border-neutral-800/80">
+      <div class="flex min-w-0 items-center gap-2">
+        <UIcon name="i-lucide-info" class="size-4 shrink-0 text-primary" />
+        <h2 class="truncate text-sm font-semibold text-neutral-950 dark:text-white">{{ $t('catalog.torrents.detail.info.title') }}</h2>
+      </div>
       <span class="rounded border border-neutral-200 px-2 py-0.5 text-xs font-medium tabular-nums text-neutral-500 dark:border-neutral-700 dark:text-neutral-400">
         #{{ torrent.id }}
       </span>
     </div>
 
-    <dl class="mt-3 divide-y divide-neutral-100 text-sm dark:divide-neutral-800">
+    <div class="px-4 pb-4 pt-1">
+      <dl class="divide-y divide-neutral-100 text-sm dark:divide-neutral-800">
       <div class="grid grid-cols-[88px_minmax(0,1fr)] gap-3 py-2.5">
         <dt class="text-neutral-500 dark:text-neutral-400">{{ $t('catalog.torrents.detail.info.category') }}</dt>
         <dd class="min-w-0 truncate text-right font-medium text-neutral-950 dark:text-white">{{ categoryName }}</dd>
@@ -84,6 +88,7 @@
         </div>
       </div>
     </form>
+    </div>
   </section>
 </template>
 

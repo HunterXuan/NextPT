@@ -89,10 +89,21 @@
     "switchLanguage": "切換語言",
     "showPassword": "顯示密碼",
     "hidePassword": "隱藏密碼",
+    "imagePreview": "圖片預覽",
+    "openOriginal": "檢視原圖",
     "editor": {
       "edit": "編輯",
       "preview": "預覽",
-      "previewEmpty": "暫無內容"
+      "previewEmpty": "暫無內容",
+      "toolbar": {
+        "bold": "粗體",
+        "italic": "斜體",
+        "quote": "引用",
+        "code": "行內程式碼",
+        "codeBlock": "程式碼區塊",
+        "link": "插入連結",
+        "image": "插入圖片"
+      }
     },
     "pagination": {
       "label": "分頁",
@@ -583,6 +594,12 @@
         "list": "列表",
         "poster": "海報"
       },
+      "transferState": {
+        "seeding": "做種中",
+        "leeching": "下載中",
+        "completed": "已完成",
+        "incompleted": "未完成"
+      },
       "anonymous": "匿名",
       "anonymousOwner": "匿名（{name}）",
       "unknownCategory": "未分類",
@@ -772,6 +789,10 @@
         "description": {
           "title": "詳情描述",
           "empty": "暫無詳情描述"
+        },
+        "related": {
+          "title": "同作品其他版本",
+          "count": "{count} 個版本"
         },
         "files": {
           "title": "檔案列表",

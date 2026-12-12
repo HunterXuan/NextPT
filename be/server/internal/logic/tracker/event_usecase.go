@@ -319,17 +319,18 @@ func (s *sTrackerEventUsecase) handleAnnounceEvent(msgId string, event *trackeri
 		creditedUp, creditedDn := service.CatalogTorrentDomain().CalculatePromotedTorrentTraffic(ctx, torrent, diffUp, diffDn, event.Now)
 
 		completedTransition, err := service.AccountingSnatchDomain().RecordSnatch(ctx, accountingin.RecordSnatchInp{
-			TorrentId:      event.TorrentId,
-			UserId:         event.UserId,
-			Ipv4:           event.Ipv4,
-			Ipv6:           event.Ipv6,
-			Port:           event.Port,
-			UploadedDiff:   diffUp,
-			DownloadedDiff: diffDn,
-			Remaining:      event.Left,
-			IsSeeder:       event.IsSeeder,
-			EventTime:      event.Now,
-			TimeDiff:       timeDiff,
+			TorrentId:        event.TorrentId,
+			UserId:           event.UserId,
+			Ipv4:             event.Ipv4,
+			Ipv6:             event.Ipv6,
+			Port:             event.Port,
+			UploadedDiff:     diffUp,
+			DownloadedDiff:   diffDn,
+			Remaining:        event.Left,
+			IsSeeder:         event.IsSeeder,
+			IsCompletedEvent: event.Event == "completed",
+			EventTime:        event.Now,
+			TimeDiff:         timeDiff,
 		})
 		if err != nil {
 			return err

@@ -9,7 +9,7 @@
     </div>
 
     <div class="relative h-72 min-h-0">
-      <div ref="messageList" class="h-full overflow-y-auto px-3.5 py-3" @scroll="handleScroll">
+      <div ref="messageList" class="app-sticky-scroll h-full overflow-y-auto px-3.5 py-3" @scroll="handleScroll">
         <div v-if="loading && messages.length === 0" class="space-y-3">
           <div v-for="index in 4" :key="index" class="flex gap-2">
             <div class="size-6 shrink-0 animate-pulse rounded-md bg-neutral-200 dark:bg-neutral-800" />

@@ -68,6 +68,8 @@
             </div>
           </section>
 
+          <CatalogTorrentRelatedPanel :items="relatedTorrents" />
+
           <CatalogCommentSection
             v-model:content="commentForm.content"
             v-model:editor-mode="commentEditorMode"
@@ -137,10 +139,11 @@
 </template>
 
 <script setup lang="ts">
+import CatalogTorrentRelatedPanel from '~/components/catalog/TorrentRelatedPanel.vue'
 import type { TorrentPeerView } from '~/components/catalog/TorrentPeersPanel.vue'
 import type { TorrentSectionNavItem } from '~/components/catalog/TorrentSectionRail.vue'
 import { ApiError } from '~/composables/useApi'
-import { TorrentStatus, type CatalogCategory, type CommentItem, type TorrentDetail } from '~/composables/useCatalogTorrents'
+import { TorrentStatus, type CatalogCategory, type CommentItem, type TorrentDetail, type TorrentRelatedItem } from '~/composables/useCatalogTorrents'
 import { downloadBlob, fallbackTorrentFilename } from '~/utils/download'
 import { localizeI18nName } from '~/utils/format'
 import { renderUserMarkdown } from '~/utils/richText'
@@ -173,6 +176,7 @@ const peerView = ref<TorrentPeerView | null>(null)
 const subtitlesPanelOpen = ref(false)
 
 const comments = ref<CommentItem[]>([])
+const relatedTorrents = ref<TorrentRelatedItem[]>([])
 const commentTotal = ref(0)
 const commentSize = 20
 const commentPage = ref(1)
@@ -281,6 +285,9 @@ async function loadPage() {
     categories.value = categoryList.list || []
     resetInteractionState()
     void loadComments(seq)
+    if (hasTorrentMetadata.value) {
+      void loadRelatedTorrents(seq)
+    }
   } catch (error) {
     if (seq !== pageLoadSeq) return
     torrent.value = null
@@ -300,6 +307,7 @@ function resetInteractionState() {
   filePanelOpen.value = false
   peerView.value = null
   subtitlesPanelOpen.value = false
+  relatedTorrents.value = []
   comments.value = []
   commentPage.value = readCommentPageQuery()
   commentTotal.value = 0
@@ -309,6 +317,18 @@ function resetInteractionState() {
   commentForm.content = ''
   commentEditorMode.value = 'write'
   activeSectionId.value = 'torrent-top'
+}
+
+async function loadRelatedTorrents(seq: number) {
+  if (!torrent.value) return
+  try {
+    const out = await catalogTorrents.listRelatedTorrents(torrent.value.id, 8)
+    if (seq !== pageLoadSeq) return
+    relatedTorrents.value = out.list || []
+  } catch {
+    if (seq !== pageLoadSeq) return
+    relatedTorrents.value = []
+  }
 }
 
 function handleTorrentPatch(patch: Partial<TorrentDetail>) {

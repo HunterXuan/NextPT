@@ -14,27 +14,29 @@ type TorrentUploadOut struct {
 }
 
 type TorrentListItem struct {
-	Id         uint64               `json:"id" description:"种子ID"`
-	Name       string               `json:"name" description:"标题"`
-	SubTitle   string               `json:"subTitle" description:"副标题"`
-	CoverUrl   string               `json:"coverUrl" description:"封面图地址"`
-	Rating     float64              `json:"rating,omitempty" description:"外部综合评分"`
-	CategoryId uint                 `json:"categoryId" description:"分类ID"`
-	Tags       []TagItem            `json:"tags" description:"标签"`
-	Size       uint64               `json:"size" description:"总大小(字节)"`
-	FileCount  uint                 `json:"fileCount" description:"文件数量"`
-	SpState    int                  `json:"spState" description:"促销状态"`
-	SpExpireAt string               `json:"spExpireAt" description:"促销到期时间"`
-	IsFeatured bool                 `json:"isFeatured" description:"是否推荐"`
-	IsPinned   bool                 `json:"isPinned" description:"是否置顶"`
-	PinWeight  int                  `json:"pinWeight" description:"置顶权重"`
-	Seeders    uint                 `json:"seeders" description:"做种数"`
-	Leechers   uint                 `json:"leechers" description:"下载数"`
-	Snatched   uint                 `json:"snatched" description:"完成数"`
-	LikeCount  uint                 `json:"likeCount" description:"感谢数"`
-	Owner      model.IamUserSummary `json:"owner" description:"发布者"`
-	Anonymous  bool                 `json:"anonymous" description:"是否匿名"`
-	CreatedAt  string               `json:"createdAt" description:"发布时间"`
+	Id              uint64               `json:"id" description:"种子ID"`
+	Name            string               `json:"name" description:"标题"`
+	SubTitle        string               `json:"subTitle" description:"副标题"`
+	CoverUrl        string               `json:"coverUrl" description:"封面图地址"`
+	Rating          float64              `json:"rating,omitempty" description:"外部综合评分"`
+	CategoryId      uint                 `json:"categoryId" description:"分类ID"`
+	Tags            []TagItem            `json:"tags" description:"标签"`
+	Size            uint64               `json:"size" description:"总大小(字节)"`
+	FileCount       uint                 `json:"fileCount" description:"文件数量"`
+	SpState         int                  `json:"spState" description:"促销状态"`
+	SpExpireAt      string               `json:"spExpireAt" description:"促销到期时间"`
+	IsFeatured      bool                 `json:"isFeatured" description:"是否推荐"`
+	IsPinned        bool                 `json:"isPinned" description:"是否置顶"`
+	PinWeight       int                  `json:"pinWeight" description:"置顶权重"`
+	Seeders         uint                 `json:"seeders" description:"做种数"`
+	Leechers        uint                 `json:"leechers" description:"下载数"`
+	Snatched        uint                 `json:"snatched" description:"完成数"`
+	LikeCount       uint                 `json:"likeCount" description:"感谢数"`
+	Owner           model.IamUserSummary `json:"owner" description:"发布者"`
+	Anonymous       bool                 `json:"anonymous" description:"是否匿名"`
+	CreatedAt       string               `json:"createdAt" description:"发布时间"`
+	IsBookmarked    bool                 `json:"isBookmarked" description:"当前用户是否收藏"`
+	MyTransferState string               `json:"myTransferState,omitempty" description:"当前用户传输状态: seeding/leeching/completed/incompleted"`
 }
 
 type TorrentListOut struct {
@@ -110,6 +112,25 @@ type TorrentHotListOut struct {
 	Total int              `json:"total" description:"总记录数"`
 }
 
+type TorrentRelatedItem struct {
+	Id         uint64    `json:"id" description:"种子ID"`
+	Name       string    `json:"name" description:"标题"`
+	SubTitle   string    `json:"subTitle" description:"副标题"`
+	CategoryId uint      `json:"categoryId" description:"分类ID"`
+	Tags       []TagItem `json:"tags" description:"标签"`
+	Size       uint64    `json:"size" description:"总大小(字节)"`
+	SpState    int       `json:"spState" description:"促销状态"`
+	SpExpireAt string    `json:"spExpireAt" description:"促销到期时间"`
+	Seeders    uint      `json:"seeders" description:"做种数"`
+	Leechers   uint      `json:"leechers" description:"下载数"`
+	Snatched   uint      `json:"snatched" description:"完成数"`
+	CreatedAt  string    `json:"createdAt" description:"发布时间"`
+}
+
+type TorrentRelatedListOut struct {
+	List []TorrentRelatedItem `json:"list" description:"同作品其它版本列表"`
+}
+
 type TorrentDetailOut struct {
 	TorrentListItem
 	Description   string              `json:"description" description:"详细描述"`
@@ -119,7 +140,6 @@ type TorrentDetailOut struct {
 	SubmittedAt   string              `json:"submittedAt" description:"提交审核时间"`
 	PublishedAt   string              `json:"publishedAt" description:"实际发布时间"`
 	ReviewComment string              `json:"reviewComment" description:"审核意见"`
-	IsBookmarked  bool                `json:"isBookmarked" description:"是否收藏"`
 	IsLiked       bool                `json:"isLiked" description:"是否已感谢(点赞)"`
 }
 

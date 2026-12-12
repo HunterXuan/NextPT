@@ -77,6 +77,11 @@ type TorrentGetInp struct {
 	Id uint64 `json:"id" in:"path" v:"required#{#catalog.torrent.id_req}" description:"种子ID"`
 }
 
+type TorrentRelatedListInp struct {
+	Id    uint64 `json:"id" in:"path" v:"required#{#catalog.torrent.id_req}" description:"种子ID"`
+	Limit int    `json:"limit" d:"8" v:"min:1|max:12" description:"返回数量"`
+}
+
 type TorrentRewardInp struct {
 	Id     uint64  `json:"id" in:"path" v:"required#{#catalog.torrent.id_req}" description:"种子ID"`
 	Amount float64 `json:"amount" v:"required|min:1#{#catalog.reward.amount_req}|{#catalog.reward.amount_min}" description:"赞赏金额"`

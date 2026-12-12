@@ -89,10 +89,21 @@
     "switchLanguage": "切换语言",
     "showPassword": "显示密码",
     "hidePassword": "隐藏密码",
+    "imagePreview": "图片预览",
+    "openOriginal": "查看原图",
     "editor": {
       "edit": "编辑",
       "preview": "预览",
-      "previewEmpty": "暂无内容"
+      "previewEmpty": "暂无内容",
+      "toolbar": {
+        "bold": "加粗",
+        "italic": "斜体",
+        "quote": "引用",
+        "code": "行内代码",
+        "codeBlock": "代码块",
+        "link": "插入链接",
+        "image": "插入图片"
+      }
     },
     "pagination": {
       "label": "分页",
@@ -583,6 +594,12 @@
         "list": "列表",
         "poster": "海报"
       },
+      "transferState": {
+        "seeding": "做种中",
+        "leeching": "下载中",
+        "completed": "已完成",
+        "incompleted": "未完成"
+      },
       "anonymous": "匿名",
       "anonymousOwner": "匿名（{name}）",
       "unknownCategory": "未分类",
@@ -772,6 +789,10 @@
         "description": {
           "title": "详情描述",
           "empty": "暂无详情描述"
+        },
+        "related": {
+          "title": "同作品其它版本",
+          "count": "{count} 个版本"
         },
         "files": {
           "title": "文件列表",

@@ -24,6 +24,8 @@ type (
 		ListCompletions(ctx context.Context, torrentId uint64, page int, size int) ([]*entity.TrackerSnatch, int, error)
 		ListSnatches(ctx context.Context, userId uint64, page int, size int, isFinished *bool) ([]*entity.TrackerSnatch, int, error)
 		GetSnatch(ctx context.Context, userId uint64, torrentId uint64) (*entity.TrackerSnatch, error)
+		// ListUserSnatchStates 批量查询当前用户在指定种子集合中的历史下载/完成状态
+		ListUserSnatchStates(ctx context.Context, userId uint64, torrentIds []uint64) (map[uint64]bool, error)
 		DeleteSnatchesByTorrentId(ctx context.Context, torrentId uint64) error
 	}
 	IAccountingSnatchUsecase interface {

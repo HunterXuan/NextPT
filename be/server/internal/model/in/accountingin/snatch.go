@@ -13,15 +13,16 @@ type SnatchGetInp struct {
 }
 
 type RecordSnatchInp struct {
-	TorrentId      uint64
-	UserId         uint64
-	Ipv4           string
-	Ipv6           string
-	Port           int
-	UploadedDiff   int64
-	DownloadedDiff int64
-	Remaining      int64
-	IsSeeder       bool
-	EventTime      *gtime.Time
-	TimeDiff       int
+	TorrentId        uint64
+	UserId           uint64
+	Ipv4             string
+	Ipv6             string
+	Port             int
+	UploadedDiff     int64
+	DownloadedDiff   int64
+	Remaining        int64
+	IsSeeder         bool
+	IsCompletedEvent bool
+	EventTime        *gtime.Time
+	TimeDiff         int
 }

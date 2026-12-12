@@ -408,11 +408,14 @@
       :can-send="hasPermission(Permission.SiteChatMessageCreate)"
       @update:unread-count="unreadChatCount = $event"
     />
+
+    <AppImageLightbox />
   </div>
 </template>
 
 <script setup lang="ts">
 import type { DropdownMenuItem } from '@nuxt/ui'
+import AppImageLightbox from '~/components/app/ImageLightbox.vue'
 import { formatBytes } from '~/utils/format'
 import { normalizeLocaleCode } from '~/utils/locale'
 import { isVipActive, roleBadgeColor, roleNameTextClass, shareRatioToneClass } from '~/utils/ptVisual'

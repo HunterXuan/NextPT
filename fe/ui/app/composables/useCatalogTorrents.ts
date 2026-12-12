@@ -78,6 +78,8 @@ export interface CatalogTagGroup {
   tags: CatalogTagItem[]
 }
 
+export type TorrentTransferState = 'seeding' | 'leeching' | 'completed' | 'incompleted'
+
 export interface TorrentListItem {
   id: number
   name: string
@@ -100,6 +102,27 @@ export interface TorrentListItem {
   owner: UserSummary
   anonymous: boolean
   createdAt: string
+  isBookmarked?: boolean
+  myTransferState?: TorrentTransferState | ''
+}
+
+export interface TorrentRelatedItem {
+  id: number
+  name: string
+  subTitle: string
+  categoryId: number
+  tags: CatalogTagItem[]
+  size: number
+  spState: number
+  spExpireAt: string
+  seeders: number
+  leechers: number
+  snatched: number
+  createdAt: string
+}
+
+export interface TorrentRelatedListOut {
+  list: TorrentRelatedItem[]
 }
 
 export type TorrentMineStatusFilter = -1 | 0 | 1 | 2
@@ -592,11 +615,18 @@ export function useCatalogTorrents() {
     })
   }
 
+  async function listRelatedTorrents(id: number, limit = 8) {
+    return await fetchApi<TorrentRelatedListOut>(`/api/catalog/torrents/${id}/related`, {
+      query: { limit }
+    })
+  }
+
   return {
     listCategories,
     listTorrents,
     listMine,
     listHotTorrents,
+    listRelatedTorrents,
     searchMetadata,
     listBookmarks,
     getTorrent,

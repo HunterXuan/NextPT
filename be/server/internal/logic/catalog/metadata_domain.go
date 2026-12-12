@@ -55,6 +55,53 @@ func (s *sCatalogMetadataDomain) ListTorrentMetaByTorrentIds(ctx context.Context
 	return result, nil
 }
 
+// FindRelatedTorrentIds 按外部元数据标识（优先 TMDB -> IMDb -> Douban -> Bangumi）查找同作品的其它种子 ID
+func (s *sCatalogMetadataDomain) FindRelatedTorrentIds(ctx context.Context, meta *entity.CatalogTorrentMeta, excludeTorrentId uint64, maxCandidates int) ([]uint64, error) {
+	if meta == nil {
+		return nil, nil
+	}
+	if maxCandidates <= 0 {
+		maxCandidates = 36
+	}
+	cols := dao.CatalogTorrentMeta.Columns()
+	m := dao.CatalogTorrentMeta.Ctx(ctx).
+		Fields(cols.TorrentId).
+		WhereNot(cols.TorrentId, excludeTorrentId)
+
+	tmdbId := strings.TrimSpace(meta.TmdbId)
+	tmdbType := strings.TrimSpace(meta.TmdbType)
+	imdbId := strings.TrimSpace(meta.ImdbId)
+	doubanId := strings.TrimSpace(meta.DoubanId)
+	bangumiId := strings.TrimSpace(meta.BangumiId)
+
+	switch {
+	case tmdbId != "" && tmdbType != "":
+		m = m.Where(cols.TmdbId, tmdbId).Where(cols.TmdbType, tmdbType)
+	case imdbId != "":
+		m = m.Where(cols.ImdbId, imdbId)
+	case doubanId != "":
+		m = m.Where(cols.DoubanId, doubanId)
+	case bangumiId != "":
+		m = m.Where(cols.BangumiId, bangumiId)
+	default:
+		return nil, nil
+	}
+
+	var rows []struct {
+		TorrentId uint64 `orm:"torrent_id"`
+	}
+	if err := m.Limit(maxCandidates).Scan(&rows); err != nil {
+		return nil, err
+	}
+	ids := make([]uint64, 0, len(rows))
+	for _, r := range rows {
+		if r.TorrentId > 0 && r.TorrentId != excludeTorrentId {
+			ids = append(ids, r.TorrentId)
+		}
+	}
+	return ids, nil
+}
+
 func (s *sCatalogMetadataDomain) UpdateTorrentMediaCache(ctx context.Context, torrentId uint64, posterUrl string, backdropUrl string) error {
 	if torrentId == 0 {
 		return nil

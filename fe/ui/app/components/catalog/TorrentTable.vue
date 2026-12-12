@@ -7,11 +7,11 @@
       :class="gridColsClass"
     >
       <span>{{ $t('catalog.torrents.table.torrent') }}</span>
-      <span class="text-right">{{ $t('catalog.torrents.table.size') }}</span>
-      <span class="text-right tabular-nums">{{ $t('catalog.torrents.table.seeders') }}</span>
-      <span class="text-right tabular-nums">{{ $t('catalog.torrents.table.leechers') }}</span>
-      <span class="text-right tabular-nums">{{ $t('catalog.torrents.table.completed') }}</span>
-      <span class="text-right">{{ $t('catalog.torrents.table.createdAt') }}</span>
+      <span class="text-center">{{ $t('catalog.torrents.table.size') }}</span>
+      <span class="text-center tabular-nums">{{ $t('catalog.torrents.table.seeders') }}</span>
+      <span class="text-center tabular-nums">{{ $t('catalog.torrents.table.leechers') }}</span>
+      <span class="text-center tabular-nums">{{ $t('catalog.torrents.table.completed') }}</span>
+      <span class="text-center">{{ $t('catalog.torrents.table.createdAt') }}</span>
       <span class="text-center">{{ $t('catalog.torrents.table.uploader') }}</span>
       <span class="text-center">{{ $t('catalog.torrents.table.actions') }}</span>
     </div>
@@ -137,9 +137,14 @@
         </div>
 
         <div class="flex min-w-0 flex-1 flex-col p-2.5">
-          <div v-if="statusBadges(torrent).length > 0" class="mb-1 flex flex-wrap gap-1">
+          <div v-if="torrent.isPinned || nonPinnedStatusBadges(torrent).length > 0" class="mb-1 flex flex-wrap items-center gap-1">
+            <UTooltip v-if="torrent.isPinned" :text="$t('catalog.torrents.status.pinned')" :delay-duration="200">
+              <span class="inline-flex size-4.5 shrink-0 items-center justify-center rounded-full bg-amber-100 text-amber-600 ring-1 ring-amber-300/80 dark:bg-amber-950/70 dark:text-amber-300 dark:ring-amber-700/70">
+                <UIcon name="i-lucide-pin" class="size-2.5" />
+              </span>
+            </UTooltip>
             <span
-              v-for="badge in statusBadges(torrent).slice(0, 2)"
+              v-for="badge in nonPinnedStatusBadges(torrent).slice(0, 2)"
               :key="badge.key"
               class="inline-flex h-4.5 items-center rounded-full px-1.5 text-[10px] font-semibold leading-none"
               :class="badge.class"
@@ -196,7 +201,12 @@
         v-for="torrent in torrents"
         :key="torrent.id"
         class="group grid gap-3 px-3.5 py-3 transition-colors hover:bg-primary/[0.06] lg:items-center lg:gap-2 dark:hover:bg-primary/[0.10]"
-        :class="[gridColsClass, torrent.isPinned ? 'app-pinned-row' : 'even:bg-neutral-100/55 dark:even:bg-neutral-800/30']"
+        :class="[
+          gridColsClass,
+          torrent.isPinned
+            ? 'app-pinned-row border-l-[3px] border-l-amber-400 pl-[11px] dark:border-l-amber-500'
+            : 'even:bg-neutral-100/55 dark:even:bg-neutral-800/30'
+        ]"
       >
         <div class="min-w-0">
           <div class="flex min-w-0 items-start gap-3.5">
@@ -270,6 +280,11 @@
             <div class="flex min-w-0 flex-1 items-start justify-between gap-3">
               <div class="min-w-0 flex-1">
                 <div class="flex min-w-0 flex-wrap items-center gap-1.5">
+                  <UTooltip v-if="torrent.isPinned" :text="$t('catalog.torrents.status.pinned')" :delay-duration="200">
+                    <span class="inline-flex size-5 shrink-0 items-center justify-center rounded-full bg-amber-100 text-amber-600 ring-1 ring-amber-300/80 dark:bg-amber-950/70 dark:text-amber-300 dark:ring-amber-700/70">
+                      <UIcon name="i-lucide-pin" class="size-3" />
+                    </span>
+                  </UTooltip>
                   <span class="inline-flex h-5 max-w-28 shrink-0 items-center gap-1 rounded-full border border-neutral-200/90 bg-neutral-50/90 px-2 text-[10px] font-medium text-neutral-600 dark:border-neutral-700/80 dark:bg-neutral-800/80 dark:text-neutral-300">
                     <span class="size-1.5 shrink-0 rounded-full" :class="categoryDotClass(torrent.categoryId)" />
                     <span class="truncate">{{ categoryName(torrent.categoryId) }}</span>
@@ -282,7 +297,7 @@
                     {{ Number(torrent.rating).toFixed(1) }}
                   </span>
                   <span
-                    v-for="badge in statusBadges(torrent)"
+                    v-for="badge in nonPinnedStatusBadges(torrent)"
                     :key="badge.key"
                     class="inline-flex h-5 shrink-0 items-center rounded-full px-2 text-[10px] font-semibold leading-none"
                     :class="badge.class"
@@ -334,20 +349,46 @@
           </div>
         </div>
 
-        <div class="hidden text-right text-xs font-medium tabular-nums text-neutral-700 lg:block dark:text-neutral-200">
+        <div class="hidden text-center text-xs font-medium tabular-nums text-neutral-700 lg:block dark:text-neutral-200">
           {{ formatBytes(torrent.size) }}
         </div>
 
-        <div class="hidden text-right text-sm font-semibold tabular-nums lg:block" :class="seederTextClass(torrent.seeders)">
-          {{ numberFormatter.format(torrent.seeders) }}
+        <div class="hidden justify-center lg:flex">
+          <UTooltip v-if="torrent.myTransferState === 'seeding'" :text="$t('catalog.torrents.transferState.seeding')" :delay-duration="200">
+            <span class="app-transfer-seeding inline-flex min-w-7 items-center justify-center rounded-md px-2 py-0.5 text-sm font-semibold tabular-nums text-emerald-700 dark:text-emerald-300">
+              {{ numberFormatter.format(torrent.seeders) }}
+            </span>
+          </UTooltip>
+          <span v-else class="text-sm font-semibold tabular-nums" :class="seederTextClass(torrent.seeders)">
+            {{ numberFormatter.format(torrent.seeders) }}
+          </span>
         </div>
-        <div class="hidden text-right text-sm font-semibold tabular-nums lg:block" :class="leecherTextClass(torrent.leechers)">
-          {{ numberFormatter.format(torrent.leechers) }}
+        <div class="hidden justify-center lg:flex">
+          <UTooltip v-if="torrent.myTransferState === 'leeching'" :text="$t('catalog.torrents.transferState.leeching')" :delay-duration="200">
+            <span class="app-transfer-leeching inline-flex min-w-7 items-center justify-center rounded-md px-2 py-0.5 text-sm font-semibold tabular-nums text-sky-700 dark:text-sky-300">
+              {{ numberFormatter.format(torrent.leechers) }}
+            </span>
+          </UTooltip>
+          <UTooltip v-else-if="torrent.myTransferState === 'incompleted'" :text="$t('catalog.torrents.transferState.incompleted')" :delay-duration="200">
+            <span class="inline-flex min-w-7 items-center justify-center rounded-md bg-neutral-200/65 px-2 py-0.5 text-sm font-semibold tabular-nums text-neutral-600 dark:bg-neutral-800 dark:text-neutral-300">
+              {{ numberFormatter.format(torrent.leechers) }}
+            </span>
+          </UTooltip>
+          <span v-else class="text-sm font-semibold tabular-nums" :class="leecherTextClass(torrent.leechers)">
+            {{ numberFormatter.format(torrent.leechers) }}
+          </span>
         </div>
-        <div class="hidden text-right text-sm font-medium tabular-nums lg:block" :class="snatchedTextClass(torrent.snatched)">
-          {{ numberFormatter.format(torrent.snatched) }}
+        <div class="hidden justify-center lg:flex">
+          <UTooltip v-if="torrent.myTransferState === 'completed'" :text="$t('catalog.torrents.transferState.completed')" :delay-duration="200">
+            <span class="inline-flex min-w-7 items-center justify-center rounded-md bg-teal-500/14 px-2 py-0.5 text-sm font-semibold tabular-nums text-teal-700 dark:bg-teal-400/18 dark:text-teal-300">
+              {{ numberFormatter.format(torrent.snatched) }}
+            </span>
+          </UTooltip>
+          <span v-else class="text-sm font-medium tabular-nums" :class="snatchedTextClass(torrent.snatched)">
+            {{ numberFormatter.format(torrent.snatched) }}
+          </span>
         </div>
-        <p class="hidden text-right text-xs text-neutral-500 lg:block dark:text-neutral-400" :title="formatDateTime(torrent.createdAt, locale)">
+        <p class="hidden text-center text-xs text-neutral-500 lg:block dark:text-neutral-400" :title="formatDateTime(torrent.createdAt, locale)">
           {{ formatRelativeDateTime(torrent.createdAt, locale) }}
         </p>
         <div class="hidden min-w-0 text-center lg:block" :title="ownerInfo(torrent).full">
@@ -447,6 +488,10 @@ function tagName(tag: CatalogTagItem) {
 
 function statusBadges(torrent: TorrentListItem) {
   return buildTorrentStatusBadges(torrent, locale.value, t)
+}
+
+function nonPinnedStatusBadges(torrent: TorrentListItem) {
+  return statusBadges(torrent).filter(badge => badge.key !== 'pinned')
 }
 
 function ownerInfo(torrent: TorrentListItem) {

@@ -831,6 +831,7 @@ func (s *sCatalogTorrentUsecase) formatTorrentListItems(ctx context.Context, act
 	ownerMap := s.loadUserSummaryMap(ctx, ownerIds)
 	tagMap := s.torrentTagItemMap(ctx, torrentIds)
 	mediaMap := service.CatalogMetadataUsecase().GetCachedTorrentMediaMap(ctx, torrentIds)
+	bookmarkedMap, transferStateMap := s.loadUserTorrentStateMaps(ctx, actor, torrentIds)
 	var list []catalogout.TorrentListItem
 	for _, e := range entities {
 		owner := ownerMap[e.OwnerId]
@@ -844,30 +845,79 @@ func (s *sCatalogTorrentUsecase) formatTorrentListItems(ctx context.Context, act
 			coverUrl = richtext.ExtractFirstImageURL(e.Description)
 		}
 		list = append(list, catalogout.TorrentListItem{
-			Id:         e.Id,
-			Name:       e.Name,
-			SubTitle:   e.SubTitle,
-			CoverUrl:   coverUrl,
-			Rating:     media.Rating,
-			CategoryId: e.CategoryId,
-			Tags:       tagMap[e.Id],
-			Size:       e.Size,
-			FileCount:  e.FileCount,
-			SpState:    promotion.SpState,
-			SpExpireAt: s.formatTime(promotion.SpExpireAt),
-			IsFeatured: e.IsFeatured,
-			IsPinned:   e.IsPinned,
-			PinWeight:  e.PinWeight,
-			Seeders:    e.Seeders,
-			Leechers:   e.Leechers,
-			Snatched:   e.TimesCompleted,
-			LikeCount:  e.LikeCount,
-			Owner:      owner,
-			Anonymous:  e.Anonymous,
-			CreatedAt:  s.formatTime(s.torrentPublishedAt(&e)),
+			Id:              e.Id,
+			Name:            e.Name,
+			SubTitle:        e.SubTitle,
+			CoverUrl:        coverUrl,
+			Rating:          media.Rating,
+			CategoryId:      e.CategoryId,
+			Tags:            tagMap[e.Id],
+			Size:            e.Size,
+			FileCount:       e.FileCount,
+			SpState:         promotion.SpState,
+			SpExpireAt:      s.formatTime(promotion.SpExpireAt),
+			IsFeatured:      e.IsFeatured,
+			IsPinned:        e.IsPinned,
+			PinWeight:       e.PinWeight,
+			Seeders:         e.Seeders,
+			Leechers:        e.Leechers,
+			Snatched:        e.TimesCompleted,
+			LikeCount:       e.LikeCount,
+			Owner:           owner,
+			Anonymous:       e.Anonymous,
+			CreatedAt:       s.formatTime(s.torrentPublishedAt(&e)),
+			IsBookmarked:    bookmarkedMap[e.Id],
+			MyTransferState: transferStateMap[e.Id],
 		})
 	}
 	return list
+}
+
+func (s *sCatalogTorrentUsecase) loadUserTorrentStateMaps(ctx context.Context, actor *model.Actor, torrentIds []uint64) (map[uint64]bool, map[uint64]string) {
+	bookmarkedMap := make(map[uint64]bool)
+	transferMap := make(map[uint64]string)
+	if actor == nil || actor.Id == 0 || len(torrentIds) == 0 {
+		return bookmarkedMap, transferMap
+	}
+
+	if bm, err := service.CatalogTorrentDomain().GetUserBookmarkedTorrentMap(ctx, actor.Id, torrentIds); err != nil {
+		g.Log().Warningf(ctx, "catalog list: load bookmarks for user %d failed: %v", actor.Id, err)
+	} else {
+		bookmarkedMap = bm
+	}
+
+	if seeding, leeching, err := service.TrackerPeerDomain().GetUserActiveTorrentStates(ctx, actor.Id, torrentIds); err != nil {
+		g.Log().Warningf(ctx, "catalog list: load active peers for user %d failed: %v", actor.Id, err)
+	} else {
+		for id := range leeching {
+			transferMap[id] = "leeching"
+		}
+		for id := range seeding {
+			transferMap[id] = "seeding"
+		}
+	}
+
+	var remainingIds []uint64
+	for _, id := range torrentIds {
+		if _, active := transferMap[id]; !active {
+			remainingIds = append(remainingIds, id)
+		}
+	}
+	if len(remainingIds) > 0 {
+		if snatches, err := service.AccountingSnatchDomain().ListUserSnatchStates(ctx, actor.Id, remainingIds); err != nil {
+			g.Log().Warningf(ctx, "catalog list: load snatches for user %d failed: %v", actor.Id, err)
+		} else {
+			for id, finished := range snatches {
+				if finished {
+					transferMap[id] = "completed"
+				} else {
+					transferMap[id] = "incompleted"
+				}
+			}
+		}
+	}
+
+	return bookmarkedMap, transferMap
 }
 
 func (s *sCatalogTorrentUsecase) formatHotTorrentListItems(ctx context.Context, entities []entity.CatalogTorrent, categoryMap map[uint]catalogout.CategoryItem) []catalogout.TorrentHotItem {
@@ -1003,10 +1053,8 @@ func (s *sCatalogTorrentUsecase) GetTorrent(ctx context.Context, actor *model.Ac
 		return nil, err
 	}
 
-	isBookmarked := false
 	isLiked := false
 	if actor != nil && actor.Id > 0 {
-		isBookmarked, _ = service.CatalogTorrentDomain().CheckTorrentBookmarked(ctx, in.Id, actor.Id)
 		isLiked, _ = service.CatalogTorrentDomain().CheckTorrentLiked(ctx, in.Id, actor.Id)
 	}
 
@@ -1050,9 +1098,72 @@ func (s *sCatalogTorrentUsecase) GetTorrent(ctx context.Context, actor *model.Ac
 		SubmittedAt:     s.formatTime(torrent.SubmittedAt),
 		PublishedAt:     s.formatTime(torrent.PublishedAt),
 		ReviewComment:   s.visibleReviewComment(actor, torrent),
-		IsBookmarked:    isBookmarked,
 		IsLiked:         isLiked,
 	}, nil
+}
+
+func (s *sCatalogTorrentUsecase) ListRelated(ctx context.Context, actor *model.Actor, in catalogin.TorrentRelatedListInp) (*catalogout.TorrentRelatedListOut, error) {
+	if _, err := service.CatalogTorrentDomain().LoadViewableTorrent(ctx, actor, in.Id); err != nil {
+		return nil, err
+	}
+
+	limit := in.Limit
+	if limit <= 0 {
+		limit = 8
+	}
+	if limit > 12 {
+		limit = 12
+	}
+
+	meta, err := service.CatalogMetadataDomain().GetTorrentMeta(ctx, in.Id)
+	if err != nil {
+		return nil, err
+	}
+	if meta == nil {
+		return &catalogout.TorrentRelatedListOut{List: []catalogout.TorrentRelatedItem{}}, nil
+	}
+
+	candidateIds, err := service.CatalogMetadataDomain().FindRelatedTorrentIds(ctx, meta, in.Id, limit*3)
+	if err != nil {
+		return nil, err
+	}
+	if len(candidateIds) == 0 {
+		return &catalogout.TorrentRelatedListOut{List: []catalogout.TorrentRelatedItem{}}, nil
+	}
+
+	entities, err := service.CatalogTorrentDomain().ListPublishedTorrentsByIds(ctx, candidateIds, limit)
+	if err != nil {
+		return nil, err
+	}
+	if len(entities) == 0 {
+		return &catalogout.TorrentRelatedListOut{List: []catalogout.TorrentRelatedItem{}}, nil
+	}
+
+	torrentIds := make([]uint64, 0, len(entities))
+	for _, e := range entities {
+		torrentIds = append(torrentIds, e.Id)
+	}
+	tagMap := s.torrentTagItemMap(ctx, torrentIds)
+
+	items := make([]catalogout.TorrentRelatedItem, 0, len(entities))
+	for _, e := range entities {
+		promotion := service.CatalogTorrentDomain().ResolveEffectiveTorrentPromotion(ctx, &e, nil)
+		items = append(items, catalogout.TorrentRelatedItem{
+			Id:         e.Id,
+			Name:       e.Name,
+			SubTitle:   e.SubTitle,
+			CategoryId: e.CategoryId,
+			Tags:       tagMap[e.Id],
+			Size:       e.Size,
+			SpState:    promotion.SpState,
+			SpExpireAt: s.formatTime(promotion.SpExpireAt),
+			Seeders:    e.Seeders,
+			Leechers:   e.Leechers,
+			Snatched:   e.TimesCompleted,
+			CreatedAt:  s.formatTime(s.torrentPublishedAt(&e)),
+		})
+	}
+	return &catalogout.TorrentRelatedListOut{List: items}, nil
 }
 
 func (s *sCatalogTorrentUsecase) ToggleLike(ctx context.Context, actor *model.Actor, in catalogin.TorrentToggleLikeInp) (*catalogout.TorrentToggleLikeOut, error) {

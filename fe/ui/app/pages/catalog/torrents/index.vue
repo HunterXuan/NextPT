@@ -7,11 +7,24 @@
             <UInput
               v-model="keyword"
               class="min-w-0 flex-1"
-              :ui="{ base: 'h-10' }"
+              :ui="{ base: 'h-10', trailing: 'pe-1' }"
               icon="i-lucide-search"
               :placeholder="$t('catalog.torrents.search.placeholder')"
               :disabled="pending"
-            />
+            >
+              <template v-if="keyword" #trailing>
+                <UButton
+                  type="button"
+                  color="neutral"
+                  variant="ghost"
+                  size="xs"
+                  icon="i-lucide-x"
+                  :aria-label="$t('common.clear')"
+                  :disabled="pending"
+                  @click="clearKeyword"
+                />
+              </template>
+            </UInput>
             <UButton
               type="submit"
               color="primary"
@@ -134,6 +147,33 @@
           </div>
         </div>
 
+        <div
+          v-if="activeAdvancedFilterChips.length > 0"
+          class="mt-2.5 flex flex-wrap items-center gap-1.5 border-t border-neutral-100 pt-2.5 dark:border-neutral-800/80"
+        >
+          <button
+            v-for="chip in activeAdvancedFilterChips"
+            :key="chip.key"
+            type="button"
+            class="inline-flex h-6 items-center gap-1 rounded-full border border-primary/25 bg-primary/8 px-2.5 text-xs font-medium text-primary transition hover:bg-primary/15 disabled:opacity-60"
+            :disabled="pending"
+            @click="chip.remove()"
+          >
+            <span class="max-w-44 truncate">{{ chip.label }}</span>
+            <UIcon name="i-lucide-x" class="size-3 shrink-0 opacity-75" />
+          </button>
+          <UButton
+            color="neutral"
+            variant="ghost"
+            size="xs"
+            icon="i-lucide-rotate-ccw"
+            :disabled="pending"
+            @click="clearAllAdvancedFilters"
+          >
+            {{ $t('catalog.torrents.filters.reset') }}
+          </UButton>
+        </div>
+
         <p v-if="!categoriesPending && categories.length === 0" class="mt-3 text-sm text-neutral-500 dark:text-neutral-400">
           {{ $t('catalog.torrents.filters.noCategories') }}
         </p>
@@ -157,7 +197,7 @@
         :pending="pending"
         :error-message="errorMessage"
         :view-mode="viewMode"
-        action-col-width="narrow"
+        action-col-width="wide"
         :empty-title="$t('catalog.torrents.empty.title')"
         :empty-description="$t('catalog.torrents.empty.description')"
         @retry="loadTorrents"
@@ -169,6 +209,22 @@
         </template>
 
         <template #mobile-actions="{ torrent }">
+          <UTooltip
+            :text="torrent.isBookmarked ? $t('catalog.torrents.detail.actions.bookmarked') : $t('catalog.torrents.detail.actions.bookmark')"
+            :content="{ side: 'top', sideOffset: 6 }"
+            :delay-duration="200"
+          >
+            <UButton
+              :color="torrent.isBookmarked ? 'warning' : 'neutral'"
+              variant="ghost"
+              size="xs"
+              :icon="torrent.isBookmarked ? 'i-lucide-bookmark-check' : 'i-lucide-bookmark'"
+              :aria-label="torrent.isBookmarked ? $t('catalog.torrents.detail.actions.bookmarked') : $t('catalog.torrents.detail.actions.bookmark')"
+              :loading="bookmarkPendingId === torrent.id"
+              :disabled="bookmarkPendingId > 0"
+              @click="handleToggleBookmark(torrent)"
+            />
+          </UTooltip>
           <AppPermissionButton
             :permission="Permission.CatalogTorrentDownload"
             color="neutral"
@@ -184,6 +240,23 @@
         </template>
 
         <template #desktop-actions="{ torrent }">
+          <UTooltip
+            :text="torrent.isBookmarked ? $t('catalog.torrents.detail.actions.bookmarked') : $t('catalog.torrents.detail.actions.bookmark')"
+            :content="{ side: 'top', sideOffset: 6 }"
+            :delay-duration="200"
+          >
+            <UButton
+              :class="torrent.isBookmarked ? 'text-amber-500 hover:text-amber-600 dark:text-amber-400 dark:hover:text-amber-300' : 'text-neutral-400 hover:text-neutral-700 dark:hover:text-neutral-200'"
+              :color="torrent.isBookmarked ? 'warning' : 'neutral'"
+              variant="ghost"
+              size="xs"
+              :icon="torrent.isBookmarked ? 'i-lucide-bookmark-check' : 'i-lucide-bookmark'"
+              :aria-label="torrent.isBookmarked ? $t('catalog.torrents.detail.actions.bookmarked') : $t('catalog.torrents.detail.actions.bookmark')"
+              :loading="bookmarkPendingId === torrent.id"
+              :disabled="bookmarkPendingId > 0"
+              @click="handleToggleBookmark(torrent)"
+            />
+          </UTooltip>
           <AppPermissionButton
             :permission="Permission.CatalogTorrentDownload"
             class="text-neutral-400 hover:text-neutral-700 dark:hover:text-neutral-200"
@@ -219,7 +292,7 @@ import type { TorrentTableViewMode } from '~/components/catalog/TorrentTable.vue
 import { ApiError } from '~/composables/useApi'
 import type { CatalogCategory, CatalogTagGroup, TorrentAdvancedFilters, TorrentListItem } from '~/composables/useCatalogTorrents'
 import { downloadBlob, fallbackTorrentFilename } from '~/utils/download'
-import { localizeI18nName } from '~/utils/format'
+import { formatBytes, localizeI18nName } from '~/utils/format'
 import { categoryDotClass } from '~/utils/ptVisual'
 
 definePageMeta({
@@ -242,6 +315,7 @@ const total = ref(0)
 const pending = ref(true)
 const errorMessage = ref('')
 const downloadPendingId = ref(0)
+const bookmarkPendingId = ref(0)
 const pageSizes = [20, 50, 100]
 const VIEW_MODE_STORAGE_KEY = 'nextpt.catalog.view-mode.v1'
 const viewMode = ref<TorrentTableViewMode>('list')
@@ -258,6 +332,130 @@ const advancedOpen = ref(advancedFilterCount(appliedAdvancedFilters) > 0)
 const totalPages = computed(() => Math.max(1, Math.ceil(total.value / Number(selectedSize.value || 50))))
 const canDownloadTorrent = computed(() => hasPermission(Permission.CatalogTorrentDownload))
 const activeAdvancedFilterCount = computed(() => advancedFilterCount(appliedAdvancedFilters))
+const tagNameMap = computed(() => {
+  const map = new Map<number, string>()
+  for (const group of tagGroups.value) {
+    for (const tag of group.tags) {
+      map.set(tag.id, localizeI18nName(tag.name, locale.value, tag.value))
+    }
+  }
+  return map
+})
+
+interface ActiveFilterChip {
+  key: string
+  label: string
+  remove: () => void
+}
+
+const activeAdvancedFilterChips = computed<ActiveFilterChip[]>(() => {
+  const chips: ActiveFilterChip[] = []
+  const promotionLabels: Record<string, string> = {
+    promoted: t('catalog.torrents.filters.options.promoted'),
+    normal: t('catalog.torrents.filters.options.normal'),
+    free: t('catalog.torrents.status.promotion.1'),
+    '2x': t('catalog.torrents.status.promotion.2'),
+    '2x_free': t('catalog.torrents.status.promotion.3'),
+    '50_percent': t('catalog.torrents.status.promotion.4'),
+    '2x_50_percent': t('catalog.torrents.status.promotion.5'),
+    '30_percent': t('catalog.torrents.status.promotion.6')
+  }
+  const sortLabels: Record<string, string> = {
+    oldest: t('catalog.torrents.filters.options.sortOldest'),
+    seeders: t('catalog.torrents.filters.options.sortSeeders'),
+    leechers: t('catalog.torrents.filters.options.sortLeechers'),
+    completed: t('catalog.torrents.filters.options.sortCompleted'),
+    size_asc: t('catalog.torrents.filters.options.sortSizeAsc'),
+    size_desc: t('catalog.torrents.filters.options.sortSizeDesc')
+  }
+
+  if (appliedAdvancedFilters.promotion !== 'all') {
+    chips.push({
+      key: 'promotion',
+      label: `${t('catalog.torrents.filters.promotion')}: ${promotionLabels[appliedAdvancedFilters.promotion] || appliedAdvancedFilters.promotion}`,
+      remove: () => applyAdvancedFilters({ ...appliedAdvancedFilters, promotion: 'all' })
+    })
+  }
+  if (appliedAdvancedFilters.seedStatus !== 'all') {
+    chips.push({
+      key: 'seedStatus',
+      label: `${t('catalog.torrents.filters.seedStatus')}: ${appliedAdvancedFilters.seedStatus === 'seeded' ? t('catalog.torrents.filters.options.seeded') : t('catalog.torrents.filters.options.unseeded')}`,
+      remove: () => applyAdvancedFilters({ ...appliedAdvancedFilters, seedStatus: 'all' })
+    })
+  }
+  if (appliedAdvancedFilters.publishedWithin > 0) {
+    chips.push({
+      key: 'publishedWithin',
+      label: t('catalog.torrents.filters.options.withinDays', { days: appliedAdvancedFilters.publishedWithin }),
+      remove: () => applyAdvancedFilters({ ...appliedAdvancedFilters, publishedWithin: 0 })
+    })
+  }
+  if (appliedAdvancedFilters.sort !== 'newest') {
+    chips.push({
+      key: 'sort',
+      label: `${t('catalog.torrents.filters.sort')}: ${sortLabels[appliedAdvancedFilters.sort] || appliedAdvancedFilters.sort}`,
+      remove: () => applyAdvancedFilters({ ...appliedAdvancedFilters, sort: 'newest' })
+    })
+  }
+  if (appliedAdvancedFilters.featuredOnly) {
+    chips.push({
+      key: 'featuredOnly',
+      label: t('catalog.torrents.filters.featuredOnly'),
+      remove: () => applyAdvancedFilters({ ...appliedAdvancedFilters, featuredOnly: false })
+    })
+  }
+  if (appliedAdvancedFilters.minSize > 0 || appliedAdvancedFilters.maxSize > 0) {
+    const range = appliedAdvancedFilters.minSize > 0 && appliedAdvancedFilters.maxSize > 0
+      ? `${formatBytes(appliedAdvancedFilters.minSize)} - ${formatBytes(appliedAdvancedFilters.maxSize)}`
+      : appliedAdvancedFilters.minSize > 0
+        ? `≥ ${formatBytes(appliedAdvancedFilters.minSize)}`
+        : `≤ ${formatBytes(appliedAdvancedFilters.maxSize)}`
+    chips.push({
+      key: 'sizeRange',
+      label: `${t('catalog.torrents.filters.sizeRange')}: ${range}`,
+      remove: () => applyAdvancedFilters({ ...appliedAdvancedFilters, minSize: 0, maxSize: 0 })
+    })
+  }
+  if (appliedAdvancedFilters.imdbId) {
+    chips.push({
+      key: 'imdbId',
+      label: `IMDb: ${appliedAdvancedFilters.imdbId}`,
+      remove: () => applyAdvancedFilters({ ...appliedAdvancedFilters, imdbId: '' })
+    })
+  }
+  if (appliedAdvancedFilters.tmdbId) {
+    chips.push({
+      key: 'tmdbId',
+      label: `TMDB: ${appliedAdvancedFilters.tmdbId}`,
+      remove: () => applyAdvancedFilters({ ...appliedAdvancedFilters, tmdbId: '', tmdbType: 'all' })
+    })
+  }
+  if (appliedAdvancedFilters.doubanId) {
+    chips.push({
+      key: 'doubanId',
+      label: `Douban: ${appliedAdvancedFilters.doubanId}`,
+      remove: () => applyAdvancedFilters({ ...appliedAdvancedFilters, doubanId: '' })
+    })
+  }
+  if (appliedAdvancedFilters.bangumiId) {
+    chips.push({
+      key: 'bangumiId',
+      label: `Bangumi: ${appliedAdvancedFilters.bangumiId}`,
+      remove: () => applyAdvancedFilters({ ...appliedAdvancedFilters, bangumiId: '' })
+    })
+  }
+  for (const tagId of appliedAdvancedFilters.tagIds) {
+    chips.push({
+      key: `tag:${tagId}`,
+      label: `#${tagNameMap.value.get(tagId) || tagId}`,
+      remove: () => applyAdvancedFilters({
+        ...appliedAdvancedFilters,
+        tagIds: appliedAdvancedFilters.tagIds.filter(id => id !== tagId)
+      })
+    })
+  }
+  return chips
+})
 const hasAnyActiveFilters = computed(() => (
   Boolean(appliedKeyword.value || selectedCategoryIds.value.length > 0 || activeAdvancedFilterCount.value > 0)
 ))
@@ -473,8 +671,22 @@ function handleSearchSubmit() {
   void loadTorrents()
 }
 
+function clearKeyword() {
+  keyword.value = ''
+  if (!appliedKeyword.value) return
+  appliedKeyword.value = ''
+  page.value = 1
+  void loadTorrents()
+}
+
 function applyAdvancedFilters(value: TorrentAdvancedFilters) {
   Object.assign(appliedAdvancedFilters, value)
+  page.value = 1
+  void loadTorrents()
+}
+
+function clearAllAdvancedFilters() {
+  Object.assign(appliedAdvancedFilters, defaultAdvancedFilters())
   page.value = 1
   void loadTorrents()
 }
@@ -522,6 +734,29 @@ function goToPage(nextPage: number) {
   page.value = Math.min(Math.max(1, nextPage), totalPages.value)
   void loadTorrents()
   if (import.meta.client) window.scrollTo({ top: 0, behavior: 'smooth' })
+}
+
+async function handleToggleBookmark(torrent: TorrentListItem) {
+  if (bookmarkPendingId.value > 0) return
+  const wasBookmarked = Boolean(torrent.isBookmarked)
+  torrent.isBookmarked = !wasBookmarked
+  bookmarkPendingId.value = torrent.id
+  try {
+    if (wasBookmarked) {
+      await catalogTorrents.unbookmark(torrent.id)
+    } else {
+      await catalogTorrents.bookmark(torrent.id)
+    }
+  } catch (error) {
+    torrent.isBookmarked = wasBookmarked
+    toast.add({
+      title: error instanceof ApiError ? error.message : t('common.requestFailed'),
+      color: 'error',
+      icon: 'i-lucide-circle-alert'
+    })
+  } finally {
+    bookmarkPendingId.value = 0
+  }
 }
 
 function syncQuery() {

@@ -89,10 +89,21 @@
     "switchLanguage": "Switch language",
     "showPassword": "Show password",
     "hidePassword": "Hide password",
+    "imagePreview": "Image preview",
+    "openOriginal": "Open original",
     "editor": {
       "edit": "Edit",
       "preview": "Preview",
-      "previewEmpty": "No content"
+      "previewEmpty": "No content",
+      "toolbar": {
+        "bold": "Bold",
+        "italic": "Italic",
+        "quote": "Quote",
+        "code": "Inline code",
+        "codeBlock": "Code block",
+        "link": "Insert link",
+        "image": "Insert image"
+      }
     },
     "pagination": {
       "label": "Pagination",
@@ -583,6 +594,12 @@
         "list": "List",
         "poster": "Posters"
       },
+      "transferState": {
+        "seeding": "Seeding",
+        "leeching": "Leeching",
+        "completed": "Completed",
+        "incompleted": "Incomplete"
+      },
       "anonymous": "Anonymous",
       "anonymousOwner": "Anonymous ({name})",
       "unknownCategory": "Uncategorized",
@@ -772,6 +789,10 @@
         "description": {
           "title": "Description",
           "empty": "No description yet"
+        },
+        "related": {
+          "title": "Other versions",
+          "count": "{count} versions"
         },
         "files": {
           "title": "Files",

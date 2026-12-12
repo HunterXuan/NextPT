@@ -129,6 +129,66 @@ h6 {
     background-color: rgb(245 158 11 / 0.065);
   }
 
+  @keyframes app-transfer-shimmer {
+    0% {
+      background-position: 200% 0;
+    }
+    100% {
+      background-position: -200% 0;
+    }
+  }
+
+  .app-transfer-seeding {
+    background: linear-gradient(
+      110deg,
+      rgb(16 185 129 / 0.12) 25%,
+      rgb(16 185 129 / 0.24) 50%,
+      rgb(16 185 129 / 0.12) 75%
+    );
+    background-size: 240% 100%;
+    animation: app-transfer-shimmer 3.8s ease-in-out infinite;
+  }
+
+  .dark .app-transfer-seeding {
+    background: linear-gradient(
+      110deg,
+      rgb(16 185 129 / 0.16) 25%,
+      rgb(16 185 129 / 0.30) 50%,
+      rgb(16 185 129 / 0.16) 75%
+    );
+    background-size: 240% 100%;
+    animation: app-transfer-shimmer 3.8s ease-in-out infinite;
+  }
+
+  .app-transfer-leeching {
+    background: linear-gradient(
+      110deg,
+      rgb(14 165 233 / 0.12) 25%,
+      rgb(14 165 233 / 0.26) 50%,
+      rgb(14 165 233 / 0.12) 75%
+    );
+    background-size: 240% 100%;
+    animation: app-transfer-shimmer 2.4s linear infinite;
+  }
+
+  .dark .app-transfer-leeching {
+    background: linear-gradient(
+      110deg,
+      rgb(14 165 233 / 0.18) 25%,
+      rgb(14 165 233 / 0.32) 50%,
+      rgb(14 165 233 / 0.18) 75%
+    );
+    background-size: 240% 100%;
+    animation: app-transfer-shimmer 2.4s linear infinite;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .app-transfer-seeding,
+    .app-transfer-leeching {
+      animation: none;
+    }
+  }
+
   /* Full-viewport site background with crisp solid (default) or zero-blur translucent foreground */
   .app-has-bg.app-community-canvas {
     background-color: transparent;
@@ -310,6 +370,10 @@ h6 {
   display: none;
 }
 
+.rich-text img {
+  cursor: zoom-in;
+}
+
 .rich-text {
   overflow-wrap: anywhere;
   color: var(--ui-color-neutral-700);
@@ -423,11 +487,14 @@ h6 {
 }
 
 .rich-text pre {
-  overflow-x: auto;
+  max-height: 24rem;
+  overflow: auto;
   border-radius: 0.375rem;
   background: var(--ui-color-neutral-900);
   padding: 0.875rem 1rem;
   color: var(--ui-color-neutral-200);
+  scrollbar-width: thin;
+  scrollbar-color: rgb(148 163 184 / 0.35) transparent;
 }
 
 .rich-text pre code {
