@@ -298,11 +298,20 @@ func (s *sCatalogMetadataUsecase) ResolveBinding(ctx context.Context, binding mo
 }
 
 func (s *sCatalogMetadataUsecase) resolveTmdbByImdb(ctx context.Context, binding model.CatalogTorrentMetadataBinding) model.CatalogTorrentMetadataBinding {
+	cacheKey := service.SysCache().KeyCatalogMetadataResolveTmdb(ctx, "imdb", binding.ImdbId)
+	if cached, hit := s.getResolvedTmdbCache(ctx, cacheKey); hit {
+		if cached.TmdbId != "" {
+			binding.TmdbId = cached.TmdbId
+			binding.TmdbType = cached.TmdbType
+		}
+		return binding
+	}
 	tmdbId, tmdbType, err := s.tmdb.FindByIMDb(ctx, binding.ImdbId, s.metadataLanguage(ctx))
 	if err != nil {
 		g.Log().Warningf(ctx, "catalog metadata: resolve imdb %s failed: %v", binding.ImdbId, err)
 		return binding
 	}
+	s.setResolvedTmdbCache(ctx, cacheKey, tmdbId, tmdbType)
 	if tmdbId != "" {
 		binding.TmdbId = tmdbId
 		binding.TmdbType = tmdbType
@@ -588,6 +597,18 @@ func (s *sCatalogMetadataUsecase) resolveTmdbByDouban(ctx context.Context, bindi
 		return binding
 	}
 
+	cacheKey := ""
+	if binding.DoubanId != "" {
+		cacheKey = service.SysCache().KeyCatalogMetadataResolveTmdb(ctx, "douban", binding.DoubanId)
+		if cached, hit := s.getResolvedTmdbCache(ctx, cacheKey); hit {
+			if cached.TmdbId != "" {
+				binding.TmdbId = cached.TmdbId
+				binding.TmdbType = cached.TmdbType
+			}
+			return binding
+		}
+	}
+
 	queries := make([]string, 0, 2)
 	if title := strings.TrimSpace(doubanData.Title); title != "" {
 		queries = append(queries, title)
@@ -605,20 +626,63 @@ func (s *sCatalogMetadataUsecase) resolveTmdbByDouban(ctx context.Context, bindi
 	}
 	locale := s.metadataLanguage(ctx)
 
+	hadSuccessResponse := false
 	for _, mediaType := range mediaTypes {
 		for _, q := range queries {
 			res, err := s.tmdb.Search(ctx, q, mediaType, locale, 1)
-			if err != nil || res == nil || len(res.List) == 0 {
+			if err != nil || res == nil {
+				continue
+			}
+			hadSuccessResponse = true
+			if len(res.List) == 0 {
 				continue
 			}
 			if matched := pickBestTmdbMatchForDouban(res.List, doubanData); matched != nil {
 				binding.TmdbId = matched.ProviderId
 				binding.TmdbType = mediaType
+				if cacheKey != "" {
+					s.setResolvedTmdbCache(ctx, cacheKey, binding.TmdbId, binding.TmdbType)
+				}
 				return binding
 			}
 		}
 	}
+	if hadSuccessResponse && cacheKey != "" {
+		s.setResolvedTmdbCache(ctx, cacheKey, "", "")
+	}
 	return binding
+}
+
+type resolvedTmdbCacheEntry struct {
+	TmdbId   string `json:"tmdbId"`
+	TmdbType string `json:"tmdbType"`
+}
+
+func (s *sCatalogMetadataUsecase) getResolvedTmdbCache(ctx context.Context, cacheKey string) (resolvedTmdbCacheEntry, bool) {
+	value, err := g.Redis().Do(ctx, "GET", cacheKey)
+	if err != nil || value.IsNil() {
+		return resolvedTmdbCacheEntry{}, false
+	}
+	var entry resolvedTmdbCacheEntry
+	if json.Unmarshal(value.Bytes(), &entry) != nil {
+		return resolvedTmdbCacheEntry{}, false
+	}
+	return entry, true
+}
+
+func (s *sCatalogMetadataUsecase) setResolvedTmdbCache(ctx context.Context, cacheKey string, tmdbId string, tmdbType string) {
+	payload, err := json.Marshal(resolvedTmdbCacheEntry{
+		TmdbId:   tmdbId,
+		TmdbType: tmdbType,
+	})
+	if err != nil {
+		return
+	}
+	ttl := time.Hour
+	if tmdbId != "" {
+		ttl = s.metadataCacheTtl(ctx, "catalog.metadata.tmdb.cacheTtl", 7*24*time.Hour)
+	}
+	_, _ = g.Redis().Do(ctx, "SET", cacheKey, payload, "EX", int(ttl.Seconds()))
 }
 
 func pickBestTmdbMatchForDouban(candidates []libmetadata.Item, douban *catalogout.TorrentMetadataItem) *libmetadata.Item {

@@ -53,6 +53,7 @@ type (
 		KeyCatalogMetadataImdb(ctx context.Context, imdbId string) string
 		KeyCatalogMetadataDouban(ctx context.Context, doubanId string) string
 		KeyCatalogMetadataBangumi(ctx context.Context, bangumiId string) string
+		KeyCatalogMetadataResolveTmdb(ctx context.Context, source string, externalId string) string
 		KeyCatalogHotTorrents(ctx context.Context) string
 		KeyForumHotTopics(ctx context.Context) string
 		KeyTrackerLockPeer(ctx context.Context, torrentId uint64, userId uint64, peerId string) string

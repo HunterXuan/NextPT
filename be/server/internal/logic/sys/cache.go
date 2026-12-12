@@ -276,6 +276,10 @@ func (s *sSysCache) KeyCatalogMetadataBangumi(ctx context.Context, bangumiId str
 	return fmt.Sprintf("%sbangumi:%s", s.prefixCatalogMetadata, bangumiId)
 }
 
+func (s *sSysCache) KeyCatalogMetadataResolveTmdb(ctx context.Context, source string, externalId string) string {
+	return fmt.Sprintf("%sresolve:tmdb:%s:%s", s.prefixCatalogMetadata, source, externalId)
+}
+
 func (s *sSysCache) KeyCatalogHotTorrents(ctx context.Context) string {
 	return s.prefix + "catalog:torrent:hot"
 }
