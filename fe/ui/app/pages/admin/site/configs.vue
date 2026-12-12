@@ -73,7 +73,7 @@
                   v-for="config in configs"
                   :key="config.id || `${config.group}.${config.key}`"
                   class="cursor-pointer border-b border-neutral-200 transition-colors last:border-b-0 dark:border-neutral-800"
-                  :class="isSelectedConfig(config) ? 'bg-indigo-50/70 dark:bg-indigo-950/30' : 'hover:bg-neutral-50 dark:hover:bg-neutral-950/70'"
+                  :class="isSelectedConfig(config) ? 'bg-primary-50/70 dark:bg-primary-950/30' : 'odd:bg-white even:bg-neutral-50/50 hover:bg-primary-50/35 dark:odd:bg-neutral-900 dark:even:bg-neutral-950/35 dark:hover:bg-primary-950/20'"
                   role="button"
                   tabindex="0"
                   @click="selectConfig(config)"
@@ -184,20 +184,7 @@
                 <span class="block text-sm font-medium text-neutral-950 dark:text-white">{{ $t('admin.site.configs.form.booleanValue') }}</span>
                 <span class="mt-1 block text-xs text-neutral-500 dark:text-neutral-400">{{ previewBooleanValue(form.booleanValue) }}</span>
               </span>
-              <button
-                type="button"
-                role="switch"
-                :aria-checked="form.booleanValue"
-                class="relative h-6 w-11 rounded-full transition disabled:cursor-not-allowed disabled:opacity-60"
-                :class="form.booleanValue ? 'bg-indigo-600' : 'bg-neutral-300 dark:bg-neutral-700'"
-                :disabled="saving"
-                @click="form.booleanValue = !form.booleanValue"
-              >
-                <span
-                  class="absolute top-0.5 size-5 rounded-full bg-white shadow-sm transition"
-                  :class="form.booleanValue ? 'left-5' : 'left-0.5'"
-                />
-              </button>
+              <USwitch v-model="form.booleanValue" :disabled="saving" />
             </label>
 
             <label v-else-if="selectedUsesRoleIdSelect" class="block">
@@ -205,8 +192,6 @@
               <USelect
                 v-model="selectedRoleId"
                 class="mt-1 w-full"
-                size="lg"
-                :ui="{ base: 'h-10 w-full' }"
                 :items="selectedRoleOptions"
                 value-key="value"
                 :disabled="saving || rolesPending || roleOptions.length === 0"
@@ -226,32 +211,33 @@
 
             <label v-else-if="selectedKind === 'int' || selectedKind === 'float'" class="block">
               <span class="text-sm font-medium text-neutral-700 dark:text-neutral-200">{{ $t('admin.site.configs.form.value') }}</span>
-              <input
+              <UInput
                 v-model="form.textValue"
                 type="number"
                 :step="selectedKind === 'int' ? 1 : 'any'"
-                class="mt-1 h-10 w-full rounded-md border border-neutral-200 bg-white px-3 text-sm text-neutral-950 outline-none transition focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100 dark:border-neutral-700 dark:bg-neutral-950 dark:text-white dark:focus:border-indigo-500 dark:focus:ring-indigo-950"
+                class="mt-1 w-full"
                 :disabled="saving"
-              >
+              />
             </label>
 
             <label v-else-if="selectedKind === 'json'" class="block">
               <span class="text-sm font-medium text-neutral-700 dark:text-neutral-200">{{ $t('admin.site.configs.form.value') }}</span>
-              <textarea
+              <UTextarea
                 v-model="form.textValue"
-                rows="12"
-                class="mt-1 w-full resize-y rounded-md border border-neutral-200 bg-white px-3 py-2 font-mono text-sm text-neutral-950 outline-none transition focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100 dark:border-neutral-700 dark:bg-neutral-950 dark:text-white dark:focus:border-indigo-500 dark:focus:ring-indigo-950"
+                :rows="12"
+                class="mt-1 w-full"
+                :ui="{ base: 'font-mono' }"
                 :disabled="saving"
               />
             </label>
 
             <label v-else class="block">
               <span class="text-sm font-medium text-neutral-700 dark:text-neutral-200">{{ $t('admin.site.configs.form.value') }}</span>
-              <input
+              <UInput
                 v-model="form.textValue"
-                class="mt-1 h-10 w-full rounded-md border border-neutral-200 bg-white px-3 text-sm text-neutral-950 outline-none transition focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100 dark:border-neutral-700 dark:bg-neutral-950 dark:text-white dark:focus:border-indigo-500 dark:focus:ring-indigo-950"
+                class="mt-1 w-full"
                 :disabled="saving"
-              >
+              />
             </label>
 
             <p v-if="formError" class="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700 dark:border-red-900 dark:bg-red-950/40 dark:text-red-200">

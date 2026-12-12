@@ -3,31 +3,30 @@
     <div class="w-full px-3 sm:px-4 lg:px-5">
       <div class="mb-4 rounded-lg border border-neutral-200 bg-white p-3 dark:border-neutral-800 dark:bg-neutral-900">
         <form class="flex flex-col gap-2 lg:flex-row lg:items-center" @submit.prevent="submitSearch">
-          <div class="relative min-w-0 flex-1">
-            <UIcon name="i-lucide-search" class="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-neutral-400" />
-            <input
-              v-model="searchInput"
-              type="search"
-              class="h-10 w-full rounded-md border border-neutral-200 bg-white pl-9 pr-3 text-sm text-neutral-950 outline-none transition focus:border-primary-400 focus:ring-2 focus:ring-primary-100 dark:border-neutral-700 dark:bg-neutral-900 dark:text-white dark:focus:border-primary-500 dark:focus:ring-primary-950"
-              :placeholder="$t('admin.iam.users.searchPlaceholder')"
-            >
-          </div>
+          <UInput
+            v-model="searchInput"
+            class="min-w-0 flex-1"
+            icon="i-lucide-search"
+            :placeholder="$t('admin.iam.users.searchPlaceholder')"
+          >
+            <template v-if="searchInput" #trailing>
+              <UButton color="neutral" variant="link" size="xs" icon="i-lucide-x" :aria-label="$t('common.clear')" @click="searchInput = ''; submitSearch()" />
+            </template>
+          </UInput>
           <USelect
             v-model="query.order"
             class="w-full shrink-0 lg:w-52"
-            size="lg"
-            :ui="{ base: 'h-10 w-full' }"
             :items="orderOptions"
             value-key="value"
             @update:model-value="reloadFromFirstPage"
           />
-          <UButton type="submit" color="primary" icon="i-lucide-search" :loading="pending" class="h-10 shrink-0 justify-center px-4">
+          <UButton type="submit" color="primary" icon="i-lucide-search" :loading="pending" class="shrink-0 justify-center px-4">
             {{ $t('admin.iam.users.search') }}
           </UButton>
         </form>
       </div>
 
-      <div class="grid gap-4 xl:grid-cols-[minmax(0,1fr)_clamp(620px,36vw,760px)]">
+      <div class="grid gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(440px,540px)] xl:items-start">
         <section class="overflow-hidden rounded-lg border border-neutral-200 bg-white dark:border-neutral-800 dark:bg-neutral-900">
           <div class="flex items-center justify-between gap-3 border-b border-neutral-200 px-4 py-3 dark:border-neutral-800">
             <div class="flex items-center gap-2">
@@ -37,7 +36,7 @@
           </div>
 
           <div v-if="pending" class="overflow-x-auto">
-            <table class="min-w-[900px] w-full table-fixed border-collapse text-left">
+            <table class="min-w-[680px] w-full table-fixed border-collapse text-left">
               <thead class="bg-neutral-50 text-xs font-medium uppercase text-neutral-500 dark:bg-neutral-950/70 dark:text-neutral-400">
                 <tr>
                   <th class="w-[32%] border-b border-neutral-200 px-3 py-2.5 dark:border-neutral-800">{{ $t('admin.iam.users.table.user') }}</th>
@@ -70,7 +69,7 @@
           </div>
 
           <div v-else class="overflow-x-auto">
-            <table class="min-w-[900px] w-full table-fixed border-collapse text-left">
+            <table class="min-w-[680px] w-full table-fixed border-collapse text-left">
               <thead class="bg-neutral-50 text-xs font-medium uppercase text-neutral-500 dark:bg-neutral-950/70 dark:text-neutral-400">
                 <tr>
                   <th class="w-[32%] border-b border-neutral-200 px-3 py-2.5 dark:border-neutral-800">{{ $t('admin.iam.users.table.user') }}</th>
@@ -85,7 +84,7 @@
                   v-for="item in users"
                   :key="item.id"
                   class="cursor-pointer border-b border-neutral-200 transition-colors last:border-b-0 dark:border-neutral-800"
-                  :class="selectedId === item.id ? 'bg-primary-50/70 dark:bg-primary-950/30' : 'hover:bg-neutral-50 dark:hover:bg-neutral-950/70'"
+                  :class="selectedId === item.id ? 'bg-primary-50/70 dark:bg-primary-950/30' : 'odd:bg-white even:bg-neutral-50/50 hover:bg-primary-50/35 dark:odd:bg-neutral-900 dark:even:bg-neutral-950/35 dark:hover:bg-primary-950/20'"
                   role="button"
                   tabindex="0"
                   @click="selectUser(item)"
@@ -202,8 +201,6 @@
                 <USelect
                   v-model="form.status"
                   class="mt-1 w-full"
-                  size="lg"
-                  :ui="{ base: 'h-10 w-full' }"
                   :items="userStatusOptions"
                   value-key="value"
                   :disabled="!selectedUser || saving"
@@ -215,8 +212,6 @@
                 <USelect
                   v-model="form.role"
                   class="mt-1 w-full"
-                  size="lg"
-                  :ui="{ base: 'h-10 w-full' }"
                   :items="userRoleOptions"
                   value-key="value"
                   :disabled="!selectedUser || saving || roles.length === 0"
@@ -225,7 +220,7 @@
 
               <label class="block">
                 <span class="text-sm font-medium text-neutral-700 dark:text-neutral-200">{{ $t('admin.iam.users.form.passkey') }}</span>
-                <input v-model="form.passkey" class="mt-1 h-10 w-full rounded-md border border-neutral-200 bg-white px-3 font-mono text-sm text-neutral-950 outline-none transition focus:border-primary-400 focus:ring-2 focus:ring-primary-100 dark:border-neutral-700 dark:bg-neutral-950 dark:text-white dark:focus:border-primary-500 dark:focus:ring-primary-950" :disabled="!selectedUser || saving">
+                <UInput v-model="form.passkey" class="mt-1 w-full" :ui="{ base: 'font-mono' }" :disabled="!selectedUser || saving" />
               </label>
 
               <p v-if="formError" class="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700 dark:border-red-900 dark:bg-red-950/40 dark:text-red-200">
@@ -305,15 +300,15 @@
                 <div class="grid gap-2 sm:grid-cols-3">
                   <label class="block">
                     <span class="text-xs font-medium text-neutral-500 dark:text-neutral-400">{{ $t('admin.iam.users.stat.uploadedDiff') }}</span>
-                    <input v-model="statForm.uploadedDiff" type="number" step="1" class="mt-1 h-9 w-full rounded-md border border-neutral-200 bg-white px-2 text-sm outline-none dark:border-neutral-700 dark:bg-neutral-950" :disabled="!selectedUser || statSaving">
+                    <UInput v-model="statForm.uploadedDiff" type="number" step="1" class="mt-1 w-full" :disabled="!selectedUser || statSaving" />
                   </label>
                   <label class="block">
                     <span class="text-xs font-medium text-neutral-500 dark:text-neutral-400">{{ $t('admin.iam.users.stat.downloadedDiff') }}</span>
-                    <input v-model="statForm.downloadedDiff" type="number" step="1" class="mt-1 h-9 w-full rounded-md border border-neutral-200 bg-white px-2 text-sm outline-none dark:border-neutral-700 dark:bg-neutral-950" :disabled="!selectedUser || statSaving">
+                    <UInput v-model="statForm.downloadedDiff" type="number" step="1" class="mt-1 w-full" :disabled="!selectedUser || statSaving" />
                   </label>
                   <label class="block">
                     <span class="text-xs font-medium text-neutral-500 dark:text-neutral-400">{{ $t('admin.iam.users.stat.bonusDiff') }}</span>
-                    <input v-model="statForm.bonusDiff" type="number" step="0.01" class="mt-1 h-9 w-full rounded-md border border-neutral-200 bg-white px-2 text-sm outline-none dark:border-neutral-700 dark:bg-neutral-950" :disabled="!selectedUser || statSaving">
+                    <UInput v-model="statForm.bonusDiff" type="number" step="0.01" class="mt-1 w-full" :disabled="!selectedUser || statSaving" />
                   </label>
                 </div>
                 <div class="flex justify-end">
@@ -343,8 +338,6 @@
                     <USelect
                       v-model="modForm.type"
                       class="mt-1 w-full"
-                      size="lg"
-                      :ui="{ base: 'h-10 w-full' }"
                       :items="modTypeOptions"
                       value-key="value"
                       :disabled="!selectedUser || modApplying"
@@ -353,13 +346,13 @@
 
                   <label class="block">
                     <span class="text-sm font-medium text-neutral-700 dark:text-neutral-200">{{ $t('admin.iam.users.mod.durationDays') }}</span>
-                    <input v-model.number="modForm.durationDays" type="number" min="0" class="mt-1 h-10 w-full rounded-md border border-neutral-200 bg-white px-3 text-sm text-neutral-950 outline-none transition focus:border-primary-400 focus:ring-2 focus:ring-primary-100 dark:border-neutral-700 dark:bg-neutral-950 dark:text-white dark:focus:border-primary-500 dark:focus:ring-primary-950" :disabled="!selectedUser || modApplying">
+                    <UInput v-model.number="modForm.durationDays" type="number" min="0" class="mt-1 w-full" :disabled="!selectedUser || modApplying" />
                     <p class="mt-1 text-xs text-neutral-500 dark:text-neutral-400">{{ $t('admin.iam.users.mod.permanentHint') }}</p>
                   </label>
 
                   <label class="block">
                     <span class="text-sm font-medium text-neutral-700 dark:text-neutral-200">{{ $t('admin.iam.users.mod.reason') }}</span>
-                    <textarea v-model="modForm.reason" rows="3" class="mt-1 w-full resize-none rounded-md border border-neutral-200 bg-white px-3 py-2 text-sm text-neutral-950 outline-none transition focus:border-primary-400 focus:ring-2 focus:ring-primary-100 dark:border-neutral-700 dark:bg-neutral-950 dark:text-white dark:focus:border-primary-500 dark:focus:ring-primary-950" :disabled="!selectedUser || modApplying" />
+                    <UTextarea v-model="modForm.reason" :rows="3" class="mt-1 w-full" :disabled="!selectedUser || modApplying" />
                   </label>
 
                   <p v-if="modsError" class="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700 dark:border-red-900 dark:bg-red-950/40 dark:text-red-200">
@@ -517,23 +510,19 @@
                       <p class="text-sm font-semibold text-neutral-950 dark:text-white">{{ $t('admin.iam.users.permission.availableTitle') }}</p>
                       <p class="text-xs text-neutral-500 dark:text-neutral-400">{{ $t('admin.iam.users.permission.selectedCount', { count: selectedPermissionKeys.length }) }}</p>
                     </div>
-                    <div class="relative mt-2">
-                      <UIcon name="i-lucide-search" class="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-neutral-400" />
-                      <input
+                    <div class="mt-2">
+                      <UInput
                         v-model="permissionForm.permKey"
-                        class="h-9 w-full rounded-md border border-neutral-200 bg-white pl-9 pr-9 font-mono text-sm text-neutral-950 outline-none transition focus:border-primary-400 focus:ring-2 focus:ring-primary-100 dark:border-neutral-700 dark:bg-neutral-950 dark:text-white dark:focus:border-primary-500 dark:focus:ring-primary-950"
+                        class="w-full"
+                        icon="i-lucide-search"
+                        :ui="{ base: 'font-mono' }"
                         :placeholder="$t('admin.iam.users.permission.placeholder')"
                         :disabled="!selectedUser || permissionSaving"
                       >
-                      <button
-                        v-if="permissionForm.permKey"
-                        type="button"
-                        class="absolute right-1 top-1/2 flex size-7 -translate-y-1/2 items-center justify-center rounded text-neutral-400 transition hover:bg-neutral-100 hover:text-neutral-700 dark:hover:bg-neutral-800 dark:hover:text-neutral-200"
-                        :disabled="permissionSaving"
-                        @click="clearPermissionSearch"
-                      >
-                        <UIcon name="i-lucide-x" class="size-4" />
-                      </button>
+                        <template v-if="permissionForm.permKey" #trailing>
+                          <UButton color="neutral" variant="link" size="xs" icon="i-lucide-x" :disabled="permissionSaving" :aria-label="$t('common.clear')" @click="clearPermissionSearch" />
+                        </template>
+                      </UInput>
                     </div>
                   </div>
 

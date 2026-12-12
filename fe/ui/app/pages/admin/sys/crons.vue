@@ -87,7 +87,7 @@
                 </tr>
               </thead>
               <tbody>
-                <tr v-for="log in logs" :key="log.id" class="border-b border-neutral-200 last:border-b-0 hover:bg-neutral-50 dark:border-neutral-800 dark:hover:bg-neutral-950/70">
+                <tr v-for="log in logs" :key="log.id" class="border-b border-neutral-200 odd:bg-white even:bg-neutral-50/50 last:border-b-0 hover:bg-primary-50/35 dark:border-neutral-800 dark:odd:bg-neutral-900 dark:even:bg-neutral-950/35 dark:hover:bg-primary-950/20">
                   <td class="px-4 py-2.5">
                     <div class="flex min-w-0 items-center gap-2">
                       <UBadge :color="cronLogStatusColor(log.status)" variant="soft" class="shrink-0 whitespace-nowrap">{{ cronLogStatusLabel(log.status) }}</UBadge>

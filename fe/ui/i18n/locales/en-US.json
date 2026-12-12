@@ -1379,6 +1379,7 @@
       "title": "Admin Overview",
       "stats": {
         "users": "Users",
+        "reviews": "Pending reviews",
         "reports": "Pending reports",
         "cheaters": "Pending cheaters",
         "crons": "Cron jobs"

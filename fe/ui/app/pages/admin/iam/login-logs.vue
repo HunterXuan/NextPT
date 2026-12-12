@@ -17,12 +17,16 @@
           <form class="space-y-3 p-4" @submit.prevent="applyFilters">
             <label class="block">
               <span class="sr-only">{{ $t('admin.iam.loginLogs.filters.userId') }}</span>
-              <input
+              <UInput
                 v-model.trim="userIdInput"
                 inputmode="numeric"
-                class="h-10 w-full rounded-md border border-neutral-200 bg-white px-3 text-sm text-neutral-950 outline-none transition focus:border-primary-400 focus:ring-2 focus:ring-primary-100 dark:border-neutral-700 dark:bg-neutral-950 dark:text-white dark:focus:border-primary-500 dark:focus:ring-primary-950"
+                class="w-full"
                 :placeholder="$t('admin.iam.loginLogs.filters.userIdPlaceholder')"
               >
+                <template v-if="userIdInput" #trailing>
+                  <UButton color="neutral" variant="link" size="xs" icon="i-lucide-x" :aria-label="$t('common.clear')" @click="clearFilters" />
+                </template>
+              </UInput>
             </label>
             <div class="grid grid-cols-2 gap-2">
               <UButton type="submit" color="primary" icon="i-lucide-search" class="justify-center">

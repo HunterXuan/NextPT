@@ -7,11 +7,15 @@
             <h2 class="text-sm font-semibold text-neutral-950 dark:text-white">{{ $t('admin.catalog.reviews.list') }}</h2>
             <form class="grid min-w-0 gap-2 sm:grid-cols-[minmax(220px,1fr)_150px_180px]" @submit.prevent="reloadFromFirstPage">
               <div class="flex min-w-0">
-                <UInput v-model="query.keyword" class="min-w-0 flex-1" size="lg" :ui="{ base: 'h-9 rounded-r-none' }" :placeholder="$t('admin.catalog.reviews.filters.keyword')" />
+                <UInput v-model="query.keyword" class="min-w-0 flex-1" :ui="{ base: 'rounded-r-none' }" :placeholder="$t('admin.catalog.reviews.filters.keyword')">
+                  <template v-if="query.keyword" #trailing>
+                    <UButton color="neutral" variant="link" size="xs" icon="i-lucide-x" :aria-label="$t('common.clear')" @click="query.keyword = ''; reloadFromFirstPage()" />
+                  </template>
+                </UInput>
                 <UButton type="submit" class="rounded-l-none" color="neutral" variant="soft" icon="i-lucide-search" :aria-label="$t('common.search')" />
               </div>
-              <USelect v-model="query.status" size="lg" :ui="{ base: 'h-9 w-full' }" :items="statusOptions" value-key="value" @update:model-value="reloadFromFirstPage" />
-              <USelect v-model="query.categoryId" size="lg" :ui="{ base: 'h-9 w-full' }" :items="categoryOptions" value-key="value" @update:model-value="reloadFromFirstPage" />
+              <USelect v-model="query.status" class="w-full" :items="statusOptions" value-key="value" @update:model-value="reloadFromFirstPage" />
+              <USelect v-model="query.categoryId" class="w-full" :items="categoryOptions" value-key="value" @update:model-value="reloadFromFirstPage" />
             </form>
           </div>
         </div>
@@ -41,7 +45,7 @@
               <tr
                 v-for="review in reviews"
                 :key="review.id"
-                class="group cursor-pointer border-b border-neutral-200 outline-none transition last:border-b-0 hover:bg-neutral-50 focus-visible:bg-neutral-50 dark:border-neutral-800 dark:hover:bg-neutral-950/70 dark:focus-visible:bg-neutral-950/70"
+                class="group cursor-pointer border-b border-neutral-200 outline-none transition odd:bg-white even:bg-neutral-50/50 last:border-b-0 hover:bg-primary-50/40 focus-visible:bg-primary-50/40 dark:border-neutral-800 dark:odd:bg-neutral-900 dark:even:bg-neutral-950/35 dark:hover:bg-primary-950/20 dark:focus-visible:bg-primary-950/20"
                 tabindex="0"
                 role="link"
                 @click="openReview(review)"

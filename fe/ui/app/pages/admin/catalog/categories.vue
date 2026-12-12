@@ -91,7 +91,7 @@
                   v-for="category in categories"
                   :key="category.id"
                   class="border-b border-neutral-200 transition-colors last:border-b-0 dark:border-neutral-800"
-                  :class="selectedId === category.id ? 'bg-primary-50/70 dark:bg-primary-950/30' : 'hover:bg-neutral-50 dark:hover:bg-neutral-950/70'"
+                  :class="selectedId === category.id ? 'bg-primary-50/70 dark:bg-primary-950/30' : 'odd:bg-white even:bg-neutral-50/50 hover:bg-primary-50/35 dark:odd:bg-neutral-900 dark:even:bg-neutral-950/35 dark:hover:bg-primary-950/20'"
                 >
                   <td class="px-3 py-2.5 align-middle">
                     <button class="block max-w-full text-left" type="button" @click="selectCategory(category)">
@@ -206,44 +206,38 @@
                     <span>{{ item.name }}</span>
                     <span class="text-xs font-normal text-neutral-400 dark:text-neutral-500">{{ item.code }}</span>
                   </span>
-                  <input
+                  <UInput
                     v-model="form.names[item.code]"
-                    class="mt-1 h-10 w-full rounded-md border border-neutral-200 bg-white px-3 text-sm text-neutral-950 outline-none transition focus:border-primary-400 focus:ring-2 focus:ring-primary-100 dark:border-neutral-700 dark:bg-neutral-950 dark:text-white dark:focus:border-primary-500 dark:focus:ring-primary-950"
+                    class="mt-1 w-full"
                     :disabled="saving"
-                  >
+                  />
                 </label>
               </div>
             </div>
 
-            <div class="grid gap-3 sm:grid-cols-[minmax(0,1fr)_120px_112px] sm:items-end">
+            <div class="grid gap-3 sm:grid-cols-[minmax(0,1fr)_120px_auto] sm:items-end">
               <label class="block">
                 <span class="text-sm font-medium text-neutral-700 dark:text-neutral-200">{{ $t('admin.catalog.categories.form.slug') }}</span>
-                <input
+                <UInput
                   v-model="form.slug"
-                  class="mt-1 h-10 w-full rounded-md border border-neutral-200 bg-white px-3 text-sm text-neutral-950 outline-none transition focus:border-primary-400 focus:ring-2 focus:ring-primary-100 dark:border-neutral-700 dark:bg-neutral-950 dark:text-white dark:focus:border-primary-500 dark:focus:ring-primary-950"
+                  class="mt-1 w-full"
                   :disabled="saving"
-                >
+                />
               </label>
               <label class="block">
                 <span class="text-sm font-medium text-neutral-700 dark:text-neutral-200">{{ $t('admin.catalog.categories.form.sortOrder') }}</span>
-                <input
+                <UInput
                   v-model.number="form.sortOrder"
                   type="number"
-                  class="mt-1 h-10 w-full rounded-md border border-neutral-200 bg-white px-3 text-sm text-neutral-950 outline-none transition focus:border-primary-400 focus:ring-2 focus:ring-primary-100 dark:border-neutral-700 dark:bg-neutral-950 dark:text-white dark:focus:border-primary-500 dark:focus:ring-primary-950"
+                  class="mt-1 w-full"
                   :disabled="saving"
-                >
+                />
               </label>
 
-              <label class="flex h-10 items-center justify-between gap-3 rounded-md border border-neutral-200 bg-white px-3 text-sm font-medium text-neutral-700 dark:border-neutral-700 dark:bg-neutral-950 dark:text-neutral-200">
+              <div class="flex h-8 items-center justify-between gap-3 rounded-md border border-neutral-200 bg-white px-3 text-sm font-medium text-neutral-700 dark:border-neutral-700 dark:bg-neutral-950 dark:text-neutral-200">
                 <span>{{ $t('admin.catalog.categories.form.enabled') }}</span>
-                <input
-                  v-model="form.enabled"
-                  type="checkbox"
-                  class="peer sr-only"
-                  :disabled="saving"
-                >
-                <span class="relative h-5 w-9 rounded-full bg-neutral-200 transition-colors after:absolute after:left-0.5 after:top-0.5 after:size-4 after:rounded-full after:bg-white after:shadow-sm after:transition-transform peer-checked:bg-primary-500 peer-checked:after:translate-x-4 peer-disabled:opacity-60 dark:bg-neutral-700" />
-              </label>
+                <USwitch v-model="form.enabled" size="sm" :disabled="saving" />
+              </div>
             </div>
 
             <div class="border-t border-neutral-200 pt-4 dark:border-neutral-800">

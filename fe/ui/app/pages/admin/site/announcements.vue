@@ -82,15 +82,15 @@
           <form class="space-y-4 p-4" @submit.prevent="saveAnnouncement">
             <label class="block">
               <span class="text-sm font-medium text-neutral-700 dark:text-neutral-200">{{ $t('admin.site.announcements.fields.title') }}</span>
-              <input v-model.trim="form.title" class="mt-1 h-10 w-full rounded-md border border-neutral-200 bg-white px-3 text-sm text-neutral-950 outline-none transition focus:border-primary-400 focus:ring-2 focus:ring-primary-100 dark:border-neutral-700 dark:bg-neutral-950 dark:text-white dark:focus:border-primary-500 dark:focus:ring-primary-950">
+              <UInput v-model.trim="form.title" class="mt-1 w-full" />
             </label>
             <div class="grid gap-3 sm:grid-cols-2">
               <UFormField :label="$t('admin.site.announcements.fields.status')">
-                <USelect v-model="form.status" class="w-full" size="lg" :ui="{ base: 'h-10 w-full' }" :items="formStatusOptions" value-key="value" />
+                <USelect v-model="form.status" class="w-full" :items="formStatusOptions" value-key="value" />
               </UFormField>
               <label class="block">
                 <span class="text-sm font-medium text-neutral-700 dark:text-neutral-200">{{ $t('admin.site.announcements.fields.publishedAt') }}</span>
-                <input v-model="form.publishedAt" type="datetime-local" class="mt-1 h-10 w-full rounded-md border border-neutral-200 bg-white px-3 text-sm text-neutral-950 outline-none transition focus:border-primary-400 focus:ring-2 focus:ring-primary-100 dark:border-neutral-700 dark:bg-neutral-950 dark:text-white dark:focus:border-primary-500 dark:focus:ring-primary-950">
+                <UInput v-model="form.publishedAt" type="datetime-local" class="mt-1 w-full" />
               </label>
             </div>
             <div>

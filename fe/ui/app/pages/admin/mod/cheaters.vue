@@ -7,7 +7,7 @@
             <div class="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
               <h2 class="text-sm font-semibold text-neutral-950 dark:text-white">{{ $t('admin.mod.cheaters.list') }}</h2>
               <form class="grid gap-2 sm:w-[160px]" @submit.prevent="reloadFromFirstPage">
-                <USelect v-model="query.status" class="w-full" size="lg" :ui="{ base: 'h-9 w-full' }" :items="statusOptions" value-key="value" @update:model-value="reloadFromFirstPage" />
+                <USelect v-model="query.status" class="w-full" :items="statusOptions" value-key="value" @update:model-value="reloadFromFirstPage" />
               </form>
             </div>
           </div>
@@ -42,7 +42,7 @@
                   v-for="item in cheaters"
                   :key="item.id"
                   class="cursor-pointer border-b border-neutral-200 outline-none transition last:border-b-0 focus-visible:bg-neutral-50 dark:border-neutral-800 dark:focus-visible:bg-neutral-950/70"
-                  :class="selectedCheater?.id === item.id ? 'bg-amber-50/80 dark:bg-amber-950/25' : 'hover:bg-neutral-50 dark:hover:bg-neutral-950/70'"
+                  :class="selectedCheater?.id === item.id ? 'bg-amber-50/80 dark:bg-amber-950/25' : 'odd:bg-white even:bg-neutral-50/50 hover:bg-primary-50/35 dark:odd:bg-neutral-900 dark:even:bg-neutral-950/35 dark:hover:bg-primary-950/20'"
                   tabindex="0"
                   @click="selectCheater(item)"
                   @keydown.enter.prevent="selectCheater(item)"
@@ -101,7 +101,7 @@
           />
         </section>
 
-        <section class="overflow-hidden rounded-lg border border-neutral-200 bg-white dark:border-neutral-800 dark:bg-neutral-900 xl:sticky xl:top-20">
+        <section class="app-sticky-scroll overflow-y-auto rounded-lg border border-neutral-200 bg-white dark:border-neutral-800 dark:bg-neutral-900 xl:sticky xl:top-20 xl:max-h-[calc(100vh-6rem)]">
           <div v-if="!selectedCheater" class="flex min-h-[360px] flex-col items-center justify-center px-6 py-12 text-center">
             <span class="flex size-12 items-center justify-center rounded-lg bg-neutral-100 text-neutral-400 dark:bg-neutral-800 dark:text-neutral-500">
               <UIcon name="i-lucide-mouse-pointer-2" class="size-5" />
@@ -188,7 +188,7 @@
               <form v-if="!selectedCheater.isDealt" class="space-y-4 p-4" @submit.prevent="resolveCheater">
                 <label class="block">
                   <span class="text-sm font-medium text-neutral-700 dark:text-neutral-200">{{ $t('admin.mod.form.comment') }}</span>
-                  <textarea v-model="comment" rows="5" class="mt-2 w-full resize-none rounded-md border border-neutral-200 bg-white px-3 py-2 text-sm outline-none transition focus:border-primary-300 dark:border-neutral-700 dark:bg-neutral-950 dark:focus:border-primary-700" :placeholder="$t('admin.mod.cheaters.commentPlaceholder')" :disabled="resolving" />
+                  <UTextarea v-model="comment" :rows="5" class="mt-2 w-full" :placeholder="$t('admin.mod.cheaters.commentPlaceholder')" :disabled="resolving" />
                 </label>
                 <p v-if="resolveError" class="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700 dark:border-red-900 dark:bg-red-950/40 dark:text-red-200">{{ resolveError }}</p>
                 <div class="flex justify-end">

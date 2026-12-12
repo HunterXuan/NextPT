@@ -1379,6 +1379,7 @@
       "title": "后台总览",
       "stats": {
         "users": "用户总数",
+        "reviews": "待审核种子",
         "reports": "待处理举报",
         "cheaters": "待处理作弊",
         "crons": "定时任务"

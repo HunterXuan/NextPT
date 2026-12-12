@@ -11,7 +11,7 @@
             <div class="grid gap-4 lg:grid-cols-[180px_minmax(0,1fr)]">
               <label class="block">
                 <span class="text-sm font-medium text-neutral-700 dark:text-neutral-200">{{ $t('admin.iam.invites.form.amount') }}</span>
-                <input v-model.number="form.amount" type="number" min="1" step="1" class="mt-1 h-10 w-full rounded-md border border-neutral-200 bg-white px-3 text-sm outline-none dark:border-neutral-700 dark:bg-neutral-950" :disabled="saving">
+                <UInput v-model.number="form.amount" type="number" min="1" step="1" class="mt-1 w-full" :disabled="saving" />
               </label>
 
               <div>
@@ -19,7 +19,7 @@
                 <div class="mt-1 grid gap-2 sm:grid-cols-2">
                   <button
                     type="button"
-                    class="flex h-10 items-center justify-center rounded-md border px-3 text-sm font-semibold transition"
+                    class="flex h-8 items-center justify-center rounded-md border px-3 text-sm font-semibold transition"
                     :class="targetMode === 'site' ? 'border-primary-300 bg-primary-50 text-primary-950 dark:border-primary-700 dark:bg-primary-950/40 dark:text-primary-100' : 'border-neutral-200 bg-white text-neutral-700 hover:border-neutral-300 dark:border-neutral-800 dark:bg-neutral-950 dark:text-neutral-200 dark:hover:border-neutral-700'"
                     :disabled="saving"
                     @click="setTargetMode('site')"
@@ -28,7 +28,7 @@
                   </button>
                   <button
                     type="button"
-                    class="flex h-10 items-center justify-center rounded-md border px-3 text-sm font-semibold transition"
+                    class="flex h-8 items-center justify-center rounded-md border px-3 text-sm font-semibold transition"
                     :class="targetMode === 'roles' ? 'border-primary-300 bg-primary-50 text-primary-950 dark:border-primary-700 dark:bg-primary-950/40 dark:text-primary-100' : 'border-neutral-200 bg-white text-neutral-700 hover:border-neutral-300 dark:border-neutral-800 dark:bg-neutral-950 dark:text-neutral-200 dark:hover:border-neutral-700'"
                     :disabled="saving"
                     @click="setTargetMode('roles')"
@@ -78,14 +78,14 @@
             </div>
 
             <div class="grid gap-4 lg:grid-cols-[180px_minmax(0,1fr)]">
-              <label class="flex h-10 items-center justify-between gap-4 rounded-md border border-neutral-200 px-3 dark:border-neutral-800">
+              <div class="flex h-8 items-center justify-between gap-4 rounded-md border border-neutral-200 px-3 dark:border-neutral-800">
                 <span class="text-sm font-medium text-neutral-700 dark:text-neutral-200">{{ $t('admin.iam.invites.form.isTemp') }}</span>
-                <input v-model="form.isTemp" type="checkbox" class="size-4 rounded border-neutral-300 text-emerald-600 focus:ring-emerald-500 dark:border-neutral-600" :disabled="saving">
-              </label>
+                <USwitch v-model="form.isTemp" size="sm" :disabled="saving" />
+              </div>
 
               <label class="block">
                 <span class="sr-only">{{ $t('admin.iam.invites.form.expireAt') }}</span>
-                <input v-model="form.expireAt" type="datetime-local" class="h-10 w-full rounded-md border border-neutral-200 bg-white px-3 text-sm outline-none dark:border-neutral-700 dark:bg-neutral-950" :disabled="saving || !form.isTemp">
+                <UInput v-model="form.expireAt" type="datetime-local" class="w-full" :disabled="saving || !form.isTemp" />
                 <span class="mt-1 block text-xs text-neutral-500 dark:text-neutral-400">{{ expireHint }}</span>
               </label>
             </div>
@@ -128,7 +128,7 @@
                 <h2 class="text-sm font-semibold text-neutral-950 dark:text-white">{{ $t('admin.iam.invites.siteList.title') }}</h2>
                 <p class="mt-1 text-xs text-neutral-500 dark:text-neutral-400">{{ $t('admin.iam.invites.siteList.description') }}</p>
               </div>
-              <USelect v-model="siteInviteStatusFilter" class="w-32" size="lg" :ui="{ base: 'h-9 w-full' }" :items="siteInviteStatusOptions" value-key="value" />
+              <USelect v-model="siteInviteStatusFilter" class="w-32" :items="siteInviteStatusOptions" value-key="value" />
             </div>
 
             <div v-if="siteInvitesPending && siteInvites.length === 0" class="space-y-2 p-4">
@@ -141,7 +141,7 @@
               {{ $t('admin.iam.invites.siteList.empty') }}
             </div>
             <div v-else class="divide-y divide-neutral-100 dark:divide-neutral-800">
-              <div v-for="invite in siteInvites" :key="invite.id" class="grid gap-2 px-4 py-3 text-sm sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
+              <div v-for="invite in siteInvites" :key="invite.id" class="grid gap-2 px-4 py-3 text-sm odd:bg-white even:bg-neutral-50/50 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center dark:odd:bg-neutral-900 dark:even:bg-neutral-950/35">
                 <div class="min-w-0">
                   <div class="flex min-w-0 items-center gap-2">
                     <UTooltip :text="invite.hash" :content="{ side: 'top', sideOffset: 8 }" :delay-duration="120">

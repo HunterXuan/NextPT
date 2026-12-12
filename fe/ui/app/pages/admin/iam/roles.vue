@@ -71,7 +71,7 @@
                   v-for="role in roles"
                   :key="role.id"
                   class="cursor-pointer border-b border-neutral-200 transition-colors last:border-b-0 dark:border-neutral-800"
-                  :class="selectedId === role.id ? 'bg-emerald-50/70 dark:bg-emerald-950/30' : 'hover:bg-neutral-50 dark:hover:bg-neutral-950/70'"
+                  :class="selectedId === role.id ? 'bg-primary-50/70 dark:bg-primary-950/30' : 'odd:bg-white even:bg-neutral-50/50 hover:bg-primary-50/35 dark:odd:bg-neutral-900 dark:even:bg-neutral-950/35 dark:hover:bg-primary-950/20'"
                   role="button"
                   tabindex="0"
                   @click="selectRole(role)"
@@ -80,7 +80,7 @@
                 >
                   <td class="px-4 py-3 align-middle">
                     <div class="block max-w-full text-left">
-                      <span class="block truncate text-sm font-semibold text-neutral-950 hover:text-emerald-700 dark:text-white dark:hover:text-emerald-300">
+                      <span class="block truncate text-sm font-semibold text-neutral-950 hover:text-primary-700 dark:text-white dark:hover:text-primary-300">
                         {{ roleName(role) }}
                       </span>
                       <span class="mt-1 block truncate text-xs text-neutral-500 dark:text-neutral-400">#{{ role.id }}</span>
@@ -134,37 +134,31 @@
                     <span>{{ item.name }}</span>
                     <span class="text-xs font-normal text-neutral-400 dark:text-neutral-500">{{ item.code }}</span>
                   </span>
-                  <input
+                  <UInput
                     v-model="form.names[item.code]"
-                    class="mt-1 h-10 w-full rounded-md border border-neutral-200 bg-white px-3 text-sm text-neutral-950 outline-none transition focus:border-emerald-400 focus:ring-2 focus:ring-emerald-100 dark:border-neutral-700 dark:bg-neutral-950 dark:text-white dark:focus:border-emerald-500 dark:focus:ring-emerald-950"
+                    class="mt-1 w-full"
                     :disabled="saving"
-                  >
+                  />
                 </label>
               </div>
             </div>
 
-            <div class="grid gap-3 sm:grid-cols-[minmax(0,1fr)_180px]">
+            <div class="grid gap-3 sm:grid-cols-[minmax(0,1fr)_180px] sm:items-end">
               <label class="block">
                 <span class="text-sm font-medium text-neutral-700 dark:text-neutral-200">{{ $t('admin.iam.roles.form.level') }}</span>
-                <input v-model.number="form.level" type="number" class="mt-1 h-10 w-full rounded-md border border-neutral-200 bg-white px-3 text-sm text-neutral-950 outline-none transition focus:border-emerald-400 focus:ring-2 focus:ring-emerald-100 dark:border-neutral-700 dark:bg-neutral-950 dark:text-white dark:focus:border-emerald-500 dark:focus:ring-emerald-950" :disabled="saving">
+                <UInput v-model.number="form.level" type="number" class="mt-1 w-full" :disabled="saving" />
               </label>
 
-              <label class="block">
+              <div>
                 <span class="text-sm font-medium text-neutral-700 dark:text-neutral-200">{{ $t('admin.iam.roles.form.isStaff') }}</span>
-                <span
-                  class="mt-1 flex h-10 items-center justify-between gap-3 rounded-md border px-3 text-sm font-medium transition"
-                  :class="form.isStaff ? 'border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-900/70 dark:bg-emerald-950/30 dark:text-emerald-300' : 'border-neutral-200 bg-white text-neutral-600 dark:border-neutral-700 dark:bg-neutral-950 dark:text-neutral-300'"
+                <div
+                  class="mt-1 flex h-8 items-center justify-between gap-3 rounded-md border px-3 text-sm font-medium transition"
+                  :class="form.isStaff ? 'border-primary-200 bg-primary-50 text-primary-700 dark:border-primary-900/70 dark:bg-primary-950/30 dark:text-primary-300' : 'border-neutral-200 bg-white text-neutral-600 dark:border-neutral-700 dark:bg-neutral-950 dark:text-neutral-300'"
                 >
                   <span>{{ form.isStaff ? $t('admin.iam.roles.staff.yes') : $t('admin.iam.roles.staff.no') }}</span>
-                  <input
-                    v-model="form.isStaff"
-                    type="checkbox"
-                    class="peer sr-only"
-                    :disabled="saving"
-                  >
-                  <span class="relative h-5 w-9 rounded-full bg-neutral-200 transition-colors after:absolute after:left-0.5 after:top-0.5 after:size-4 after:rounded-full after:bg-white after:shadow-sm after:transition-transform peer-checked:bg-emerald-500 peer-checked:after:translate-x-4 peer-disabled:opacity-60 dark:bg-neutral-700" />
-                </span>
-              </label>
+                  <USwitch v-model="form.isStaff" size="sm" :disabled="saving" />
+                </div>
+              </div>
             </div>
 
             <div>
@@ -172,7 +166,7 @@
                 <span class="text-sm font-medium text-neutral-700 dark:text-neutral-200">{{ $t('admin.iam.roles.form.permissions') }}</span>
                 <span class="text-xs text-neutral-500 dark:text-neutral-400">{{ numberFormatter.format(form.permissions.length) }}</span>
               </div>
-              <div v-if="permissions.length" class="max-h-72 overflow-y-auto rounded-md border border-neutral-200 dark:border-neutral-700">
+              <div v-if="permissions.length" class="app-sticky-scroll max-h-72 overflow-y-auto rounded-md border border-neutral-200 dark:border-neutral-700">
                 <section
                   v-for="group in permissionGroups"
                   :key="group.key"

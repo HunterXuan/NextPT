@@ -13,12 +13,12 @@
                 <span class="text-sm font-medium text-neutral-700 dark:text-neutral-200">{{ $t('admin.site.messages.fields.receiverIds') }}</span>
                 <UBadge v-if="receiverCount > 0" color="neutral" variant="soft">{{ $t('admin.site.messages.receiverCount', { count: receiverCount }) }}</UBadge>
               </span>
-              <textarea v-model="form.receiverIds" rows="2" class="mt-1 w-full resize-y rounded-md border border-neutral-200 bg-white px-3 py-2 font-mono text-sm text-neutral-950 outline-none transition focus:border-primary-400 focus:ring-2 focus:ring-primary-100 dark:border-neutral-700 dark:bg-neutral-950 dark:text-white dark:focus:border-primary-500 dark:focus:ring-primary-950" :placeholder="$t('admin.site.messages.receiverPlaceholder')" />
+              <UTextarea v-model="form.receiverIds" :rows="2" class="mt-1 w-full" :ui="{ base: 'font-mono' }" :placeholder="$t('admin.site.messages.receiverPlaceholder')" />
             </label>
 
             <label class="block">
               <span class="text-sm font-medium text-neutral-700 dark:text-neutral-200">{{ $t('admin.site.messages.fields.title') }}</span>
-              <input v-model.trim="form.title" class="mt-1 h-10 w-full rounded-md border border-neutral-200 bg-white px-3 text-sm text-neutral-950 outline-none transition focus:border-primary-400 focus:ring-2 focus:ring-primary-100 dark:border-neutral-700 dark:bg-neutral-950 dark:text-white dark:focus:border-primary-500 dark:focus:ring-primary-950">
+              <UInput v-model.trim="form.title" class="mt-1 w-full" />
             </label>
 
             <div>
@@ -41,11 +41,11 @@
 
             <div class="grid gap-3 sm:grid-cols-[minmax(0,1fr)_130px]">
               <UFormField :label="$t('admin.site.messages.fields.targetType')">
-                <USelect v-model="form.targetType" class="w-full" size="lg" :ui="{ base: 'h-10 w-full' }" :items="messageTargetTypeOptions" value-key="value" />
+                <USelect v-model="form.targetType" class="w-full" :items="messageTargetTypeOptions" value-key="value" />
               </UFormField>
               <label class="block">
                 <span class="text-sm font-medium text-neutral-700 dark:text-neutral-200">{{ $t('admin.site.messages.fields.targetId') }}</span>
-                <input v-model.number="form.targetId" type="number" min="0" class="mt-1 h-10 w-full rounded-md border border-neutral-200 bg-white px-3 text-sm text-neutral-950 outline-none transition disabled:cursor-not-allowed disabled:bg-neutral-50 disabled:text-neutral-400 focus:border-primary-400 focus:ring-2 focus:ring-primary-100 dark:border-neutral-700 dark:bg-neutral-950 dark:text-white dark:disabled:bg-neutral-900 dark:disabled:text-neutral-600 dark:focus:border-primary-500 dark:focus:ring-primary-950" :disabled="form.targetType === noMessageTargetValue">
+                <UInput v-model.number="form.targetId" type="number" min="0" class="mt-1 w-full" :disabled="form.targetType === noMessageTargetValue" />
               </label>
             </div>
 
@@ -63,7 +63,11 @@
             <div class="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
               <h2 class="text-sm font-semibold text-neutral-950 dark:text-white">{{ $t('admin.site.messages.list') }}</h2>
               <form class="flex flex-wrap items-center gap-2" @submit.prevent="applyFilters">
-                <input v-model.trim="receiverFilter" inputmode="numeric" class="h-8 w-28 rounded-md border border-neutral-200 bg-white px-2.5 text-sm outline-none transition focus:border-primary-300 dark:border-neutral-700 dark:bg-neutral-950 dark:focus:border-primary-700" :placeholder="$t('admin.site.messages.filters.receiverId')">
+                <UInput v-model.trim="receiverFilter" inputmode="numeric" class="w-32" :placeholder="$t('admin.site.messages.filters.receiverId')">
+                  <template v-if="receiverFilter" #trailing>
+                    <UButton color="neutral" variant="link" size="xs" icon="i-lucide-x" :aria-label="$t('common.clear')" @click="receiverFilter = ''; applyFilters()" />
+                  </template>
+                </UInput>
                 <UTooltip :text="$t('admin.site.messages.filters.search')" :content="{ side: 'top', sideOffset: 8 }" :delay-duration="300">
                   <UButton type="submit" class="h-8" size="sm" color="neutral" variant="outline" icon="i-lucide-search" :loading="pending" :aria-label="$t('admin.site.messages.filters.search')" />
                 </UTooltip>
@@ -109,7 +113,7 @@
                 <tr
                   v-for="item in messages"
                   :key="item.id"
-                  class="group cursor-pointer border-b border-neutral-200 transition-colors last:border-b-0 hover:bg-neutral-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary-300 dark:border-neutral-800 dark:hover:bg-neutral-950/70 dark:focus-visible:ring-primary-700"
+                  class="group cursor-pointer border-b border-neutral-200 transition-colors odd:bg-white even:bg-neutral-50/50 last:border-b-0 hover:bg-primary-50/35 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary-300 dark:border-neutral-800 dark:odd:bg-neutral-900 dark:even:bg-neutral-950/35 dark:hover:bg-primary-950/20 dark:focus-visible:ring-primary-700"
                   role="button"
                   tabindex="0"
                   @click="openMessage(item)"

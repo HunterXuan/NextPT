@@ -1379,6 +1379,7 @@
       "title": "後台總覽",
       "stats": {
         "users": "使用者總數",
+        "reviews": "待審核種子",
         "reports": "待處理檢舉",
         "cheaters": "待處理作弊",
         "crons": "排程任務"

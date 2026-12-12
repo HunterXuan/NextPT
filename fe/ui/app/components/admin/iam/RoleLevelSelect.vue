@@ -2,8 +2,6 @@
   <USelect
     :model-value="selectedLevel"
     class="mt-1 w-full"
-    size="lg"
-    :ui="{ base: 'h-10 w-full' }"
     :items="selectOptions"
     value-key="value"
     :disabled="disabled || roles.length === 0"

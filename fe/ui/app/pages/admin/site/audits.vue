@@ -5,22 +5,22 @@
         <div class="border-b border-neutral-200 px-4 py-3 dark:border-neutral-800">
           <h2 class="text-sm font-semibold text-neutral-950 dark:text-white">{{ $t('admin.site.audits.list') }}</h2>
           <form class="mt-3 grid gap-2 md:grid-cols-2 xl:grid-cols-[130px_150px_170px_120px_minmax(280px,320px)_auto] xl:items-center" @submit.prevent="applyFilters">
-            <USelect v-model="filters.level" class="w-full" size="lg" :ui="{ base: 'h-9 w-full' }" :items="levelOptions" value-key="value" :aria-label="$t('admin.site.audits.filters.level')" />
-            <USelect v-model="filters.action" class="w-full" size="lg" :ui="{ base: 'h-9 w-full' }" :items="actionOptions" value-key="value" :aria-label="$t('admin.site.audits.filters.action')" />
-            <USelect v-model="filters.targetType" class="w-full" size="lg" :ui="{ base: 'h-9 w-full' }" :items="targetTypeOptions" value-key="value" :aria-label="$t('admin.site.audits.filters.targetType')" />
-            <input v-model.trim="filters.userId" inputmode="numeric" class="h-9 w-full rounded-md border border-neutral-200 bg-white px-3 text-sm outline-none transition focus:border-primary-300 dark:border-neutral-700 dark:bg-neutral-950 dark:focus:border-primary-700" :placeholder="$t('admin.site.audits.filters.userIdPlaceholder')" :aria-label="$t('admin.site.audits.filters.userId')">
-            <div class="flex h-9 min-w-0 items-center overflow-hidden rounded-md border border-neutral-200 bg-white transition focus-within:border-primary-300 dark:border-neutral-700 dark:bg-neutral-950 dark:focus-within:border-primary-700" :aria-label="`${$t('admin.site.audits.filters.startAt')} / ${$t('admin.site.audits.filters.endAt')}`" role="group">
-              <input v-model="filters.startAt" type="date" class="h-full min-w-0 flex-1 bg-transparent px-3 text-sm outline-none [color-scheme:light] dark:[color-scheme:dark]" :aria-label="$t('admin.site.audits.filters.startAt')">
+            <USelect v-model="filters.level" class="w-full" :items="levelOptions" value-key="value" :aria-label="$t('admin.site.audits.filters.level')" />
+            <USelect v-model="filters.action" class="w-full" :items="actionOptions" value-key="value" :aria-label="$t('admin.site.audits.filters.action')" />
+            <USelect v-model="filters.targetType" class="w-full" :items="targetTypeOptions" value-key="value" :aria-label="$t('admin.site.audits.filters.targetType')" />
+            <UInput v-model.trim="filters.userId" inputmode="numeric" class="w-full" :placeholder="$t('admin.site.audits.filters.userIdPlaceholder')" :aria-label="$t('admin.site.audits.filters.userId')" />
+            <div class="flex h-8 min-w-0 items-center overflow-hidden rounded-md border border-neutral-200 bg-white transition focus-within:border-primary-400 dark:border-neutral-700 dark:bg-neutral-950 dark:focus-within:border-primary-600" :aria-label="`${$t('admin.site.audits.filters.startAt')} / ${$t('admin.site.audits.filters.endAt')}`" role="group">
+              <input v-model="filters.startAt" type="date" class="h-full min-w-0 flex-1 bg-transparent px-2.5 text-sm outline-none [color-scheme:light] dark:[color-scheme:dark]" :aria-label="$t('admin.site.audits.filters.startAt')">
               <span class="h-4 w-px shrink-0 bg-neutral-200 dark:bg-neutral-700" />
-              <input v-model="filters.endAt" type="date" class="h-full min-w-0 flex-1 bg-transparent px-3 text-sm outline-none [color-scheme:light] dark:[color-scheme:dark]" :aria-label="$t('admin.site.audits.filters.endAt')">
+              <input v-model="filters.endAt" type="date" class="h-full min-w-0 flex-1 bg-transparent px-2.5 text-sm outline-none [color-scheme:light] dark:[color-scheme:dark]" :aria-label="$t('admin.site.audits.filters.endAt')">
             </div>
             <div class="flex items-center gap-2">
-              <button type="submit" class="inline-flex h-9 items-center justify-center rounded-md bg-neutral-950 px-3 text-sm font-medium text-white transition hover:bg-neutral-800 disabled:cursor-not-allowed disabled:opacity-60 dark:bg-white dark:text-neutral-950 dark:hover:bg-neutral-200" :disabled="pending">
+              <UButton type="submit" color="primary" :loading="pending">
                 {{ $t('admin.site.audits.filters.apply') }}
-              </button>
-              <button type="button" class="inline-flex h-9 items-center justify-center rounded-md border border-neutral-200 px-3 text-sm font-medium text-neutral-600 transition hover:bg-neutral-50 disabled:cursor-not-allowed disabled:opacity-60 dark:border-neutral-700 dark:text-neutral-300 dark:hover:bg-neutral-800" :disabled="pending || !hasFilters" @click="clearFilters">
+              </UButton>
+              <UButton type="button" color="neutral" variant="outline" :disabled="pending || !hasFilters" @click="clearFilters">
                 {{ $t('common.clear') }}
-              </button>
+              </UButton>
             </div>
           </form>
         </div>
@@ -51,7 +51,7 @@
               </tr>
             </thead>
             <tbody>
-              <tr v-for="item in audits" :key="item.id" class="border-b border-neutral-200 last:border-b-0 hover:bg-neutral-50 dark:border-neutral-800 dark:hover:bg-neutral-950/70">
+              <tr v-for="item in audits" :key="item.id" class="border-b border-neutral-200 odd:bg-white even:bg-neutral-50/50 last:border-b-0 hover:bg-primary-50/35 dark:border-neutral-800 dark:odd:bg-neutral-900 dark:even:bg-neutral-950/35 dark:hover:bg-primary-950/20">
                 <td class="px-4 py-3">
                   <div class="flex min-w-0 items-center gap-3">
                     <span class="flex size-9 shrink-0 items-center justify-center rounded-md bg-neutral-100 text-neutral-500 dark:bg-neutral-800 dark:text-neutral-300">

@@ -4,7 +4,11 @@
       <section class="overflow-hidden rounded-lg border border-neutral-200 bg-white dark:border-neutral-800 dark:bg-neutral-900">
         <header class="flex flex-wrap items-center justify-between gap-3 border-b border-neutral-200 px-4 py-3 dark:border-neutral-800">
           <h2 class="text-sm font-semibold">{{ t('trackerAdmin.title') }}</h2>
-          <UInput v-model="search" icon="i-lucide-search" :placeholder="t('trackerAdmin.search')" :aria-label="t('trackerAdmin.search')" class="w-full sm:w-56" />
+          <UInput v-model="search" icon="i-lucide-search" :placeholder="t('trackerAdmin.search')" :aria-label="t('trackerAdmin.search')" class="w-full sm:w-56">
+            <template v-if="search" #trailing>
+              <UButton color="neutral" variant="link" size="xs" icon="i-lucide-x" :aria-label="t('common.clear')" @click="() => { search = '' }" />
+            </template>
+          </UInput>
         </header>
         <p v-if="pending" class="px-4 py-12 text-center text-sm text-muted">{{ t('trackerAdmin.loading') }}</p>
         <div v-else-if="loadError" class="space-y-3 px-4 py-8 text-center">
@@ -18,7 +22,7 @@
               <tr><th class="w-[48%] px-4 py-3">{{ t('trackerAdmin.family') }}</th><th class="w-[30%] px-4 py-3">{{ t('trackerAdmin.peerPattern') }}</th><th class="w-[22%] px-4 py-3 text-center">{{ t('trackerAdmin.status') }}</th></tr>
             </thead>
             <tbody>
-              <tr v-for="rule in visibleRules" :key="rule.id" class="cursor-pointer border-b border-neutral-200 last:border-0 hover:bg-neutral-50 dark:border-neutral-800 dark:hover:bg-neutral-950" :class="{ 'app-selected': selectedId === rule.id }" role="button" tabindex="0" :aria-selected="selectedId === rule.id" @click="select(rule)" @keydown.enter.prevent="select(rule)" @keydown.space.prevent="select(rule)">
+              <tr v-for="rule in visibleRules" :key="rule.id" class="cursor-pointer border-b border-neutral-200 last:border-0 odd:bg-white even:bg-neutral-50/50 hover:bg-primary-50/35 dark:border-neutral-800 dark:odd:bg-neutral-900 dark:even:bg-neutral-950/35 dark:hover:bg-primary-950/20" :class="{ 'app-selected': selectedId === rule.id }" role="button" tabindex="0" :aria-selected="selectedId === rule.id" @click="select(rule)" @keydown.enter.prevent="select(rule)" @keydown.space.prevent="select(rule)">
                 <td class="px-4 py-3"><span class="block truncate font-medium hover:text-primary">{{ rule.family }}</span></td>
                 <td class="px-4 py-3"><span class="block truncate font-mono text-muted">{{ rule.peerIdPattern || '-' }}</span></td>
                 <td class="px-4 py-3 text-center"><UBadge :color="rule.enabled ? 'success' : 'neutral'" variant="soft">{{ t(rule.enabled ? 'trackerAdmin.enabled' : 'trackerAdmin.disabled') }}</UBadge></td>
@@ -34,9 +38,9 @@
           <UTooltip :text="t('trackerAdmin.create')"><UButton icon="i-lucide-plus" color="neutral" variant="soft" :aria-label="t('trackerAdmin.create')" :disabled="saving" @click="startCreate" /></UTooltip>
         </header>
         <form class="space-y-4 p-4" @submit.prevent="save">
-          <UFormField :label="t('trackerAdmin.family')" required><UInput v-model="form.family" class="w-full" size="lg" :maxlength="60" required :disabled="saving" /></UFormField>
-          <UFormField :label="t('trackerAdmin.peerPattern')"><UInput v-model="form.peerIdPattern" class="w-full" size="lg" :maxlength="200" placeholder="^-qB" :disabled="saving" /></UFormField>
-          <UFormField :label="t('trackerAdmin.pattern')"><UInput v-model="form.agentPattern" class="w-full" size="lg" :maxlength="200" placeholder="^qBittorrent/" :disabled="saving" /></UFormField>
+          <UFormField :label="t('trackerAdmin.family')" required><UInput v-model="form.family" class="w-full" :maxlength="60" required :disabled="saving" /></UFormField>
+          <UFormField :label="t('trackerAdmin.peerPattern')"><UInput v-model="form.peerIdPattern" class="w-full" :maxlength="200" placeholder="^-qB" :disabled="saving" /></UFormField>
+          <UFormField :label="t('trackerAdmin.pattern')"><UInput v-model="form.agentPattern" class="w-full" :maxlength="200" placeholder="^qBittorrent/" :disabled="saving" /></UFormField>
           <UFormField :label="t('trackerAdmin.comment')"><UTextarea v-model="form.comment" class="w-full" :maxlength="200" :rows="3" :disabled="saving" /></UFormField>
           <USwitch v-model="form.enabled" :label="t('trackerAdmin.enabled')" :disabled="saving" />
           <AdminTrackerClientExceptionsEditor v-model="form.exceptions" :disabled="saving" />

@@ -8,17 +8,25 @@
         </div>
       </div>
 
-      <div v-if="dashboardStats.length" class="mb-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        <div v-for="stat in dashboardStats" :key="stat.key" class="rounded-lg border border-neutral-200 bg-white px-4 py-3 dark:border-neutral-800 dark:bg-neutral-900">
+      <div v-if="dashboardStats.length" class="mb-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
+        <NuxtLink
+          v-for="stat in dashboardStats"
+          :key="stat.key"
+          :to="localePath(stat.to)"
+          class="group rounded-lg border border-neutral-200 bg-white px-4 py-3 transition hover:border-primary-300 hover:bg-primary-50/40 dark:border-neutral-800 dark:bg-neutral-900 dark:hover:border-primary-800 dark:hover:bg-primary-950/20"
+        >
           <div class="flex items-center justify-between gap-3">
             <p class="text-xs font-medium text-neutral-500 dark:text-neutral-400">{{ stat.label }}</p>
-            <UIcon :name="stat.icon" class="size-4 text-neutral-400" />
+            <UIcon :name="stat.icon" class="size-4 text-neutral-400 transition group-hover:text-primary-600 dark:group-hover:text-primary-300" />
           </div>
-          <p class="mt-2 text-2xl font-semibold text-neutral-950 dark:text-white">
-            <span v-if="dashboardPending" class="inline-block h-7 w-16 animate-pulse rounded bg-neutral-200 dark:bg-neutral-800" />
-            <span v-else>{{ numberFormatter.format(stat.value) }}</span>
-          </p>
-        </div>
+          <div class="mt-2 flex items-baseline justify-between gap-2">
+            <p class="text-2xl font-semibold tabular-nums text-neutral-950 dark:text-white">
+              <span v-if="dashboardPending" class="inline-block h-7 w-16 animate-pulse rounded bg-neutral-200 dark:bg-neutral-800" />
+              <span v-else :class="stat.alert && stat.value > 0 ? 'text-amber-600 dark:text-amber-400' : ''">{{ numberFormatter.format(stat.value) }}</span>
+            </p>
+            <UIcon name="i-lucide-arrow-up-right" class="size-3.5 text-neutral-300 transition group-hover:text-primary-500 dark:text-neutral-700 dark:group-hover:text-primary-400" />
+          </div>
+        </NuxtLink>
       </div>
 
       <div v-if="adminEntryCards.length" class="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
@@ -47,6 +55,8 @@
 </template>
 
 <script setup lang="ts">
+import { TorrentStatus } from '~/composables/useCatalogTorrents'
+
 definePageMeta({
   layout: 'admin',
   middleware: 'admin'
@@ -60,6 +70,7 @@ const adminApi = useAdmin()
 const dashboardPending = ref(false)
 const dashboard = reactive({
   users: 0,
+  reviews: 0,
   reports: 0,
   cheaters: 0,
   crons: 0
@@ -67,10 +78,11 @@ const dashboard = reactive({
 
 const numberFormatter = computed(() => new Intl.NumberFormat())
 const dashboardStats = computed(() => compactDashboardItems([
-  hasPermission(Permission.AdminIamUserManage) ? { key: 'users', label: t('admin.dashboard.stats.users'), icon: 'i-lucide-users', value: dashboard.users } : null,
-  hasPermission(Permission.AdminModReportManage) ? { key: 'reports', label: t('admin.dashboard.stats.reports'), icon: 'i-lucide-flag', value: dashboard.reports } : null,
-  hasPermission(Permission.AdminModCheaterManage) ? { key: 'cheaters', label: t('admin.dashboard.stats.cheaters'), icon: 'i-lucide-radar', value: dashboard.cheaters } : null,
-  hasPermission(Permission.AdminSysCronManage) ? { key: 'crons', label: t('admin.dashboard.stats.crons'), icon: 'i-lucide-clock-3', value: dashboard.crons } : null
+  hasPermission(Permission.AdminIamUserManage) ? { key: 'users', label: t('admin.dashboard.stats.users'), icon: 'i-lucide-users', value: dashboard.users, to: '/admin/iam/users', alert: false } : null,
+  hasPermission(Permission.AdminCatalogTorrentManage) ? { key: 'reviews', label: t('admin.dashboard.stats.reviews'), icon: 'i-lucide-clipboard-check', value: dashboard.reviews, to: '/admin/catalog/reviews', alert: true } : null,
+  hasPermission(Permission.AdminModReportManage) ? { key: 'reports', label: t('admin.dashboard.stats.reports'), icon: 'i-lucide-flag', value: dashboard.reports, to: '/admin/mod/reports', alert: true } : null,
+  hasPermission(Permission.AdminModCheaterManage) ? { key: 'cheaters', label: t('admin.dashboard.stats.cheaters'), icon: 'i-lucide-radar', value: dashboard.cheaters, to: '/admin/mod/cheaters', alert: true } : null,
+  hasPermission(Permission.AdminSysCronManage) ? { key: 'crons', label: t('admin.dashboard.stats.crons'), icon: 'i-lucide-clock-3', value: dashboard.crons, to: '/admin/sys/crons', alert: false } : null
 ]))
 const adminEntryCards = computed(() => compactDashboardItems([
   hasAnyPermission(Permission.AdminCatalogTorrentManage, Permission.AdminCatalogCategoryManage, Permission.AdminCatalogTagManage)
@@ -182,13 +194,15 @@ onMounted(loadDashboard)
 async function loadDashboard() {
   dashboardPending.value = true
   try {
-    const [users, reports, cheaters, crons] = await Promise.all([
+    const [users, reviews, reports, cheaters, crons] = await Promise.all([
       hasPermission(Permission.AdminIamUserManage) ? adminApi.listIamUsers({ page: 1, size: 1 }).catch(() => ({ total: 0 })) : Promise.resolve({ total: 0 }),
+      hasPermission(Permission.AdminCatalogTorrentManage) ? adminApi.listCatalogTorrentReviews({ page: 1, size: 1, status: TorrentStatus.Pending }).catch(() => ({ total: 0 })) : Promise.resolve({ total: 0 }),
       hasPermission(Permission.AdminModReportManage) ? adminApi.listModReports({ page: 1, size: 1, status: 0 }).catch(() => ({ total: 0 })) : Promise.resolve({ total: 0 }),
       hasPermission(Permission.AdminModCheaterManage) ? adminApi.listModCheaters({ page: 1, size: 1, status: 0 }).catch(() => ({ total: 0 })) : Promise.resolve({ total: 0 }),
       hasPermission(Permission.AdminSysCronManage) ? adminApi.listSysCrons().catch(() => ({ list: [] })) : Promise.resolve({ list: [] })
     ])
     dashboard.users = users.total || 0
+    dashboard.reviews = reviews.total || 0
     dashboard.reports = reports.total || 0
     dashboard.cheaters = cheaters.total || 0
     dashboard.crons = crons.list?.length || 0

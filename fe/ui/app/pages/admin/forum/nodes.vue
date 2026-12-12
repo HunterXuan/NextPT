@@ -74,7 +74,7 @@
                   v-for="node in nodes"
                   :key="node.id"
                   class="cursor-pointer border-b border-neutral-200 transition-colors last:border-b-0 dark:border-neutral-800"
-                  :class="selectedId === node.id ? 'bg-cyan-50/70 dark:bg-cyan-950/30' : 'hover:bg-neutral-50 dark:hover:bg-neutral-950/70'"
+                  :class="selectedId === node.id ? 'bg-primary-50/70 dark:bg-primary-950/30' : 'odd:bg-white even:bg-neutral-50/50 hover:bg-primary-50/35 dark:odd:bg-neutral-900 dark:even:bg-neutral-950/35 dark:hover:bg-primary-950/20'"
                   role="button"
                   tabindex="0"
                   @click="selectNode(node)"
@@ -83,7 +83,7 @@
                 >
                   <td class="px-3 py-2.5 align-middle">
                     <div class="block max-w-full text-left">
-                      <span class="block truncate text-sm font-semibold text-neutral-950 hover:text-cyan-700 dark:text-white dark:hover:text-cyan-300">
+                      <span class="block truncate text-sm font-semibold text-neutral-950 hover:text-primary-700 dark:text-white dark:hover:text-primary-300">
                         {{ nodeName(node) }}
                       </span>
                       <span class="mt-1 block truncate text-xs text-neutral-500 dark:text-neutral-400">
@@ -145,8 +145,6 @@
                   <USelect
                     v-model="form.categoryId"
                     class="mt-1 w-full"
-                    size="lg"
-                    :ui="{ base: 'h-10 w-full' }"
                     :items="categoryOptions"
                     value-key="value"
                     :disabled="saving || categories.length === 0"
@@ -155,21 +153,21 @@
 
                 <label class="block">
                   <span class="text-sm font-medium text-neutral-700 dark:text-neutral-200">{{ $t('admin.forum.nodes.form.slug') }}</span>
-                  <input
+                  <UInput
                     v-model="form.slug"
-                    class="mt-1 h-10 w-full rounded-md border border-neutral-200 bg-white px-3 text-sm text-neutral-950 outline-none transition focus:border-cyan-400 focus:ring-2 focus:ring-cyan-100 dark:border-neutral-700 dark:bg-neutral-950 dark:text-white dark:focus:border-cyan-500 dark:focus:ring-cyan-950"
+                    class="mt-1 w-full"
                     :disabled="saving"
-                  >
+                  />
                 </label>
 
                 <label class="block">
                   <span class="text-sm font-medium text-neutral-700 dark:text-neutral-200">{{ $t('admin.forum.nodes.form.sortOrder') }}</span>
-                  <input
+                  <UInput
                     v-model.number="form.sortOrder"
                     type="number"
-                    class="mt-1 h-10 w-full rounded-md border border-neutral-200 bg-white px-3 text-sm text-neutral-950 outline-none transition focus:border-cyan-400 focus:ring-2 focus:ring-cyan-100 dark:border-neutral-700 dark:bg-neutral-950 dark:text-white dark:focus:border-cyan-500 dark:focus:ring-cyan-950"
+                    class="mt-1 w-full"
                     :disabled="saving"
-                  >
+                  />
                 </label>
               </div>
             </div>
@@ -187,11 +185,11 @@
                     <span>{{ item.name }}</span>
                     <span class="text-xs font-normal text-neutral-400 dark:text-neutral-500">{{ item.code }}</span>
                   </span>
-                  <input
+                  <UInput
                     v-model="form.names[item.code]"
-                    class="mt-1 h-10 w-full rounded-md border border-neutral-200 bg-white px-3 text-sm text-neutral-950 outline-none transition focus:border-cyan-400 focus:ring-2 focus:ring-cyan-100 dark:border-neutral-700 dark:bg-neutral-950 dark:text-white dark:focus:border-cyan-500 dark:focus:ring-cyan-950"
+                    class="mt-1 w-full"
                     :disabled="saving"
-                  >
+                  />
                 </label>
               </div>
             </div>
@@ -206,10 +204,10 @@
                     <span>{{ item.name }}</span>
                     <span class="text-xs font-normal text-neutral-400 dark:text-neutral-500">{{ item.code }}</span>
                   </span>
-                  <textarea
+                  <UTextarea
                     v-model="form.descs[item.code]"
-                    rows="3"
-                    class="mt-1 w-full resize-none rounded-md border border-neutral-200 bg-white px-3 py-2 text-sm text-neutral-950 outline-none transition focus:border-cyan-400 focus:ring-2 focus:ring-cyan-100 dark:border-neutral-700 dark:bg-neutral-950 dark:text-white dark:focus:border-cyan-500 dark:focus:ring-cyan-950"
+                    :rows="3"
+                    class="mt-1 w-full"
                     :disabled="saving"
                   />
                 </label>
@@ -234,12 +232,12 @@
 
             <label class="block">
               <span class="text-sm font-medium text-neutral-700 dark:text-neutral-200">{{ $t('admin.forum.nodes.form.moderators') }}</span>
-              <input
+              <UInput
                 v-model="form.moderators"
-                class="mt-1 h-10 w-full rounded-md border border-neutral-200 bg-white px-3 text-sm text-neutral-950 outline-none transition focus:border-cyan-400 focus:ring-2 focus:ring-cyan-100 dark:border-neutral-700 dark:bg-neutral-950 dark:text-white dark:focus:border-cyan-500 dark:focus:ring-cyan-950"
+                class="mt-1 w-full"
                 :disabled="saving"
                 placeholder="1,2,3"
-              >
+              />
             </label>
 
             <p v-if="formError" class="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700 dark:border-red-900 dark:bg-red-950/40 dark:text-red-200">

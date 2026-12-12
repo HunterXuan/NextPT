@@ -42,8 +42,8 @@
                 <tr
                   v-for="item in messages"
                   :key="item.id"
-                  class="cursor-pointer border-b border-neutral-200 transition last:border-b-0 hover:bg-neutral-50 dark:border-neutral-800 dark:hover:bg-neutral-950/70"
-                  :class="selectedMessageId === item.id ? 'bg-primary-50/70 dark:bg-primary-950/30' : ''"
+                  class="cursor-pointer border-b border-neutral-200 transition last:border-b-0 dark:border-neutral-800"
+                  :class="selectedMessageId === item.id ? 'bg-primary-50/70 dark:bg-primary-950/30' : 'odd:bg-white even:bg-neutral-50/50 hover:bg-primary-50/35 dark:odd:bg-neutral-900 dark:even:bg-neutral-950/35 dark:hover:bg-primary-950/20'"
                   @click="selectedMessageId = item.id"
                 >
                   <td class="px-4 py-3">
@@ -72,7 +72,7 @@
           />
         </section>
 
-        <section class="overflow-hidden rounded-lg border border-neutral-200 bg-white dark:border-neutral-800 dark:bg-neutral-900 xl:sticky xl:top-20 xl:self-start">
+        <section class="app-sticky-scroll overflow-y-auto rounded-lg border border-neutral-200 bg-white dark:border-neutral-800 dark:bg-neutral-900 xl:sticky xl:top-20 xl:max-h-[calc(100vh-6rem)] xl:self-start">
           <div v-if="!selectedMessage" class="flex min-h-[360px] flex-col items-center justify-center px-6 py-12 text-center">
             <span class="flex size-12 items-center justify-center rounded-lg bg-neutral-100 text-neutral-400 dark:bg-neutral-800 dark:text-neutral-500"><UIcon name="i-lucide-mouse-pointer-2" class="size-5" /></span>
             <h2 class="mt-4 text-sm font-semibold text-neutral-950 dark:text-white">{{ $t('admin.mod.staffMessages.select') }}</h2>
