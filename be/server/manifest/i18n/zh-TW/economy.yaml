@@ -17,3 +17,6 @@ economy.shop.product_disabled: 此商品目前不可兌換
 economy.shop.product_not_found: 商城商品不存在
 economy.shop.product_not_implemented: 此商品類型尚未開放兌換
 economy.shop.query_orders_failed: 取得商城兌換記錄失敗
+economy.checkin.disabled: 每日簽到目前已關閉
+economy.checkin.already_checked_in: 今日已簽到，請明天再來
+economy.checkin.remark: 每日簽到獎勵（連簽 %d 天）

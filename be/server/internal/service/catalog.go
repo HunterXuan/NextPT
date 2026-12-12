@@ -63,6 +63,8 @@ type (
 		UpdateImdbRating(ctx context.Context, imdbId string, rating float64) error
 		UpdateDoubanRating(ctx context.Context, doubanId string, rating float64) error
 		UpdateBangumiRating(ctx context.Context, bangumiId string, rating float64) error
+		// ListTmdbMetaCandidates 单表查询已绑定 TMDB 的元数据记录（按 torrent_id 倒序），不做 JOIN
+		ListTmdbMetaCandidates(ctx context.Context, limit int) ([]entity.CatalogTorrentMeta, error)
 	}
 	ICatalogMetadataUsecase interface {
 		Search(ctx context.Context, actor *model.Actor, in catalogin.TorrentMetadataSearchInp) (*catalogout.TorrentMetadataSearchOut, error)

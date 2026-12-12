@@ -17,3 +17,6 @@ economy.shop.product_disabled: 该商品当前不可兑换
 economy.shop.product_not_found: 商城商品不存在
 economy.shop.product_not_implemented: 该商品类型暂未开放兑换
 economy.shop.query_orders_failed: 获取商城兑换记录失败
+economy.checkin.disabled: 每日签到当前已关闭
+economy.checkin.already_checked_in: 今日已签到，请明天再来
+economy.checkin.remark: 每日签到奖励（连签 %d 天）

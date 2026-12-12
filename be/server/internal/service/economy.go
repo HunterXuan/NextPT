@@ -23,6 +23,10 @@ type (
 		InsertBonusLog(ctx context.Context, log entity.EconomyBonusLog) error
 		CalculateBonusForPeers(peers []economyin.BonusPeerSnapshot, torrentMap map[uint64]economyin.BonusTorrentSnapshot, config economyin.BonusFormulaConfig, now time.Time) float64
 		QueryBonusLogs(ctx context.Context, userId uint64, action string, page int, size int) ([]entity.EconomyBonusLog, int, error)
+		// ListUserActionPeriods 按 period 倒序返回用户指定 action 的最近若干条记录（用于每日签到统计连签天数）
+		ListUserActionPeriods(ctx context.Context, userId uint64, action string, limit int) ([]entity.EconomyBonusLog, error)
+		// CountUserActionLogs 返回用户指定 action 的累计记录数
+		CountUserActionLogs(ctx context.Context, userId uint64, action string) (int, error)
 	}
 	IEconomyBonusUsecase interface {
 		ListMyBonusLogs(ctx context.Context, actor *model.Actor, in economyin.BonusLogsInp) (*economyout.BonusLogsOut, error)
@@ -33,6 +37,10 @@ type (
 		DistributeBonusPoints(ctx context.Context) error
 		// CalculateHourlyBonus 计算指定用户当前每小时可获得魔力值
 		CalculateHourlyBonus(ctx context.Context, userId uint64) (float64, error)
+	}
+	IEconomyCheckinUsecase interface {
+		GetStatus(ctx context.Context, userId uint64) (*economyout.DailyCheckinStatusOut, error)
+		Checkin(ctx context.Context, userId uint64) (*economyout.DailyCheckinStatusOut, error)
 	}
 	IEconomyRewardDomain interface {
 		InsertRewardRecord(ctx context.Context, record entity.EconomyRewardRecord) error
@@ -54,11 +62,12 @@ type (
 )
 
 var (
-	localEconomyBonusDomain  IEconomyBonusDomain
-	localEconomyBonusUsecase IEconomyBonusUsecase
-	localEconomyRewardDomain IEconomyRewardDomain
-	localEconomyShopDomain   IEconomyShopDomain
-	localEconomyShopUsecase  IEconomyShopUsecase
+	localEconomyBonusDomain    IEconomyBonusDomain
+	localEconomyBonusUsecase   IEconomyBonusUsecase
+	localEconomyCheckinUsecase IEconomyCheckinUsecase
+	localEconomyRewardDomain   IEconomyRewardDomain
+	localEconomyShopDomain     IEconomyShopDomain
+	localEconomyShopUsecase    IEconomyShopUsecase
 )
 
 func EconomyBonusDomain() IEconomyBonusDomain {
@@ -81,6 +90,17 @@ func EconomyBonusUsecase() IEconomyBonusUsecase {
 
 func RegisterEconomyBonusUsecase(i IEconomyBonusUsecase) {
 	localEconomyBonusUsecase = i
+}
+
+func EconomyCheckinUsecase() IEconomyCheckinUsecase {
+	if localEconomyCheckinUsecase == nil {
+		panic("implement not found for interface IEconomyCheckinUsecase, forgot register?")
+	}
+	return localEconomyCheckinUsecase
+}
+
+func RegisterEconomyCheckinUsecase(i IEconomyCheckinUsecase) {
+	localEconomyCheckinUsecase = i
 }
 
 func EconomyRewardDomain() IEconomyRewardDomain {

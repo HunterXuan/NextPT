@@ -17,3 +17,6 @@ economy.shop.product_disabled: This product is currently unavailable
 economy.shop.product_not_found: Shop product not found
 economy.shop.product_not_implemented: This product type is not available yet
 economy.shop.query_orders_failed: Failed to get shop order history
+economy.checkin.disabled: Daily check-in is currently disabled
+economy.checkin.already_checked_in: You have already checked in today
+economy.checkin.remark: Daily check-in reward (%d-day streak)

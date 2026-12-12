@@ -61,6 +61,8 @@ type (
 		KeyTrackerAnnounceDedup(ctx context.Context, digest string) string
 		KeyTrackerDlqCounts(ctx context.Context) string
 		KeyTrackerAnnounceQueueDlq(ctx context.Context) string
+		KeyEconomyDailyPickPool(ctx context.Context) string
+		KeyEconomyDailyCheckinResult(ctx context.Context, date string, userId uint64) string
 	}
 	ISysCron interface {
 		// Start 启动所有系统定时任务，在全局 Init 中调用

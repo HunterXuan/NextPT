@@ -215,3 +215,22 @@ func (s *sCatalogMetadataDomain) UpdateBangumiRating(ctx context.Context, bangum
 		Update()
 	return err
 }
+
+// ListTmdbMetaCandidates 单表查询已绑定 TMDB 的元数据记录（按 torrent_id 倒序），不做 JOIN
+func (s *sCatalogMetadataDomain) ListTmdbMetaCandidates(ctx context.Context, limit int) ([]entity.CatalogTorrentMeta, error) {
+	if limit <= 0 {
+		limit = 500
+	}
+	cols := dao.CatalogTorrentMeta.Columns()
+	var rows []entity.CatalogTorrentMeta
+	err := dao.CatalogTorrentMeta.Ctx(ctx).
+		Fields(cols.TorrentId, cols.TmdbId, cols.TmdbType).
+		Where(cols.TmdbId+" != ?", "").
+		OrderDesc(cols.TorrentId).
+		Limit(limit).
+		Scan(&rows)
+	if err != nil {
+		return nil, err
+	}
+	return rows, nil
+}

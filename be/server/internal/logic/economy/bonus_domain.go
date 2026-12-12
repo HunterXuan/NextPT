@@ -155,3 +155,30 @@ func (s *sEconomyBonusDomain) QueryBonusLogs(ctx context.Context, userId uint64,
 	err = m.Page(page, size).OrderDesc(dao.EconomyBonusLog.Columns().CreatedAt).Scan(&logs)
 	return logs, total, err
 }
+
+// ListUserActionPeriods 按 period 倒序返回用户指定 action 的最近若干条记录（用于每日签到统计连签天数）
+func (s *sEconomyBonusDomain) ListUserActionPeriods(ctx context.Context, userId uint64, action string, limit int) ([]entity.EconomyBonusLog, error) {
+	if limit <= 0 {
+		limit = 365
+	}
+	cols := dao.EconomyBonusLog.Columns()
+	var logs []entity.EconomyBonusLog
+	err := dao.EconomyBonusLog.Ctx(ctx).
+		Fields(cols.Period, cols.Amount, cols.BalanceAfter, cols.CreatedAt).
+		Where(cols.UserId, userId).
+		Where(cols.Action, action).
+		WhereNotNull(cols.Period).
+		OrderDesc(cols.Period).
+		Limit(limit).
+		Scan(&logs)
+	return logs, err
+}
+
+// CountUserActionLogs 返回用户指定 action 的累计记录数
+func (s *sEconomyBonusDomain) CountUserActionLogs(ctx context.Context, userId uint64, action string) (int, error) {
+	cols := dao.EconomyBonusLog.Columns()
+	return dao.EconomyBonusLog.Ctx(ctx).
+		Where(cols.UserId, userId).
+		Where(cols.Action, action).
+		Count()
+}

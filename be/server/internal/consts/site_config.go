@@ -75,7 +75,10 @@ const (
 	SiteConfigCatalogNewTorrentPromotion = "catalog.new_torrent_promotion"
 )
 
-const SiteConfigEconomyShopProducts = "economy.shop_products"
+const (
+	SiteConfigEconomyShopProducts = "economy.shop_products"
+	SiteConfigEconomyDailyCheckin = "economy.daily_checkin"
+)
 
 const (
 	SiteConfigSiteMaintenanceEnabled = "site.maintenance_enabled"
@@ -244,5 +247,11 @@ var SiteConfigDefaults = map[string]any{
 			"sortOrder": 40,
 			"options":   map[string]any{"durationDays": 30},
 		},
+	},
+	SiteConfigEconomyDailyCheckin: map[string]any{
+		"enabled":       true,
+		"baseBonus":     10.0,
+		"luckStep":      2.0,
+		"maxDailyBonus": 30.0,
 	},
 }

@@ -388,6 +388,25 @@
         "description": "创建账号后，你可以浏览资源、收藏内容、参与讨论，并从第一次下载开始成为分享循环的一部分。"
       }
     },
+    "checkin": {
+      "title": "每日签到",
+      "streak": "连签 {days} 天",
+      "total": "累计 {days} 天",
+      "blindBoxTitle": "今日推荐盲盒待开启",
+      "blindBoxHint": "签到领魔力，同时揭晓你的今日专属推荐资源。",
+      "action": "立即签到",
+      "checkedInToday": "今日已签 · +{bonus} 魔力",
+      "dailyPickTitle": "今日专属盲盒推荐",
+      "viewTorrent": "去挑资源 →",
+      "viewTorrentAction": "去挑资源",
+      "resourceCount": "站内共 {count} 个资源",
+      "typeMovie": "电影",
+      "typeTv": "剧集",
+      "modalTitle": "签到成功",
+      "bonusUnit": "魔力",
+      "modalClose": "收下啦",
+      "successToast": "签到成功，获得 +{bonus} 魔力"
+    },
     "member": {
       "welcome": "欢迎回来，{name}",
       "welcomeSubtitle": "在 {siteName} 发现新资源、保持做种，并与大家轻松交流。",
@@ -2117,7 +2136,8 @@
             "new_torrent_promotion": "新种自动优惠"
           },
           "economy": {
-            "shop_products": "商城商品"
+            "shop_products": "商城商品",
+            "daily_checkin": "每日签到"
           },
           "site": {
             "maintenance_enabled": "维护模式",
@@ -2150,7 +2170,8 @@
             "new_torrent_promotion": "新发布种子的自动优惠规则，支持按体积匹配并按权重随机抽取。"
           },
           "economy": {
-            "shop_products": "魔力商城的商品、价格、排序和履约选项配置。"
+            "shop_products": "魔力商城的商品、价格、排序和履约选项配置。",
+            "daily_checkin": "每日签到的开关、基础魔力、连签运气步长及单日最多可得魔力上限配置。"
           },
           "site": {
             "maintenance_enabled": "启用后，普通用户暂时无法访问站点 API；工作人员和 Tracker 服务不受影响。",
@@ -2758,6 +2779,7 @@
         "request_refund": "请求奖励退回",
         "shop_purchase": "商城兑换",
         "task_reward": "任务奖励",
+        "daily_checkin": "每日签到",
         "forum_topic": "论坛主题",
         "forum_reply": "论坛回复"
       },

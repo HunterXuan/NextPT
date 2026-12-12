@@ -12,6 +12,8 @@
           <aside class="space-y-4">
             <HomeMemberOverviewCard :claimable-task-count="claimableTaskCount" />
 
+            <HomeDailyCheckinCard />
+
             <SiteChatBox
               v-if="hasPermission(Permission.SiteChatMessageRead)"
               :can-send="hasPermission(Permission.SiteChatMessageCreate)"

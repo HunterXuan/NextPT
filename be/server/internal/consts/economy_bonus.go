@@ -10,6 +10,7 @@ const (
 	EconomyBonusActionRequestRefund    = "request_refund"
 	EconomyBonusActionShopPurchase     = "shop_purchase"
 	EconomyBonusActionTaskReward       = "task_reward"
+	EconomyBonusActionDailyCheckin     = "daily_checkin"
 )
 
 const (

@@ -28,6 +28,28 @@ export interface HourlyBonusOut {
   hourlyBonus: number
 }
 
+export interface DailyCheckinPick {
+  tmdbId: string
+  tmdbType: string
+  title: string
+  year: string
+  overview: string
+  posterUrl: string
+  rating: number
+  torrentCount: number
+}
+
+export interface DailyCheckinStatusOut {
+  enabled: boolean
+  checkedIn: boolean
+  date: string
+  streakDays: number
+  totalDays: number
+  todayReward: number
+  balanceAfter?: number
+  dailyPick?: DailyCheckinPick | null
+}
+
 export interface ShopProduct {
   key: string
   type: string
@@ -83,6 +105,16 @@ export function useEconomy() {
     return await fetchApi<HourlyBonusOut>('/api/economy/users/me/hourly-bonus')
   }
 
+  async function getDailyCheckin() {
+    return await fetchApi<DailyCheckinStatusOut>('/api/economy/users/me/checkin')
+  }
+
+  async function doDailyCheckin() {
+    return await fetchApi<DailyCheckinStatusOut>('/api/economy/users/me/checkin', {
+      method: 'POST'
+    })
+  }
+
   async function listShopProducts() {
     return await fetchApi<ShopProductListOut>('/api/economy/shop/products')
   }
@@ -103,6 +135,8 @@ export function useEconomy() {
   return {
     listBonusLogs,
     getHourlyBonus,
+    getDailyCheckin,
+    doDailyCheckin,
     listShopProducts,
     createShopOrder,
     listShopOrders

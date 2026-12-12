@@ -307,3 +307,11 @@ func (s *sSysCache) KeyTrackerDlqCounts(ctx context.Context) string {
 func (s *sSysCache) KeyTrackerAnnounceQueueDlq(ctx context.Context) string {
 	return s.prefixTrackerAnnounceQueue + "_dlq"
 }
+
+func (s *sSysCache) KeyEconomyDailyPickPool(ctx context.Context) string {
+	return s.prefix + "economy:checkin:daily_pick_pool"
+}
+
+func (s *sSysCache) KeyEconomyDailyCheckinResult(ctx context.Context, date string, userId uint64) string {
+	return fmt.Sprintf("%seconomy:checkin:daily:%s:%d", s.prefix, date, userId)
+}

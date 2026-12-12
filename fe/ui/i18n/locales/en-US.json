@@ -388,6 +388,25 @@
         "description": "After creating an account, you can browse resources, save favorites, join discussions, and become part of the sharing cycle from your first download."
       }
     },
+    "checkin": {
+      "title": "Daily Check-in",
+      "streak": "{days}-day streak",
+      "total": "{days} total",
+      "blindBoxTitle": "Today's Mystery Pick",
+      "blindBoxHint": "Check in to claim bonus points and reveal your personal pick for today.",
+      "action": "Check in",
+      "checkedInToday": "Checked in · +{bonus} Bonus",
+      "dailyPickTitle": "Your Pick Today",
+      "viewTorrent": "Browse →",
+      "viewTorrentAction": "Browse Torrents",
+      "resourceCount": "{count} torrent(s) available",
+      "typeMovie": "Movie",
+      "typeTv": "Series",
+      "modalTitle": "Check-in Complete",
+      "bonusUnit": "Bonus",
+      "modalClose": "Awesome",
+      "successToast": "Checked in! Earned +{bonus} bonus"
+    },
     "member": {
       "welcome": "Welcome back, {name}",
       "welcomeSubtitle": "Discover fresh releases, keep seeding, and chat with the {siteName} community.",
@@ -2117,7 +2136,8 @@
             "new_torrent_promotion": "New torrent auto promotion"
           },
           "economy": {
-            "shop_products": "Shop products"
+            "shop_products": "Shop products",
+            "daily_checkin": "Daily check-in"
           },
           "site": {
             "maintenance_enabled": "Maintenance mode",
@@ -2150,7 +2170,8 @@
             "new_torrent_promotion": "Automatic promotion rules for newly uploaded torrents, with size-based matching and weighted random options."
           },
           "economy": {
-            "shop_products": "Products, prices, ordering, and fulfillment options for the bonus shop."
+            "shop_products": "Products, prices, ordering, and fulfillment options for the bonus shop.",
+            "daily_checkin": "Enable toggle, base bonus, streak luck step, and maximum daily bonus cap for daily check-ins."
           },
           "site": {
             "maintenance_enabled": "When enabled, regular users cannot access site APIs. Staff and Tracker services remain available.",
@@ -2758,6 +2779,7 @@
         "request_refund": "Request reward refunded",
         "shop_purchase": "Shop redemption",
         "task_reward": "Task reward",
+        "daily_checkin": "Daily check-in",
         "forum_topic": "Forum topic",
         "forum_reply": "Forum reply"
       },
