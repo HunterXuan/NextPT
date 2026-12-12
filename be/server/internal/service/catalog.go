@@ -69,6 +69,8 @@ type (
 		GetTorrentMetadata(ctx context.Context, torrentId uint64) (*catalogout.TorrentMetadataOut, error)
 		GetCachedTorrentMediaMap(ctx context.Context, torrentIds []uint64) map[uint64]model.CatalogTorrentMediaSummary
 		ResolveBinding(ctx context.Context, binding model.CatalogTorrentMetadataBinding) (model.CatalogTorrentMetadataBinding, error)
+		// Resolve 根据豆瓣 ID 或 IMDb ID 自动匹配对应的 TMDB 元数据（用于上传/编辑种子页一键关联）
+		Resolve(ctx context.Context, actor *model.Actor, in catalogin.TorrentMetadataResolveInp) (*catalogout.TorrentMetadataResolveOut, error)
 	}
 	ICatalogRequestDomain interface {
 		InsertRequest(ctx context.Context, request entity.CatalogRequest) (uint64, error)

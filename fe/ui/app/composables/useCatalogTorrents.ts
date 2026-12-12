@@ -199,6 +199,11 @@ export interface TorrentMetadataOut {
   sources: TorrentMetadataItem[]
 }
 
+export interface TorrentMetadataResolveOut {
+  binding: TorrentMetadataBinding
+  data?: TorrentMetadataItem | null
+}
+
 export interface TorrentMetadataSearchOut {
   list: TorrentMetadataItem[]
   page: number
@@ -621,6 +626,15 @@ export function useCatalogTorrents() {
     })
   }
 
+  async function resolveMetadata(params: { doubanId?: string, imdbId?: string }) {
+    return await fetchApi<TorrentMetadataResolveOut>('/api/catalog/torrent-metadata:resolve', {
+      query: {
+        doubanId: params.doubanId?.trim() || undefined,
+        imdbId: params.imdbId?.trim() || undefined
+      }
+    })
+  }
+
   return {
     listCategories,
     listTorrents,
@@ -628,6 +642,7 @@ export function useCatalogTorrents() {
     listHotTorrents,
     listRelatedTorrents,
     searchMetadata,
+    resolveMetadata,
     listBookmarks,
     getTorrent,
     listFiles,

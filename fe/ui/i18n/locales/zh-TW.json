@@ -712,6 +712,8 @@
         "tv": "劇集",
         "empty": "找不到符合的外部資源",
         "removeBinding": "移除 TMDB 綁定",
+        "autoMatch": "依豆瓣 / IMDb 自動配對 TMDB",
+        "autoMatchEmpty": "未自動配對到對應的 TMDB 條目，請嘗試手動搜尋",
         "noOverview": "暫無簡介",
         "providers": {
           "tmdb": "TMDB",

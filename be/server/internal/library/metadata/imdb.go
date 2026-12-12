@@ -179,16 +179,16 @@ func parseIMDbGraphQL(externalId string, body []byte) (*Item, error) {
 	if err := json.Unmarshal(body, &response); err != nil {
 		return nil, err
 	}
-	if len(response.Errors) > 0 {
-		return nil, gerror.New(response.Errors[0].Message)
-	}
 	if response.Data.Title == nil || response.Data.Title.Id == "" {
+		if len(response.Errors) > 0 {
+			return nil, gerror.New(response.Errors[0].Message)
+		}
 		return nil, gerror.New("imdb graphql metadata is empty")
 	}
 	data := response.Data.Title
 	mediaType, ok := imdbMediaType(data.TitleType.Id)
 	if !ok {
-		return nil, gerror.New("unsupported imdb media type")
+		mediaType = consts.CatalogMetadataTmdbTypeMovie
 	}
 	title := strings.TrimSpace(data.TitleText.Text)
 	if title == "" {

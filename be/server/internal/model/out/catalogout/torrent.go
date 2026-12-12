@@ -193,6 +193,11 @@ type TorrentDownloadOut struct {
 	FileName string `json:"-"`
 }
 
+type TorrentMetadataResolveOut struct {
+	Binding TorrentMetadataBinding `json:"binding"`
+	Data    *TorrentMetadataItem   `json:"data,omitempty"`
+}
+
 type TorrentRewardOut struct {
 	// 空结构体
 }

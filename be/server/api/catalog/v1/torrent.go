@@ -52,6 +52,15 @@ type TorrentMetadataSearchRes struct {
 	catalogout.TorrentMetadataSearchOut
 }
 
+type TorrentMetadataResolveReq struct {
+	g.Meta `path:"/torrent-metadata:resolve" method:"get" tags:"Catalog" summary:"根据豆瓣或IMDb自动匹配TMDB元数据" perm:"read:catalog/torrent:*"`
+	catalogin.TorrentMetadataResolveInp
+}
+
+type TorrentMetadataResolveRes struct {
+	catalogout.TorrentMetadataResolveOut
+}
+
 type TorrentGetReq struct {
 	g.Meta `path:"/torrents/{id}" method:"get" tags:"Catalog" summary:"获取种子详情"`
 	catalogin.TorrentGetInp

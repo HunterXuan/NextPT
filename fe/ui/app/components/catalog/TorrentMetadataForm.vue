@@ -101,14 +101,29 @@
 
     <div class="grid grid-cols-1 gap-3 md:grid-cols-3">
       <UFormField :label="$t('catalog.torrents.metadata.imdb')">
-        <UInput :model-value="binding.imdbId" class="w-full" placeholder="tt..." :disabled="disabled" @update:model-value="updateField('imdbId', $event)" />
+        <UInput :model-value="binding.imdbId" class="w-full" placeholder="tt..." :disabled="disabled || resolvePending" @update:model-value="updateField('imdbId', $event)" />
       </UFormField>
       <UFormField :label="$t('catalog.torrents.metadata.douban')">
-        <UInput :model-value="binding.doubanId" class="w-full" :disabled="disabled" @update:model-value="updateField('doubanId', $event)" />
+        <UInput :model-value="binding.doubanId" class="w-full" :disabled="disabled || resolvePending" @update:model-value="updateField('doubanId', $event)" />
       </UFormField>
       <UFormField :label="$t('catalog.torrents.metadata.bangumi')">
-        <UInput :model-value="binding.bangumiId" class="w-full" :disabled="disabled" @update:model-value="updateField('bangumiId', $event)" />
+        <UInput :model-value="binding.bangumiId" class="w-full" :disabled="disabled || resolvePending" @update:model-value="updateField('bangumiId', $event)" />
       </UFormField>
+    </div>
+
+    <div v-if="binding.doubanId.trim() || binding.imdbId.trim()" class="flex items-center justify-end">
+      <UButton
+        type="button"
+        color="primary"
+        variant="soft"
+        size="xs"
+        icon="i-lucide-sparkles"
+        :loading="resolvePending"
+        :disabled="disabled || searchPending || resolvePending"
+        @click="autoMatchTmdb"
+      >
+        {{ $t('catalog.torrents.metadata.autoMatch') }}
+      </UButton>
     </div>
   </section>
 </template>
@@ -138,6 +153,7 @@ const tmdbType = ref<'movie' | 'tv'>('movie')
 const results = ref<TorrentMetadataItem[]>([])
 const selectedResult = ref<TorrentMetadataItem | null>(null)
 const searchPending = ref(false)
+const resolvePending = ref(false)
 const searchError = ref('')
 
 const binding = computed<TorrentMetadataBinding>(() => ({
@@ -196,5 +212,32 @@ function updateField(field: 'imdbId' | 'doubanId' | 'bangumiId', value: unknown)
 function clearTmdb() {
   selectedResult.value = null
   emit('update:modelValue', { ...binding.value, tmdbId: '', tmdbType: '', tmdbRating: undefined })
+}
+
+async function autoMatchTmdb() {
+  const doubanId = binding.value.doubanId.trim()
+  const imdbId = binding.value.imdbId.trim()
+  if ((!doubanId && !imdbId) || resolvePending.value) return
+  resolvePending.value = true
+  searchError.value = ''
+  try {
+    const out = await catalogTorrents.resolveMetadata({ doubanId, imdbId })
+    if (out.data && out.binding.tmdbId) {
+      selectedResult.value = out.data
+      emit('update:modelValue', {
+        ...binding.value,
+        tmdbId: out.binding.tmdbId,
+        tmdbType: out.binding.tmdbType,
+        imdbId: binding.value.imdbId || out.binding.imdbId
+      })
+      results.value = []
+    } else {
+      searchError.value = t('catalog.torrents.metadata.autoMatchEmpty')
+    }
+  } catch (error) {
+    searchError.value = error instanceof ApiError ? error.message : t('common.requestFailed')
+  } finally {
+    resolvePending.value = false
+  }
 }
 </script>

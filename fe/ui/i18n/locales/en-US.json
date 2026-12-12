@@ -712,6 +712,8 @@
         "tv": "TV",
         "empty": "No matching external resources",
         "removeBinding": "Remove TMDB binding",
+        "autoMatch": "Auto-match TMDB from Douban / IMDb",
+        "autoMatchEmpty": "No matching TMDB entry found. Try searching manually.",
         "noOverview": "No overview",
         "providers": {
           "tmdb": "TMDB",

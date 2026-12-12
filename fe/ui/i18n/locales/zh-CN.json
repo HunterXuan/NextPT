@@ -712,6 +712,8 @@
         "tv": "剧集",
         "empty": "没有找到匹配的外部资源",
         "removeBinding": "移除 TMDB 绑定",
+        "autoMatch": "根据豆瓣 / IMDb 自动匹配 TMDB",
+        "autoMatchEmpty": "未自动匹配到对应的 TMDB 条目，请尝试手动搜索",
         "noOverview": "暂无简介",
         "providers": {
           "tmdb": "TMDB",

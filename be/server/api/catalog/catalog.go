@@ -43,6 +43,7 @@ type ICatalogV1 interface {
 	TorrentGetMine(ctx context.Context, req *v1.TorrentGetMineReq) (res *v1.TorrentGetMineRes, err error)
 	TorrentGetHot(ctx context.Context, req *v1.TorrentGetHotReq) (res *v1.TorrentGetHotRes, err error)
 	TorrentMetadataSearch(ctx context.Context, req *v1.TorrentMetadataSearchReq) (res *v1.TorrentMetadataSearchRes, err error)
+	TorrentMetadataResolve(ctx context.Context, req *v1.TorrentMetadataResolveReq) (res *v1.TorrentMetadataResolveRes, err error)
 	TorrentGet(ctx context.Context, req *v1.TorrentGetReq) (res *v1.TorrentGetRes, err error)
 	TorrentRelatedList(ctx context.Context, req *v1.TorrentRelatedListReq) (res *v1.TorrentRelatedListRes, err error)
 	TorrentDownload(ctx context.Context, req *v1.TorrentDownloadReq) (res *v1.TorrentDownloadRes, err error)

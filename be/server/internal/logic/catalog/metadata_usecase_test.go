@@ -54,3 +54,19 @@ func TestMergeMetadataUsesFixedProviderPriority(t *testing.T) {
 		t.Fatalf("Bangumi should fill fields still missing after Douban: %+v", merged)
 	}
 }
+
+func TestPickBestTmdbMatchForDouban(t *testing.T) {
+	douban := &catalogout.TorrentMetadataItem{
+		Title:         "河西走廊",
+		OriginalTitle: "The Hexi Corridor",
+		Year:          "2015",
+	}
+	candidates := []libmetadata.Item{
+		{ProviderId: "100", Title: "河西走廊", Year: "2020"},
+		{ProviderId: "200", Title: "河西走廊", OriginalTitle: "The Hexi Corridor", Year: "2015"},
+	}
+	matched := pickBestTmdbMatchForDouban(candidates, douban)
+	if matched == nil || matched.ProviderId != "200" {
+		t.Fatalf("expected providerId 200, got %+v", matched)
+	}
+}

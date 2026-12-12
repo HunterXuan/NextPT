@@ -61,10 +61,10 @@ const sources = computed(() => {
   const binding = props.metadata.binding
   const ratings = new Map((props.metadata.sources || []).map((source) => [source.provider, source.rating]))
   const items: Array<{ provider: string, label: string, url: string, rating: number }> = []
-  if (binding.tmdbId && binding.tmdbType) items.push({ provider: 'tmdb', label: providerLabel('tmdb'), url: `https://www.themoviedb.org/${binding.tmdbType}/${binding.tmdbId}`, rating: ratings.get('tmdb') || 0 })
-  if (binding.imdbId) items.push({ provider: 'imdb', label: providerLabel('imdb'), url: `https://www.imdb.com/title/${binding.imdbId}/`, rating: ratings.get('imdb') || 0 })
-  if (binding.doubanId) items.push({ provider: 'douban', label: providerLabel('douban'), url: `https://movie.douban.com/subject/${binding.doubanId}/`, rating: ratings.get('douban') || 0 })
-  if (binding.bangumiId) items.push({ provider: 'bangumi', label: providerLabel('bangumi'), url: `https://bgm.tv/subject/${binding.bangumiId}`, rating: ratings.get('bangumi') || 0 })
+  if (binding.tmdbId && binding.tmdbType) items.push({ provider: 'tmdb', label: providerLabel('tmdb'), url: `https://www.themoviedb.org/${binding.tmdbType}/${binding.tmdbId}`, rating: ratings.get('tmdb') || binding.tmdbRating || 0 })
+  if (binding.imdbId) items.push({ provider: 'imdb', label: providerLabel('imdb'), url: `https://www.imdb.com/title/${binding.imdbId}/`, rating: ratings.get('imdb') || binding.imdbRating || 0 })
+  if (binding.doubanId) items.push({ provider: 'douban', label: providerLabel('douban'), url: `https://movie.douban.com/subject/${binding.doubanId}/`, rating: ratings.get('douban') || binding.doubanRating || 0 })
+  if (binding.bangumiId) items.push({ provider: 'bangumi', label: providerLabel('bangumi'), url: `https://bgm.tv/subject/${binding.bangumiId}`, rating: ratings.get('bangumi') || binding.bangumiRating || 0 })
   return items
 })
 

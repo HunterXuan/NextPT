@@ -69,6 +69,11 @@ type TorrentMetadataSearchInp struct {
 	Page     int    `json:"page" d:"1" v:"min:1|max:500" description:"页码"`
 }
 
+type TorrentMetadataResolveInp struct {
+	DoubanId string `json:"doubanId" in:"query" v:"max-length:20" description:"豆瓣ID"`
+	ImdbId   string `json:"imdbId" in:"query" v:"max-length:20" description:"IMDb ID"`
+}
+
 type TorrentDownloadInp struct {
 	Id uint64 `json:"id" in:"path" v:"required#{#catalog.torrent.id_req}" description:"种子ID"`
 }

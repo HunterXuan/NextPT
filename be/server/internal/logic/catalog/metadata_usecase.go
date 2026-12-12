@@ -106,6 +106,9 @@ func (s *sCatalogMetadataUsecase) GetTorrentMetadata(ctx context.Context, torren
 	if binding.TmdbId == "" && binding.ImdbId != "" {
 		binding = s.resolveTmdbByImdb(ctx, binding)
 	}
+	if binding.TmdbId == "" && doubanData != nil {
+		binding = s.resolveTmdbByDouban(ctx, binding, doubanData)
+	}
 
 	var tmdbData *catalogout.TorrentMetadataItem
 	if binding.TmdbId != "" && slices.Contains(consts.CatalogMetadataTmdbTypes, binding.TmdbType) {
@@ -270,9 +273,11 @@ func (s *sCatalogMetadataUsecase) ResolveBinding(ctx context.Context, binding mo
 	if !binding.IsValid() {
 		return binding, gerror.New(gi18n.T(ctx, "catalog.metadata.invalid_binding"))
 	}
+	var doubanData *catalogout.TorrentMetadataItem
 	if binding.TmdbId == "" && binding.ImdbId == "" && binding.DoubanId != "" {
-		if data := s.getDoubanMetadata(ctx, binding.DoubanId); data != nil {
-			binding.ImdbId = data.ImdbId
+		doubanData = s.getDoubanMetadata(ctx, binding.DoubanId)
+		if doubanData != nil {
+			binding.ImdbId = doubanData.ImdbId
 		}
 	}
 	if binding.TmdbId == "" && binding.ImdbId == "" && binding.BangumiId != "" {
@@ -282,6 +287,9 @@ func (s *sCatalogMetadataUsecase) ResolveBinding(ctx context.Context, binding mo
 	}
 	if binding.TmdbId == "" && binding.ImdbId != "" {
 		binding = s.resolveTmdbByImdb(ctx, binding)
+	}
+	if binding.TmdbId == "" && doubanData != nil {
+		binding = s.resolveTmdbByDouban(ctx, binding, doubanData)
 	}
 	if !binding.IsValid() {
 		return binding, gerror.New(gi18n.T(ctx, "catalog.metadata.invalid_binding"))
@@ -516,4 +524,143 @@ func (s *sCatalogMetadataUsecase) mergeMetadata(sources ...*catalogout.TorrentMe
 		}
 	}
 	return merged
+}
+
+// Resolve 根据豆瓣 ID 或 IMDb ID 自动匹配对应的 TMDB 元数据（用于上传/编辑种子页一键关联）
+func (s *sCatalogMetadataUsecase) Resolve(ctx context.Context, actor *model.Actor, in catalogin.TorrentMetadataResolveInp) (*catalogout.TorrentMetadataResolveOut, error) {
+	if actor == nil {
+		return nil, gerror.New(gi18n.T(ctx, "catalog.general.unauthorized"))
+	}
+	binding := model.CatalogTorrentMetadataBinding{
+		DoubanId: strings.TrimSpace(in.DoubanId),
+		ImdbId:   strings.ToLower(strings.TrimSpace(in.ImdbId)),
+	}
+	if binding.DoubanId == "" && binding.ImdbId == "" {
+		return &catalogout.TorrentMetadataResolveOut{}, nil
+	}
+
+	var doubanData *catalogout.TorrentMetadataItem
+	if binding.DoubanId != "" {
+		doubanData = s.getDoubanMetadata(ctx, binding.DoubanId)
+		if doubanData != nil && binding.ImdbId == "" {
+			binding.ImdbId = doubanData.ImdbId
+		}
+	}
+	if binding.ImdbId != "" {
+		binding = s.resolveTmdbByImdb(ctx, binding)
+	}
+	if binding.TmdbId == "" && doubanData != nil {
+		binding = s.resolveTmdbByDouban(ctx, binding, doubanData)
+	}
+
+	var tmdbData *catalogout.TorrentMetadataItem
+	if binding.TmdbId != "" && slices.Contains(consts.CatalogMetadataTmdbTypes, binding.TmdbType) {
+		tmdbData = s.getTmdbMetadata(ctx, binding.TmdbId, binding.TmdbType)
+		if tmdbData != nil && binding.ImdbId == "" {
+			binding.ImdbId = tmdbData.ImdbId
+		}
+	}
+
+	out := &catalogout.TorrentMetadataResolveOut{
+		Binding: catalogout.TorrentMetadataBinding{
+			ImdbId:    binding.ImdbId,
+			DoubanId:  binding.DoubanId,
+			BangumiId: binding.BangumiId,
+			TmdbId:    binding.TmdbId,
+			TmdbType:  binding.TmdbType,
+		},
+		Data: tmdbData,
+	}
+	if tmdbData != nil {
+		out.Binding.TmdbRating = tmdbData.Rating
+	}
+	if doubanData != nil {
+		out.Binding.DoubanRating = doubanData.Rating
+	}
+	return out, nil
+}
+
+func (s *sCatalogMetadataUsecase) resolveTmdbByDouban(ctx context.Context, binding model.CatalogTorrentMetadataBinding, doubanData *catalogout.TorrentMetadataItem) model.CatalogTorrentMetadataBinding {
+	if binding.TmdbId != "" || doubanData == nil {
+		return binding
+	}
+	if strings.TrimSpace(g.Cfg().MustGet(ctx, "catalog.metadata.tmdb.token").String()) == "" {
+		return binding
+	}
+
+	queries := make([]string, 0, 2)
+	if title := strings.TrimSpace(doubanData.Title); title != "" {
+		queries = append(queries, title)
+	}
+	if orig := strings.TrimSpace(doubanData.OriginalTitle); orig != "" && !strings.EqualFold(orig, doubanData.Title) {
+		queries = append(queries, orig)
+	}
+	if len(queries) == 0 {
+		return binding
+	}
+
+	mediaTypes := []string{consts.CatalogMetadataTmdbTypeMovie, consts.CatalogMetadataTmdbTypeTv}
+	if doubanData.TmdbType == consts.CatalogMetadataTmdbTypeTv {
+		mediaTypes = []string{consts.CatalogMetadataTmdbTypeTv, consts.CatalogMetadataTmdbTypeMovie}
+	}
+	locale := s.metadataLanguage(ctx)
+
+	for _, mediaType := range mediaTypes {
+		for _, q := range queries {
+			res, err := s.tmdb.Search(ctx, q, mediaType, locale, 1)
+			if err != nil || res == nil || len(res.List) == 0 {
+				continue
+			}
+			if matched := pickBestTmdbMatchForDouban(res.List, doubanData); matched != nil {
+				binding.TmdbId = matched.ProviderId
+				binding.TmdbType = mediaType
+				return binding
+			}
+		}
+	}
+	return binding
+}
+
+func pickBestTmdbMatchForDouban(candidates []libmetadata.Item, douban *catalogout.TorrentMetadataItem) *libmetadata.Item {
+	if len(candidates) == 0 || douban == nil {
+		return nil
+	}
+	doubanTitle := strings.ToLower(strings.TrimSpace(douban.Title))
+	doubanOrig := strings.ToLower(strings.TrimSpace(douban.OriginalTitle))
+	doubanYear := strings.TrimSpace(douban.Year)
+
+	titleMatches := func(c libmetadata.Item) bool {
+		ct := strings.ToLower(strings.TrimSpace(c.Title))
+		co := strings.ToLower(strings.TrimSpace(c.OriginalTitle))
+		if doubanTitle != "" && (ct == doubanTitle || co == doubanTitle) {
+			return true
+		}
+		if doubanOrig != "" && (ct == doubanOrig || co == doubanOrig) {
+			return true
+		}
+		return false
+	}
+
+	// 1. 优先：片名完全一致 + 年份一致
+	if doubanYear != "" {
+		for i := range candidates {
+			if candidates[i].Year == doubanYear && titleMatches(candidates[i]) {
+				return &candidates[i]
+			}
+		}
+		// 2. 次选：年份完全一致的首个结果（豆瓣与 TMDB 中文译名偶尔略有差异，如纪录片/副标题）
+		for i := range candidates {
+			if candidates[i].Year == doubanYear {
+				return &candidates[i]
+			}
+		}
+	}
+
+	// 3. 兜底：无年份时仅接受片名完全一致
+	for i := range candidates {
+		if titleMatches(candidates[i]) {
+			return &candidates[i]
+		}
+	}
+	return nil
 }
