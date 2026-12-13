@@ -34,10 +34,19 @@ func init() {
 	service.RegisterCatalogSubtitleUsecase(NewCatalogSubtitleUsecase())
 }
 
+func (s *sCatalogSubtitleUsecase) canManageSubtitles(ctx context.Context, actor *model.Actor) bool {
+	if actor == nil || actor.Id == 0 {
+		return false
+	}
+	allowed, err := service.IamUserUsecase().CheckPermission(ctx, actor, consts.IamPermissionAdminCatalogSubtitleManage)
+	return err == nil && allowed
+}
+
 func (s *sCatalogSubtitleUsecase) formatSubtitles(ctx context.Context, actor *model.Actor, entities []entity.CatalogSubtitle) []catalogout.SubtitleListItem {
+	canManage := s.canManageSubtitles(ctx, actor)
 	var userIds []uint64
 	for _, e := range entities {
-		if s.canViewSubtitleOwner(actor, e) {
+		if s.canViewSubtitleOwner(actor, canManage, e) {
 			userIds = append(userIds, e.UserId)
 		}
 	}
@@ -57,7 +66,7 @@ func (s *sCatalogSubtitleUsecase) formatSubtitles(ctx context.Context, actor *mo
 	var list []catalogout.SubtitleListItem
 	for _, e := range entities {
 		uploader := uploaderMap[e.UserId]
-		if uploader.Id == 0 && s.canViewSubtitleOwner(actor, e) && e.UserId > 0 {
+		if uploader.Id == 0 && s.canViewSubtitleOwner(actor, canManage, e) && e.UserId > 0 {
 			uploader.Id = e.UserId
 		}
 		list = append(list, catalogout.SubtitleListItem{
@@ -74,8 +83,8 @@ func (s *sCatalogSubtitleUsecase) formatSubtitles(ctx context.Context, actor *mo
 	return list
 }
 
-func (s *sCatalogSubtitleUsecase) canViewSubtitleOwner(actor *model.Actor, subtitle entity.CatalogSubtitle) bool {
-	return !subtitle.Anonymous || (actor != nil && (actor.IsStaff || actor.Id == subtitle.UserId))
+func (s *sCatalogSubtitleUsecase) canViewSubtitleOwner(actor *model.Actor, canManage bool, subtitle entity.CatalogSubtitle) bool {
+	return !subtitle.Anonymous || (actor != nil && (canManage || actor.Id == subtitle.UserId))
 }
 
 func (s *sCatalogSubtitleUsecase) List(ctx context.Context, actor *model.Actor, in catalogin.SubtitleListInp) (*catalogout.SubtitleListOut, error) {
