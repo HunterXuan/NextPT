@@ -197,10 +197,12 @@
         :pending="pending"
         :error-message="errorMessage"
         :view-mode="viewMode"
+        :sort="appliedAdvancedFilters.sort"
         action-col-width="wide"
         :empty-title="$t('catalog.torrents.empty.title')"
         :empty-description="$t('catalog.torrents.empty.description')"
         @retry="loadTorrents"
+        @sort-change="handleSortChange"
       >
         <template v-if="hasAnyActiveFilters" #empty-action>
           <UButton color="neutral" variant="outline" size="sm" icon="i-lucide-rotate-ccw" @click="resetAllFilters">
@@ -363,8 +365,11 @@ const activeAdvancedFilterChips = computed<ActiveFilterChip[]>(() => {
   const sortLabels: Record<string, string> = {
     oldest: t('catalog.torrents.filters.options.sortOldest'),
     seeders: t('catalog.torrents.filters.options.sortSeeders'),
+    seeders_asc: t('catalog.torrents.filters.options.sortSeedersAsc'),
     leechers: t('catalog.torrents.filters.options.sortLeechers'),
+    leechers_asc: t('catalog.torrents.filters.options.sortLeechersAsc'),
     completed: t('catalog.torrents.filters.options.sortCompleted'),
+    completed_asc: t('catalog.torrents.filters.options.sortCompletedAsc'),
     size_asc: t('catalog.torrents.filters.options.sortSizeAsc'),
     size_desc: t('catalog.torrents.filters.options.sortSizeDesc')
   }
@@ -543,7 +548,7 @@ function readAdvancedFilters(): TorrentAdvancedFilters {
     minSize: readNonnegativeIntegerQuery('minSize'),
     maxSize: readNonnegativeIntegerQuery('maxSize'),
     publishedWithin: [1, 7, 30, 90].includes(publishedWithin) ? publishedWithin : 0,
-    sort: ['oldest', 'seeders', 'leechers', 'completed', 'size_asc', 'size_desc'].includes(sort) ? sort : 'newest',
+    sort: ['oldest', 'seeders', 'seeders_asc', 'leechers', 'leechers_asc', 'completed', 'completed_asc', 'size_asc', 'size_desc'].includes(sort) ? sort : 'newest',
     imdbId: readStringQuery('imdbId').toLowerCase(),
     doubanId: readStringQuery('doubanId'),
     bangumiId: readStringQuery('bangumiId'),
@@ -681,6 +686,13 @@ function clearKeyword() {
 
 function applyAdvancedFilters(value: TorrentAdvancedFilters) {
   Object.assign(appliedAdvancedFilters, value)
+  page.value = 1
+  void loadTorrents()
+}
+
+function handleSortChange(nextSort: string) {
+  if (appliedAdvancedFilters.sort === nextSort) return
+  appliedAdvancedFilters.sort = nextSort
   page.value = 1
   void loadTorrents()
 }

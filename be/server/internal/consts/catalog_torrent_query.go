@@ -12,11 +12,14 @@ const (
 )
 
 const (
-	CatalogTorrentSortNewest   = "newest"
-	CatalogTorrentSortOldest   = "oldest"
-	CatalogTorrentSortSeeders  = "seeders"
-	CatalogTorrentSortLeechers = "leechers"
-	CatalogTorrentSortComplete = "completed"
-	CatalogTorrentSortSizeAsc  = "size_asc"
-	CatalogTorrentSortSizeDesc = "size_desc"
+	CatalogTorrentSortNewest      = "newest"
+	CatalogTorrentSortOldest      = "oldest"
+	CatalogTorrentSortSeeders     = "seeders"
+	CatalogTorrentSortSeedersAsc  = "seeders_asc"
+	CatalogTorrentSortLeechers    = "leechers"
+	CatalogTorrentSortLeechersAsc = "leechers_asc"
+	CatalogTorrentSortComplete    = "completed"
+	CatalogTorrentSortCompleteAsc = "completed_asc"
+	CatalogTorrentSortSizeAsc     = "size_asc"
+	CatalogTorrentSortSizeDesc    = "size_desc"
 )

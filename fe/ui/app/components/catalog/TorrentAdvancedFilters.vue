@@ -246,8 +246,11 @@ const sortOptions = computed(() => [
   { value: 'newest', label: t('catalog.torrents.filters.options.sortNewest') },
   { value: 'oldest', label: t('catalog.torrents.filters.options.sortOldest') },
   { value: 'seeders', label: t('catalog.torrents.filters.options.sortSeeders') },
+  { value: 'seeders_asc', label: t('catalog.torrents.filters.options.sortSeedersAsc') },
   { value: 'leechers', label: t('catalog.torrents.filters.options.sortLeechers') },
+  { value: 'leechers_asc', label: t('catalog.torrents.filters.options.sortLeechersAsc') },
   { value: 'completed', label: t('catalog.torrents.filters.options.sortCompleted') },
+  { value: 'completed_asc', label: t('catalog.torrents.filters.options.sortCompletedAsc') },
   { value: 'size_asc', label: t('catalog.torrents.filters.options.sortSizeAsc') },
   { value: 'size_desc', label: t('catalog.torrents.filters.options.sortSizeDesc') }
 ])

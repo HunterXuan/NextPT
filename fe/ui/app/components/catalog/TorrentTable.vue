@@ -7,11 +7,24 @@
       :class="gridColsClass"
     >
       <span>{{ $t('catalog.torrents.table.torrent') }}</span>
-      <span class="text-center">{{ $t('catalog.torrents.table.size') }}</span>
-      <span class="text-center tabular-nums">{{ $t('catalog.torrents.table.seeders') }}</span>
-      <span class="text-center tabular-nums">{{ $t('catalog.torrents.table.leechers') }}</span>
-      <span class="text-center tabular-nums">{{ $t('catalog.torrents.table.completed') }}</span>
-      <span class="text-center">{{ $t('catalog.torrents.table.createdAt') }}</span>
+      <template v-for="col in sortableHeaderColumns" :key="col.key">
+        <button
+          v-if="isSortable"
+          type="button"
+          class="group inline-flex items-center justify-center gap-0.5 whitespace-nowrap rounded px-1 py-0.5 transition-colors hover:bg-neutral-200/70 hover:text-neutral-950 disabled:cursor-not-allowed disabled:opacity-60 dark:hover:bg-neutral-800/80 dark:hover:text-white"
+          :class="[col.tabular ? 'tabular-nums' : '', sortDirection(col) ? 'text-primary' : '']"
+          :disabled="pending"
+          @click="toggleColumnSort(col)"
+        >
+          <span>{{ col.label }}</span>
+          <UIcon
+            :name="sortIcon(col)"
+            class="size-3 shrink-0 transition-opacity"
+            :class="sortDirection(col) ? 'opacity-100' : 'opacity-40 group-hover:opacity-80'"
+          />
+        </button>
+        <span v-else class="text-center" :class="col.tabular ? 'tabular-nums' : ''">{{ col.label }}</span>
+      </template>
       <span class="text-center">{{ $t('catalog.torrents.table.uploader') }}</span>
       <span class="text-center">{{ $t('catalog.torrents.table.actions') }}</span>
     </div>
@@ -457,25 +470,70 @@ const props = withDefaults(defineProps<{
   emptyTitle: string
   emptyDescription: string
   showTags?: boolean
+  sort?: string
 }>(), {
   viewMode: 'list',
   actionColWidth: 'narrow',
   emptyIcon: 'i-lucide-inbox',
-  showTags: true
+  showTags: true,
+  sort: ''
 })
 
-defineEmits<{
+const emit = defineEmits<{
   retry: []
+  sortChange: [sort: string]
 }>()
+
+interface SortableHeaderColumn {
+  key: string
+  label: string
+  desc: string
+  asc: string
+  tabular?: boolean
+}
 
 const { t, locale } = useI18n()
 const localePath = useLocalePath()
 const numberFormatter = computed(() => new Intl.NumberFormat(locale.value))
 
+const isSortable = computed(() => Boolean(props.sort))
+
+const sortableHeaderColumns = computed<SortableHeaderColumn[]>(() => [
+  { key: 'size', label: t('catalog.torrents.table.size'), desc: 'size_desc', asc: 'size_asc' },
+  { key: 'seeders', label: t('catalog.torrents.table.seeders'), desc: 'seeders', asc: 'seeders_asc', tabular: true },
+  { key: 'leechers', label: t('catalog.torrents.table.leechers'), desc: 'leechers', asc: 'leechers_asc', tabular: true },
+  { key: 'completed', label: t('catalog.torrents.table.completed'), desc: 'completed', asc: 'completed_asc', tabular: true },
+  { key: 'createdAt', label: t('catalog.torrents.table.createdAt'), desc: 'newest', asc: 'oldest' }
+])
+
+function sortDirection(col: SortableHeaderColumn): 'desc' | 'asc' | null {
+  if (props.sort === col.desc) return 'desc'
+  if (props.sort === col.asc) return 'asc'
+  return null
+}
+
+function sortIcon(col: SortableHeaderColumn): string {
+  const dir = sortDirection(col)
+  if (dir === 'desc') return 'i-lucide-arrow-down'
+  if (dir === 'asc') return 'i-lucide-arrow-up'
+  return 'i-lucide-chevrons-up-down'
+}
+
+function toggleColumnSort(col: SortableHeaderColumn) {
+  if (!isSortable.value || props.pending) return
+  if (props.sort === col.desc) {
+    emit('sortChange', col.asc)
+  } else if (props.sort === col.asc) {
+    emit('sortChange', 'newest')
+  } else {
+    emit('sortChange', col.desc)
+  }
+}
+
 const gridColsClass = computed(() => (
   props.actionColWidth === 'wide'
-    ? 'lg:grid-cols-[minmax(0,1fr)_88px_48px_48px_52px_88px_100px_64px]'
-    : 'lg:grid-cols-[minmax(0,1fr)_88px_48px_48px_52px_88px_100px_34px]'
+    ? 'lg:grid-cols-[minmax(0,1fr)_88px_60px_60px_60px_92px_100px_64px]'
+    : 'lg:grid-cols-[minmax(0,1fr)_88px_60px_60px_60px_92px_100px_34px]'
 ))
 
 function categoryName(categoryId: number) {

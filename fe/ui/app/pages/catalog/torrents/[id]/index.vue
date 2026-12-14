@@ -224,8 +224,11 @@ const sectionNavItems = computed<TorrentSectionNavItem[]>(() => {
   if (hasTorrentMetadata.value) {
     items.push({ id: 'torrent-metadata', icon: 'i-lucide-clapperboard', label: t('catalog.torrents.metadata.title') })
   }
+  items.push({ id: 'torrent-description', icon: 'i-lucide-align-left', label: t('catalog.torrents.detail.description.title') })
+  if (relatedTorrents.value.length > 0) {
+    items.push({ id: 'torrent-related', icon: 'i-lucide-layers', label: t('catalog.torrents.detail.related.title') })
+  }
   items.push(
-    { id: 'torrent-description', icon: 'i-lucide-align-left', label: t('catalog.torrents.detail.description.title') },
     { id: 'torrent-comments', icon: 'i-lucide-message-square', label: t('catalog.torrents.detail.comments.title') },
     { id: 'torrent-bottom', icon: 'i-lucide-arrow-down', label: t('catalog.torrents.detail.navigation.bottom') }
   )

@@ -680,8 +680,11 @@
           "sortNewest": "Newest first",
           "sortOldest": "Oldest first",
           "sortSeeders": "Most seeders",
+          "sortSeedersAsc": "Fewest seeders",
           "sortLeechers": "Most leechers",
+          "sortLeechersAsc": "Fewest leechers",
           "sortCompleted": "Most completed",
+          "sortCompletedAsc": "Fewest completed",
           "sortSizeAsc": "Smallest first",
           "sortSizeDesc": "Largest first",
           "anyTmdbType": "Any"

@@ -35,7 +35,7 @@ type TorrentListInp struct {
 	MinSize         uint64 `json:"minSize" description:"最小体积(bytes)"`
 	MaxSize         uint64 `json:"maxSize" description:"最大体积(bytes)"`
 	PublishedWithin int    `json:"publishedWithin" v:"min:0|max:3650" description:"最近发布天数"`
-	Sort            string `json:"sort" d:"newest" v:"in:newest,oldest,seeders,leechers,completed,size_asc,size_desc" description:"排序方式"`
+	Sort            string `json:"sort" d:"newest" v:"in:newest,oldest,seeders,seeders_asc,leechers,leechers_asc,completed,completed_asc,size_asc,size_desc" description:"排序方式"`
 }
 
 type TorrentGetMineInp struct {

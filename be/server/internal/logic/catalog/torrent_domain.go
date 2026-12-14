@@ -780,10 +780,16 @@ func (s *sCatalogTorrentDomain) applyTorrentOrder(m *gdb.Model, sort string, pin
 		return m.OrderAsc(columns.PublishedAt).OrderAsc(columns.Id)
 	case consts.CatalogTorrentSortSeeders:
 		return m.OrderDesc(columns.Seeders).OrderDesc(columns.PublishedAt).OrderDesc(columns.Id)
+	case consts.CatalogTorrentSortSeedersAsc:
+		return m.OrderAsc(columns.Seeders).OrderDesc(columns.PublishedAt).OrderDesc(columns.Id)
 	case consts.CatalogTorrentSortLeechers:
 		return m.OrderDesc(columns.Leechers).OrderDesc(columns.PublishedAt).OrderDesc(columns.Id)
+	case consts.CatalogTorrentSortLeechersAsc:
+		return m.OrderAsc(columns.Leechers).OrderDesc(columns.PublishedAt).OrderDesc(columns.Id)
 	case consts.CatalogTorrentSortComplete:
 		return m.OrderDesc(columns.TimesCompleted).OrderDesc(columns.PublishedAt).OrderDesc(columns.Id)
+	case consts.CatalogTorrentSortCompleteAsc:
+		return m.OrderAsc(columns.TimesCompleted).OrderDesc(columns.PublishedAt).OrderDesc(columns.Id)
 	case consts.CatalogTorrentSortSizeAsc:
 		return m.OrderAsc(columns.Size).OrderDesc(columns.PublishedAt).OrderDesc(columns.Id)
 	case consts.CatalogTorrentSortSizeDesc:

@@ -680,8 +680,11 @@
           "sortNewest": "最新发布",
           "sortOldest": "最早发布",
           "sortSeeders": "做种数最多",
+          "sortSeedersAsc": "做种数最少",
           "sortLeechers": "下载数最多",
+          "sortLeechersAsc": "下载数最少",
           "sortCompleted": "完成数最多",
+          "sortCompletedAsc": "完成数最少",
           "sortSizeAsc": "体积从小到大",
           "sortSizeDesc": "体积从大到小",
           "anyTmdbType": "不限"
@@ -812,7 +815,7 @@
           "empty": "暂无详情描述"
         },
         "related": {
-          "title": "同作品其它版本",
+          "title": "其它版本",
           "count": "{count} 个版本"
         },
         "files": {
