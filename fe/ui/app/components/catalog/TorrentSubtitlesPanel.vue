@@ -91,6 +91,10 @@
                 :user="subtitle.uploader"
                 :fallback="subtitleUploaderName(subtitle)"
               />
+              <span v-else-if="subtitle.anonymous && subtitle.uploader?.id" class="inline-flex items-center gap-1">
+                <span>{{ $t('catalog.torrents.anonymous') }}</span>
+                <span>(<IamUserPopover :user="subtitle.uploader" class="inline text-neutral-600 dark:text-neutral-300" />)</span>
+              </span>
               <span v-else>{{ subtitleUploaderName(subtitle) }}</span>
               <span>·</span>
               <span class="tabular-nums">{{ formatBytes(subtitle.size) }}</span>

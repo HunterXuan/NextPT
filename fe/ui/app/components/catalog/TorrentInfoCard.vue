@@ -25,6 +25,14 @@
             :fallback="ownerInfo.full"
             class="text-neutral-950 dark:text-white"
           />
+          <span v-else-if="torrent.anonymous && torrent.owner?.id" class="inline-flex max-w-full items-center justify-end gap-1.5">
+            <UBadge color="neutral" variant="soft" size="xs" class="shrink-0">{{ $t('catalog.torrents.anonymous') }}</UBadge>
+            <IamUserPopover
+              :user="torrent.owner"
+              :fallback="torrent.owner.username || `#${torrent.owner.id}`"
+              class="truncate text-neutral-950 dark:text-white"
+            />
+          </span>
           <span v-else class="text-neutral-950 dark:text-white">{{ ownerInfo.full }}</span>
         </dd>
       </div>

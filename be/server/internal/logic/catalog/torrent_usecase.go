@@ -1239,7 +1239,7 @@ func (s *sCatalogTorrentUsecase) Update(ctx context.Context, actor *model.Actor,
 		return nil, gerror.New(gi18n.T(ctx, "catalog.torrent.not_found"))
 	}
 
-	if !s.canEditTorrent(actor, torrent) {
+	if !s.canEditTorrent(ctx, actor, torrent) {
 		return nil, gerror.New(gi18n.T(ctx, "catalog.general.forbidden"))
 	}
 
@@ -1383,8 +1383,8 @@ func (s *sCatalogTorrentUsecase) prepareMetadataBinding(ctx context.Context, raw
 	return &resolved, nil
 }
 
-func (s *sCatalogTorrentUsecase) canEditTorrent(actor *model.Actor, torrent *entity.CatalogTorrent) bool {
-	return actor != nil && torrent != nil && (actor.IsStaff || torrent.OwnerId == actor.Id)
+func (s *sCatalogTorrentUsecase) canEditTorrent(ctx context.Context, actor *model.Actor, torrent *entity.CatalogTorrent) bool {
+	return actor != nil && torrent != nil && (torrent.OwnerId == actor.Id || s.canManageTorrents(ctx, actor))
 }
 
 func (s *sCatalogTorrentUsecase) ListFiles(ctx context.Context, actor *model.Actor, in catalogin.TorrentFileListInp) (*catalogout.TorrentFileListOut, error) {

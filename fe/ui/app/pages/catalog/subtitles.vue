@@ -74,6 +74,10 @@
                 <span class="tabular-nums">{{ formatBytes(subtitle.size) }}</span>
                 <span :title="formatDateTime(subtitle.createdAt, locale)">{{ formatDateOnly(subtitle.createdAt, locale) }}</span>
                 <IamUserPopover v-if="!subtitle.anonymous && subtitle.uploader?.id" :user="subtitle.uploader" :fallback="uploaderName(subtitle)" />
+                <span v-else-if="subtitle.anonymous && subtitle.uploader?.id" class="inline-flex items-center gap-1">
+                  <span>{{ $t('catalog.torrents.anonymous') }}</span>
+                  <span>(<IamUserPopover :user="subtitle.uploader" class="inline text-neutral-600 dark:text-neutral-300" />)</span>
+                </span>
                 <span v-else>{{ uploaderName(subtitle) }}</span>
               </div>
             </div>
@@ -97,6 +101,14 @@
               :fallback="uploaderName(subtitle)"
               class="hidden truncate text-sm text-neutral-600 lg:block dark:text-neutral-300"
             />
+            <span
+              v-else-if="subtitle.anonymous && subtitle.uploader?.id"
+              class="hidden items-center gap-1 truncate text-sm text-neutral-500 lg:inline-flex dark:text-neutral-400"
+              :title="uploaderName(subtitle)"
+            >
+              <span class="shrink-0">{{ $t('catalog.torrents.anonymous') }}</span>
+              <span class="truncate">(<IamUserPopover :user="subtitle.uploader" class="inline text-neutral-700 dark:text-neutral-200" />)</span>
+            </span>
             <p v-else class="hidden truncate text-sm text-neutral-600 lg:block dark:text-neutral-300" :title="uploaderName(subtitle)">{{ uploaderName(subtitle) }}</p>
             <p class="hidden text-right text-sm font-medium tabular-nums text-neutral-950 lg:block dark:text-white">{{ formatBytes(subtitle.size) }}</p>
             <p class="hidden text-right text-sm tabular-nums text-neutral-500 lg:block dark:text-neutral-400" :title="formatDateTime(subtitle.createdAt, locale)">

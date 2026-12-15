@@ -357,6 +357,10 @@
               :user="torrent.owner"
               :fallback="ownerInfo(torrent).full"
             />
+            <span v-else-if="torrent.anonymous && torrent.owner?.id" class="inline-flex items-center gap-1">
+              <span>{{ $t('catalog.torrents.anonymous') }}</span>
+              <span class="text-neutral-400 dark:text-neutral-500">(<IamUserPopover :user="torrent.owner" class="inline text-neutral-600 dark:text-neutral-300" />)</span>
+            </span>
             <span v-else>{{ ownerInfo(torrent).full }}</span>
             <span :title="formatDateTime(torrent.createdAt, locale)">{{ formatRelativeDateTime(torrent.createdAt, locale) }}</span>
           </div>
@@ -411,10 +415,17 @@
             :fallback="ownerInfo(torrent).primary"
             class="truncate text-xs leading-5 text-neutral-600 dark:text-neutral-300"
           />
+          <template v-else-if="torrent.anonymous && torrent.owner?.id">
+            <p class="truncate text-xs leading-5 text-neutral-500 dark:text-neutral-400">{{ $t('catalog.torrents.anonymous') }}</p>
+            <p class="truncate text-[11px] leading-4 text-neutral-500 dark:text-neutral-400">
+              (<IamUserPopover
+                :user="torrent.owner"
+                :fallback="torrent.owner.username || `#${torrent.owner.id}`"
+                class="inline text-[11px] leading-4 text-neutral-500 hover:text-primary dark:text-neutral-400 dark:hover:text-primary-300"
+              />)
+            </p>
+          </template>
           <p v-else class="truncate text-xs leading-5 text-neutral-600 dark:text-neutral-300">{{ ownerInfo(torrent).primary }}</p>
-          <p v-if="ownerInfo(torrent).secondary" class="truncate text-[11px] leading-4 text-neutral-400 dark:text-neutral-500">
-            {{ ownerInfo(torrent).secondary }}
-          </p>
         </div>
         <div class="hidden justify-center gap-1 lg:flex">
           <slot name="desktop-actions" :torrent="torrent" />
