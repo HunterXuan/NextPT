@@ -208,6 +208,12 @@ export function useSite() {
     })
   }
 
+  async function deleteChatMessage(id: number) {
+    await fetchApi(`/api/site/chat-messages/${id}`, {
+      method: 'DELETE'
+    })
+  }
+
   return {
     listAdvertisements,
     getBackground,
@@ -221,6 +227,7 @@ export function useSite() {
     markMessageRead,
     markAllMessagesRead,
     listChatMessages,
-    createChatMessage
+    createChatMessage,
+    deleteChatMessage
   }
 }

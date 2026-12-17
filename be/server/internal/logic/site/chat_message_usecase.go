@@ -66,6 +66,23 @@ func (s *sSiteChatMessageUsecase) Create(ctx context.Context, actor *model.Actor
 	return items[0], nil
 }
 
+func (s *sSiteChatMessageUsecase) Delete(ctx context.Context, actor *model.Actor, in sitein.ChatMessageDeleteInp) error {
+	if actor == nil || actor.Id == 0 {
+		return gerror.New("unauthorized")
+	}
+	deleted, err := service.SiteChatMessageDomain().Delete(ctx, in.Id)
+	if err != nil {
+		return err
+	}
+	if !deleted {
+		return gerror.New("chat message not found")
+	}
+	cacheKey := service.SysCache().KeySiteChatRecentMessages(ctx)
+	_, _ = gcache.Remove(ctx, cacheKey)
+	_ = service.SysCache().PublishInvalidate(ctx, cacheKey)
+	return nil
+}
+
 func (s *sSiteChatMessageUsecase) loadRecentItemsCache(ctx context.Context) ([]*siteout.ChatMessageItem, error) {
 	cacheKey := service.SysCache().KeySiteChatRecentMessages(ctx)
 	value, err := gcache.GetOrSetFuncLock(ctx, cacheKey, func(ctx context.Context) (any, error) {

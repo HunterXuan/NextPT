@@ -151,6 +151,8 @@
       </div>
     </section>
 
+    <slot name="middle" />
+
     <!-- Hot Forum Topics -->
     <section class="app-card overflow-hidden">
       <div class="flex flex-col gap-2 border-b border-neutral-200/80 px-4 py-3 sm:flex-row sm:items-center sm:justify-between dark:border-neutral-800/80">

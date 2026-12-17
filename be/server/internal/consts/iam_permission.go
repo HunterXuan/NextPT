@@ -29,6 +29,7 @@ const (
 	IamPermissionAdminSiteAudit        = "admin:site/audit:*"
 	IamPermissionAdminSiteAnnouncement = "admin:site/announcement:*"
 	IamPermissionAdminSiteMessage      = "admin:site/message:*"
+	IamPermissionAdminSiteChatMessage  = "admin:site/chat-message:*"
 
 	// Sys Management
 	IamPermissionAdminSysCronManage = "admin:sys/cron:*"
@@ -106,6 +107,7 @@ var (
 		IamPermissionAdminSiteAudit,
 		IamPermissionAdminSiteAnnouncement,
 		IamPermissionAdminSiteMessage,
+		IamPermissionAdminSiteChatMessage,
 
 		IamPermissionAdminSysCronManage,
 		IamPermissionAdminTrackerClientWhitelistManage,

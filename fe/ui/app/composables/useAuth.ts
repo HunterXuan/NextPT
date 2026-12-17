@@ -167,6 +167,7 @@ export const Permission = {
   AdminSiteAudit: 'admin:site/audit:*',
   AdminSiteAnnouncement: 'admin:site/announcement:*',
   AdminSiteMessage: 'admin:site/message:*',
+  AdminSiteChatMessage: 'admin:site/chat-message:*',
   AdminSysCronManage: 'admin:sys/cron:*',
   AdminTrackerClientWhitelistManage: 'admin:tracker/client-whitelist:*',
   AdminForumCategoryManage: 'admin:forum/category:*',

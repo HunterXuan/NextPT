@@ -42,25 +42,6 @@
       </span>
       <UIcon name="i-lucide-chevron-right" class="size-3.5 shrink-0 text-amber-600 dark:text-amber-300" />
     </NuxtLink>
-
-    <div class="mt-4 border-t border-neutral-200/80 pt-3.5 dark:border-neutral-800/80">
-      <h3 class="text-xs font-medium text-neutral-500 dark:text-neutral-400">{{ $t('home.member.quickActions') }}</h3>
-      <div class="mt-2.5 grid grid-cols-2 gap-2">
-        <NuxtLink
-          v-for="action in memberActions"
-          :key="action.to"
-          :to="localePath(action.to)"
-          class="rounded-lg border border-neutral-200/80 bg-white px-2.5 py-2 text-xs transition hover:border-primary/35 hover:bg-primary-50/40 dark:border-neutral-800 dark:bg-neutral-900/70 dark:hover:border-primary/40 dark:hover:bg-primary-950/25"
-        >
-          <div class="flex items-center gap-2">
-            <span class="flex size-7 shrink-0 items-center justify-center rounded-md" :class="action.iconClass">
-              <UIcon :name="action.icon" class="size-3.5" />
-            </span>
-            <span class="min-w-0 flex-1 truncate font-medium text-neutral-700 dark:text-neutral-200">{{ action.title }}</span>
-          </div>
-        </NuxtLink>
-      </div>
-    </div>
   </section>
 </template>
 
@@ -78,33 +59,6 @@ const { user } = useAuth()
 
 const numberFormatter = computed(() => new Intl.NumberFormat(locale.value))
 const vipActive = computed(() => isVipActive(user.value?.user.vipUntil))
-
-const memberActions = computed(() => [
-  {
-    title: t('home.member.actions.catalog.title'),
-    to: '/catalog/torrents',
-    icon: 'i-lucide-library',
-    iconClass: 'bg-primary-100 text-primary-700 dark:bg-primary-950 dark:text-primary-300'
-  },
-  {
-    title: t('home.member.actions.upload.title'),
-    to: '/catalog/torrents/upload',
-    icon: 'i-lucide-upload',
-    iconClass: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300'
-  },
-  {
-    title: t('home.member.actions.forum.title'),
-    to: '/forum',
-    icon: 'i-lucide-messages-square',
-    iconClass: 'bg-cyan-100 text-cyan-700 dark:bg-cyan-950 dark:text-cyan-300'
-  },
-  {
-    title: t('home.member.actions.profile.title'),
-    to: '/iam/users/me',
-    icon: 'i-lucide-user-round',
-    iconClass: 'bg-amber-100 text-amber-700 dark:bg-amber-950 dark:text-amber-300'
-  }
-])
 
 const memberStatCards = computed(() => {
   const stats = user.value?.stat

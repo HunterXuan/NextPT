@@ -52,10 +52,12 @@ type (
 	ISiteChatMessageDomain interface {
 		ListRecent(ctx context.Context, size int) ([]entity.SiteChatMessage, error)
 		Create(ctx context.Context, userId uint64, content string) (*entity.SiteChatMessage, error)
+		Delete(ctx context.Context, id uint64) (bool, error)
 	}
 	ISiteChatMessageUsecase interface {
 		List(ctx context.Context, actor *model.Actor, in sitein.ChatMessageListInp) (*siteout.ChatMessageListOut, error)
 		Create(ctx context.Context, actor *model.Actor, in sitein.ChatMessageCreateInp) (*siteout.ChatMessageItem, error)
+		Delete(ctx context.Context, actor *model.Actor, in sitein.ChatMessageDeleteInp) error
 	}
 	ISiteConfigDomain interface {
 		// Get 获取后台业务配置项，支持传入默认值兜底（直接查库，无缓存）

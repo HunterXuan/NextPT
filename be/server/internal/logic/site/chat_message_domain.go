@@ -49,6 +49,16 @@ func (s *sSiteChatMessageDomain) Create(ctx context.Context, userId uint64, cont
 	}, nil
 }
 
+func (s *sSiteChatMessageDomain) Delete(ctx context.Context, id uint64) (bool, error) {
+	columns := dao.SiteChatMessage.Columns()
+	res, err := dao.SiteChatMessage.Ctx(ctx).Where(columns.Id, id).Delete()
+	if err != nil {
+		return false, err
+	}
+	affected, err := res.RowsAffected()
+	return affected > 0, err
+}
+
 func (s *sSiteChatMessageDomain) reverse(list []entity.SiteChatMessage) {
 	for left, right := 0, len(list)-1; left < right; left, right = left+1, right-1 {
 		list[left], list[right] = list[right], list[left]

@@ -107,6 +107,8 @@ SET @iam_permissions_admin = JSON_ARRAY_APPEND(
     '$',
     'admin:site/message:*',
     '$',
+    'admin:site/chat-message:*',
+    '$',
     'admin:forum/category:*',
     '$',
     'admin:forum/node:*',

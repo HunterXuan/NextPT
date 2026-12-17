@@ -206,6 +206,8 @@
       "readOnly": "This account can view chat but cannot send messages",
       "send": "Send",
       "reply": "Quote reply",
+      "delete": "Delete message",
+      "deleted": "Message deleted",
       "cancelQuote": "Remove quote",
       "newMessages": "View new messages",
       "insertImage": "Insert image",

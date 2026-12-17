@@ -31,7 +31,7 @@
         <ol v-else class="space-y-2.5">
           <li v-for="message in displayMessages" :key="message.id" class="flex gap-2" :class="isOwnMessage(message) ? 'justify-end' : ''">
             <IamUserAvatar v-if="!isOwnMessage(message)" :user="message.user" size="xs" />
-            <div class="inline-flex min-w-0 max-w-[84%] flex-col" :class="isOwnMessage(message) ? 'items-end text-right' : 'items-start'">
+            <div class="inline-flex min-w-0 max-w-[84%] flex-col lg:max-w-[70%]" :class="isOwnMessage(message) ? 'items-end text-right' : 'items-start'">
               <div class="inline-flex min-w-0 items-baseline gap-1.5" :class="isOwnMessage(message) ? 'justify-end' : ''">
                 <IamUserPopover :user="message.user" class="min-w-0 text-xs font-semibold text-neutral-800 dark:text-neutral-100" />
                 <time class="shrink-0 text-[11px] text-neutral-400 dark:text-neutral-500" :title="formatDateTime(message.createdAt, locale)">
@@ -39,8 +39,8 @@
                 </time>
               </div>
               <UContextMenu
-                :items="[{ label: $t('site.chat.reply'), icon: 'i-lucide-reply', disabled: sending || !message.body.trim(), onSelect: () => replyToMessage(message) }]"
-                :disabled="!canSend"
+                :items="messageContextMenuItems(message)"
+                :disabled="!canSend && !canDelete"
                 :modal="false"
                 class="mt-0.5 min-w-0 max-w-full"
               >
@@ -143,8 +143,11 @@ const props = withDefaults(defineProps<{
 })
 
 const { t, locale } = useI18n()
+const toast = useToast()
 const siteApi = useSite()
-const { user } = useAuth()
+const { user, hasPermission } = useAuth()
+const canDelete = computed(() => hasPermission(Permission.AdminSiteChatMessage))
+const deletingId = ref<number | null>(null)
 
 const messages = ref<SiteChatMessage[]>([])
 const draft = ref('')
@@ -163,6 +166,45 @@ let pollTimer: ReturnType<typeof setInterval> | undefined
 
 const displayMessages = computed(() => messages.value.map(message => ({ ...message, ...splitChatMessage(message.content) })))
 const draftLength = computed(() => Array.from(composeChatMessage(draft.value, quotedText.value)).length)
+
+function messageContextMenuItems(message: SiteChatMessage & { body: string }) {
+  const items: Array<{ label: string; icon: string; color?: 'error'; disabled?: boolean; onSelect: () => void }> = []
+  if (props.canSend) {
+    items.push({
+      label: t('site.chat.reply'),
+      icon: 'i-lucide-reply',
+      disabled: sending.value || !message.body.trim(),
+      onSelect: () => replyToMessage(message)
+    })
+  }
+  if (canDelete.value) {
+    items.push({
+      label: t('site.chat.delete'),
+      icon: 'i-lucide-trash-2',
+      color: 'error',
+      disabled: deletingId.value !== null,
+      onSelect: () => { void deleteMessage(message.id) }
+    })
+  }
+  return items
+}
+
+async function deleteMessage(id: number) {
+  if (!canDelete.value || deletingId.value !== null) return
+  deletingId.value = id
+  try {
+    await siteApi.deleteChatMessage(id)
+    messages.value = messages.value.filter(item => item.id !== id)
+    toast.add({ title: t('site.chat.deleted'), color: 'success' })
+  } catch (error) {
+    toast.add({
+      title: error instanceof ApiError ? error.message : t('common.requestFailed'),
+      color: 'error'
+    })
+  } finally {
+    deletingId.value = null
+  }
+}
 const draftMaxLength = computed(() => Math.max(0, 1000 - (quotedText.value ? Array.from(`> ${quotedText.value}\n\n`).length : 0)))
 
 onMounted(() => {

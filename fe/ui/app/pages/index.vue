@@ -7,17 +7,19 @@
         <HomeAnnouncementBanner :claimable-task-count="claimableTaskCount" />
 
         <div class="grid gap-4 xl:grid-cols-[minmax(0,1fr)_340px] xl:items-start">
-          <HomeDashboardFeeds />
+          <HomeDashboardFeeds>
+            <template #middle>
+              <SiteChatBox
+                v-if="hasPermission(Permission.SiteChatMessageRead)"
+                :can-send="hasPermission(Permission.SiteChatMessageCreate)"
+              />
+            </template>
+          </HomeDashboardFeeds>
 
-          <aside class="space-y-4">
+          <aside class="space-y-4 xl:sticky xl:top-20">
             <HomeMemberOverviewCard :claimable-task-count="claimableTaskCount" />
 
             <HomeDailyCheckinCard />
-
-            <SiteChatBox
-              v-if="hasPermission(Permission.SiteChatMessageRead)"
-              :can-send="hasPermission(Permission.SiteChatMessageCreate)"
-            />
           </aside>
         </div>
       </div>

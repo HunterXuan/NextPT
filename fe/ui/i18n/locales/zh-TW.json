@@ -206,6 +206,8 @@
       "readOnly": "目前帳號只能查看聊天內容",
       "send": "發送",
       "reply": "引用回覆",
+      "delete": "刪除訊息",
+      "deleted": "訊息已刪除",
       "cancelQuote": "取消引用",
       "newMessages": "查看新訊息",
       "insertImage": "插入圖片",

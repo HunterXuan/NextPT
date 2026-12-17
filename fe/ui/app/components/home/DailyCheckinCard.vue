@@ -118,8 +118,9 @@
         </NuxtLink>
       </div>
     </template>
+  </section>
 
-    <!-- 签到开盲盒动效弹窗 -->
+  <!-- 签到开盲盒动效弹窗 -->
     <UModal v-model:open="revealOpen" :ui="{ content: 'max-w-md overflow-hidden' }">
       <template #content>
         <div v-if="status" class="relative overflow-hidden bg-white dark:bg-neutral-900">
@@ -232,7 +233,6 @@
         </div>
       </template>
     </UModal>
-  </section>
 </template>
 
 <script setup lang="ts">

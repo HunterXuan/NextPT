@@ -55,3 +55,7 @@ type ChatMessageListInp struct {
 type ChatMessageCreateInp struct {
 	Content string `json:"content" v:"required|length:1,1000"`
 }
+
+type ChatMessageDeleteInp struct {
+	Id uint64 `json:"id" in:"path" v:"required|min:1"`
+}

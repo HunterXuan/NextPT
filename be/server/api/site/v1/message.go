@@ -47,3 +47,10 @@ type ChatMessageCreateReq struct {
 type ChatMessageCreateRes struct {
 	siteout.ChatMessageItem
 }
+
+type ChatMessageDeleteReq struct {
+	g.Meta `path:"/chat-messages/{id}" method:"delete" tags:"Site" summary:"删除聊天室消息" perm:"admin:site/chat-message:*"`
+	sitein.ChatMessageDeleteInp
+}
+
+type ChatMessageDeleteRes struct{}
